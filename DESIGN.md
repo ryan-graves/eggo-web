@@ -274,7 +274,7 @@ a drop shadow is wrong; raise it with a lighter tonal step instead.
 Eggo has two layers. The **content layer** is the collection: cards, plates, carousels,
 detail pages, forms. The **functional layer** is the small amount of chrome that floats
 above it: the header, the menus that drop from it, the All Sets filter bar, the public
-banner, toasts.
+banner, the action bar on form pages, toasts.
 Glass is the material of the functional layer, and only of that layer. It lets set
 photographs show through the chrome as soft color instead of being cut off by it, which
 is the Display Shelf idea applied to the one place the interface used to cover the sets.
@@ -295,9 +295,17 @@ The rules follow Apple's Human Interface Guidelines for Liquid Glass, adapted to
   text-heavy, and the HIG asks for a more opaque material where there is a lot of text.
 - **Public banner** — regular glass, a floating bar that mirrors the header at the bottom,
   with the header's control height. It stacks below sheets, so an open sheet covers it.
+- **Action bar** (edit set, add set, Brickset import) — regular glass. The page's actions
+  (Cancel / Save, Back / Import) stay pinned near the bottom while a long form or list
+  scrolls beneath, and come to rest under the last field at the end of the page, so the
+  bar never covers content. One shared class, `.action-bar` (`src/styles/action-bar.css`),
+  used as `<footer class="action-bar glass-regular">`; secondary buttons on it take
+  `--glass-fill`, and toasts and Tab-focused fields stop above it.
 - **View toggle (Home / All Sets)** — a flat pill at rest. While the selection is changing,
   the pill travels as a clear glass lens. This is the HIG's exception for content-layer
-  controls: a segmented control may take on glass while it is being operated.
+  controls: a segmented control may take on glass while it is being operated. The lens has
+  that one behavior: it does not open under a held press and cannot be dragged, so a click
+  looks the same however long it lasts.
 
 **Where glass never goes**
 
