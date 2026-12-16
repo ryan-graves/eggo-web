@@ -389,6 +389,35 @@ response to hover and focus. They feel clickable without resorting to decoration
 - **Focus:** Border color shifts to the interactive tone and the fill brightens one step.
   No glow, no ring beyond the global focus outline.
 - **Error:** Error-colored helper text on a tinted error background block.
+- **Checkboxes and radios:** Drawn from the control tokens, never the native
+  `accent-color` (it leaks the OS hue). Unchecked is a control-fill box with a hairline
+  rim; checked inverts to the primary fill with an inverse check or dot. They sit in a
+  `.form-check-row` label that highlights on hover and is 44px tall on phones.
+- **Switch:** `.form-switch` on a `role="switch"` button. Off is a control-fill track with
+  a light knob that stays visible in dark mode; on inverts the track to the primary fill.
+  `aria-busy` pulses the knob while a change is being saved.
+
+### Menus
+
+- Every menu that drops from a control (filter pickers, the header's collection menu, the
+  status menu) is the same object: a thick-glass panel (`radius xl`) that scales in from
+  its trigger, holding rounded-rectangle rows (`radius lg`), not capsules.
+- Hover and keyboard focus share one highlight (`--glass-fill`). The current choice is
+  marked by medium weight and a trailing check, never by the highlight, so the two can't
+  be confused.
+- A trigger's chevron turns over while its menu is open, and clicking the trigger again
+  closes it.
+- Shared classes: `.menu-panel`, `.menu-item`, `.menu-check`, `.menu-separator` in
+  `src/styles/menu.css`.
+
+### Loading
+
+- A page with nothing to show yet uses the shared spinner in a centered block
+  (`.page-loading`, `.spinner`), never bare "Loading…" text.
+- Where the layout is known ahead of the data (browse views, the public collection page),
+  use skeletons that match the loaded layout box for box, so nothing shifts when content
+  arrives. Skeleton blocks use `.skeleton-shimmer`, which holds still under
+  `prefers-reduced-motion`.
 
 ### Navigation (Header)
 
