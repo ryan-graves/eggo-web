@@ -6,8 +6,10 @@
 
 /* Filter bar — a glass toolbar pinned under the header, so the filters stay in
    reach while the list scrolls beneath them. Surface comes from the shared
-   `.glass-regular` utility; the controls on it are flat `--glass-fill` capsules
-   (never glass on glass). See DESIGN.md › Materials. */
+   `.glass-host` utility (the material sits on a pseudo-element, so the picker
+   menus that drop from the bar can still blur the page). The controls on it
+   are flat `--glass-fill` capsules, never glass on glass. See DESIGN.md ›
+   Materials. */
 .filterBar {
   position: sticky;
   top: calc(var(--layout-filter-bar-top) + env(safe-area-inset-top));
@@ -83,97 +85,6 @@
 
 .searchInput::placeholder {
   color: var(--text-secondary);
-}
-
-/* Picker: a native select dressed as a capsule. The wrapper carries the fill
-   and the chevron; the select inside is transparent. An applied filter inverts
-   the capsule so it reads at a glance. */
-.picker {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  height: var(--form-input-height);
-  border-radius: var(--radius-full);
-  background-color: var(--glass-fill);
-  color: var(--text-primary);
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast);
-}
-
-.picker:hover {
-  background-color: var(--glass-fill-hover);
-}
-
-.picker:has(:focus-visible) {
-  outline: var(--outline-width) solid var(--border-focus);
-  outline-offset: var(--outline-offset);
-}
-
-.picker::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  right: var(--space-3);
-  width: var(--size-icon-xs);
-  height: var(--size-icon-xs);
-  translate: 0 -50%;
-  background-color: var(--text-secondary);
-  -webkit-mask-image: var(--icon-chevron-down);
-  mask-image: var(--icon-chevron-down);
-  mask-size: contain;
-  mask-repeat: no-repeat;
-  mask-position: center;
-  pointer-events: none;
-}
-
-.picker[data-active] {
-  background-color: var(--interactive-primary);
-  color: var(--text-inverse);
-}
-
-.picker[data-active]::after {
-  background-color: var(--text-inverse);
-}
-
-.picker[data-active]:hover {
-  background-color: var(--interactive-primary-hover);
-}
-
-.pickerLabel {
-  padding-left: var(--space-4);
-  font-size: var(--font-size-sm);
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-
-.select {
-  height: 100%;
-  padding: 0 var(--space-8) 0 var(--space-4);
-  border: none;
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: inherit;
-  background-color: transparent;
-  -webkit-appearance: none;
-  appearance: none;
-  cursor: pointer;
-}
-
-.select:focus {
-  outline: none;
-}
-
-/* The open list is drawn by the browser; keep it readable whatever the
-   capsule's own colors are. */
-.select option {
-  color: var(--text-primary);
-  background-color: var(--surface-primary);
-}
-
-.pickerLabel + .select {
-  padding-left: var(--space-2);
 }
 
 .sortGroup {

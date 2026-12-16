@@ -1,0 +1,167 @@
+/*
+ * PickerMenu — a capsule that opens a glass menu. Lives on floating chrome
+ * (the All Sets filter bar): the capsule is a flat `--glass-fill` control and
+ * the menu is thick glass, like the header's collection menu.
+ * See DESIGN.md › Materials.
+ */
+
+.root {
+  position: relative;
+  display: inline-flex;
+}
+
+/* ----- Capsule (trigger) ---------------------------------------------- */
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--form-input-height);
+  padding: 0 var(--space-3) 0 var(--space-4);
+  border: none;
+  background-color: var(--glass-fill);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.trigger:hover,
+.trigger[aria-expanded='true'] {
+  background-color: var(--glass-fill-hover);
+}
+
+/* An applied filter inverts the capsule so it reads at a glance. */
+.trigger[data-active] {
+  background-color: var(--interactive-primary);
+  color: var(--text-inverse);
+}
+
+.trigger[data-active]:hover,
+.trigger[data-active][aria-expanded='true'] {
+  background-color: var(--interactive-primary-hover);
+}
+
+.prefix {
+  font-weight: var(--font-weight-normal);
+  color: var(--text-secondary);
+}
+
+.value {
+  max-width: var(--max-width-dropdown);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chevron {
+  flex-shrink: 0;
+  width: var(--size-icon-xs);
+  height: var(--size-icon-xs);
+  background-color: var(--text-secondary);
+  -webkit-mask-image: var(--icon-chevron-down);
+  mask-image: var(--icon-chevron-down);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  transition: rotate var(--transition-normal);
+}
+
+.trigger[aria-expanded='true'] .chevron {
+  rotate: 180deg;
+}
+
+.trigger[data-active] .chevron {
+  background-color: var(--text-inverse);
+}
+
+/* ----- Menu ------------------------------------------------------------ */
+
+.menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: var(--z-dropdown);
+  margin: var(--space-2) 0 0;
+  min-width: max(100%, var(--min-width-dropdown));
+  max-width: min(var(--max-width-dropdown), calc(100vw - var(--space-8)));
+  max-height: var(--max-height-dropdown);
+  padding: var(--space-1);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+
+  /* Surface, rim, and shadow come from `.glass-thick` (styles/glass.css). */
+  border-radius: var(--radius-xl);
+}
+
+.menu[hidden] {
+  display: none;
+}
+
+.menu[data-align='end'] {
+  left: auto;
+  right: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu {
+    transform-origin: top;
+    animation: menuIn var(--duration-fast) ease-out;
+  }
+}
+
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+/* One highlight for pointer and keyboard alike: it is where Enter will land. */
+.option[data-highlighted] {
+  background-color: var(--glass-fill);
+  color: var(--text-primary);
+}
+
+.option[aria-selected='true'] {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.optionLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.check {
+  flex-shrink: 0;
+  width: var(--size-icon-xs);
+  height: var(--size-icon-xs);
+  background-color: var(--text-primary);
+  -webkit-mask-image: var(--icon-check);
+  mask-image: var(--icon-check);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}

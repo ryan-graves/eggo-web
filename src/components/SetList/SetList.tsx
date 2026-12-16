@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { SetCard } from '@/components/SetCard';
 import { FilterSheet } from '@/components/FilterSheet';
 import { FilterTags } from '@/components/FilterTags';
+import { PickerMenu, type PickerMenuOption } from '@/components/PickerMenu';
 import { ALL_SETS_QUERY_KEY } from '@/hooks/useNavigation';
 import { getDateSortString } from '@/lib/date';
 import { formatUsd, getSetValue } from '@/lib/pricing';
@@ -266,6 +267,21 @@ export function SetList({
     return result;
   }, [sets, searchQuery, statusFilter, ownerFilter, themeFilter, sortField, sortDirection, hideOwner, hideStatus]);
 
+  const ownerOptions = useMemo<PickerMenuOption<string>[]>(
+    () => [
+      { value: 'all', label: 'All Owners' },
+      ...availableOwners.map((owner) => ({ value: owner, label: owner })),
+    ],
+    [availableOwners]
+  );
+  const themeOptions = useMemo<PickerMenuOption<string>[]>(
+    () => [
+      { value: 'all', label: 'All Themes' },
+      ...themes.map((theme) => ({ value: theme, label: theme })),
+    ],
+    [themes]
+  );
+
   const toggleSortDirection = (): void => {
     setFilter('sortDirection', sortDirection === 'asc' ? 'desc' : 'asc');
   };
@@ -345,7 +361,7 @@ export function SetList({
   return (
     <div className={styles.container}>
       {/* Mobile filter bar */}
-      <div className={`${styles.filterBar} ${styles.mobileFilters} glass-regular`}>
+      <div className={`${styles.filterBar} ${styles.mobileFilters} glass-host`}>
         <div className={styles.search}>
           <input
             type="search"
@@ -387,7 +403,7 @@ export function SetList({
       </div>
 
       {/* Desktop filter bar */}
-      <div className={`${styles.filterBar} ${styles.desktopFilters} glass-regular`}>
+      <div className={`${styles.filterBar} ${styles.desktopFilters} glass-host`}>
         <div className={styles.search}>
           <input
             type="search"
@@ -400,74 +416,42 @@ export function SetList({
         </div>
 
         {!hideStatus && (
-          <span className={styles.picker} data-active={statusFilter !== 'all' || undefined}>
-            <select
-              aria-label="Status"
-              value={statusFilter}
-              onChange={(e) => setFilter('status', e.target.value as SetStatus | 'all')}
-              className={styles.select}
-            >
-              {STATUS_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </span>
+          <PickerMenu
+            label="Status"
+            options={STATUS_OPTIONS}
+            value={statusFilter}
+            onChange={(status) => setFilter('status', status)}
+            active={statusFilter !== 'all'}
+          />
         )}
 
         {!hideOwner && (
-          <span className={styles.picker} data-active={ownerFilter !== 'all' || undefined}>
-            <select
-              aria-label="Owner"
-              value={ownerFilter}
-              onChange={(e) => setFilter('owner', e.target.value)}
-              className={styles.select}
-            >
-              <option value="all">All Owners</option>
-              {availableOwners.map((owner) => (
-                <option key={owner} value={owner}>
-                  {owner}
-                </option>
-              ))}
-            </select>
-          </span>
+          <PickerMenu
+            label="Owner"
+            options={ownerOptions}
+            value={ownerFilter}
+            onChange={(owner) => setFilter('owner', owner)}
+            active={ownerFilter !== 'all'}
+          />
         )}
 
-        <span className={styles.picker} data-active={themeFilter !== 'all' || undefined}>
-          <select
-            aria-label="Theme"
-            value={themeFilter}
-            onChange={(e) => setFilter('theme', e.target.value)}
-            className={styles.select}
-          >
-            <option value="all">All Themes</option>
-            {themes.map((theme) => (
-              <option key={theme} value={theme}>
-                {theme}
-              </option>
-            ))}
-          </select>
-        </span>
+        <PickerMenu
+          label="Theme"
+          options={themeOptions}
+          value={themeFilter}
+          onChange={(theme) => setFilter('theme', theme)}
+          active={themeFilter !== 'all'}
+        />
 
         <div className={styles.sortGroup}>
-          <span className={styles.picker}>
-            <label className={styles.pickerLabel} htmlFor="sort-field-select">
-              Sort
-            </label>
-            <select
-              id="sort-field-select"
-              value={sortField}
-              onChange={(e) => handleSortChange(e.target.value as SortField)}
-              className={styles.select}
-            >
-              {SORT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </span>
+          <PickerMenu
+            label="Sort"
+            prefix="Sort"
+            options={SORT_OPTIONS}
+            value={sortField}
+            onChange={handleSortChange}
+            align="end"
+          />
           <button
             type="button"
             onClick={toggleSortDirection}

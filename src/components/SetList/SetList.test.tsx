@@ -75,6 +75,12 @@ const sets: LegoSet[] = [
 
 const OWNERS = ['Ryan', 'Alyssa'];
 
+/** Picks an option from one of the filter bar's menus, the way a click would. */
+function choose(picker: string, option: string): void {
+  fireEvent.click(screen.getByRole('combobox', { name: picker }));
+  fireEvent.click(screen.getByRole('option', { name: option }));
+}
+
 function renderedNames(): string[] {
   return screen.getAllByRole('article').map((el) => el.textContent);
 }
@@ -107,7 +113,7 @@ describe('SetList stats line', () => {
   it('shows the selection against the collection when a filter is active', () => {
     renderList();
 
-    fireEvent.change(screen.getByDisplayValue('All Owners'), { target: { value: 'Ryan' } });
+    choose('Owner', 'Ryan');
 
     expect(screen.getByText('2 of 3 sets')).toBeInTheDocument();
     expect(screen.getByText('500 of 600 pieces')).toBeInTheDocument();
@@ -116,13 +122,13 @@ describe('SetList stats line', () => {
   it('marks a picker as active only while its filter is applied', () => {
     renderList();
 
-    const owner = screen.getByLabelText('Owner');
-    expect(owner.parentElement).not.toHaveAttribute('data-active');
+    const owner = screen.getByRole('combobox', { name: 'Owner' });
+    expect(owner).not.toHaveAttribute('data-active');
 
-    fireEvent.change(owner, { target: { value: 'Ryan' } });
+    choose('Owner', 'Ryan');
 
-    expect(owner.parentElement).toHaveAttribute('data-active');
-    expect(screen.getByLabelText('Theme').parentElement).not.toHaveAttribute('data-active');
+    expect(owner).toHaveAttribute('data-active');
+    expect(screen.getByRole('combobox', { name: 'Theme' })).not.toHaveAttribute('data-active');
   });
 
   it('treats a search as a selection too', () => {
@@ -173,7 +179,7 @@ describe('SetList collection value', () => {
   it('totals only the visible sets when a filter is active', () => {
     renderList({ sets: pricedSets, showValue: true });
 
-    fireEvent.change(screen.getByDisplayValue('All Owners'), { target: { value: 'Ryan' } });
+    choose('Owner', 'Ryan');
 
     expect(screen.getByText('$180 of $229 est. market value')).toBeInTheDocument();
   });
@@ -217,8 +223,8 @@ describe('SetList URL state', () => {
     renderList();
 
     expect(renderedNames()).toEqual(['Castle Keep', 'Apple Orchard']);
-    expect(screen.getByDisplayValue('Ryan')).toBeInTheDocument();
-    expect(screen.getByDisplayValue('Piece Count')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Owner' })).toHaveTextContent('Ryan');
+    expect(screen.getByRole('combobox', { name: 'Sort' })).toHaveTextContent('Piece Count');
   });
 
   it('reads the search query from the URL', () => {
@@ -302,8 +308,8 @@ describe('SetList URL state', () => {
     const pushState = jest.spyOn(window.history, 'pushState');
     renderList();
 
-    fireEvent.change(screen.getByDisplayValue('All Owners'), { target: { value: 'Ryan' } });
-    fireEvent.change(screen.getByLabelText('Sort'), { target: { value: 'name' } });
+    choose('Owner', 'Ryan');
+    choose('Sort', 'Name');
     fireEvent.click(screen.getByLabelText('Sort ascending'));
     fireEvent.change(screen.getAllByPlaceholderText('Search sets...')[1], {
       target: { value: 'ap' },
@@ -319,15 +325,15 @@ describe('SetList URL state', () => {
     window.history.replaceState(null, '', `/all?${mockSearch}`);
     renderList();
 
-    fireEvent.change(screen.getByDisplayValue('Unopened'), { target: { value: 'all' } });
+    choose('Status', 'All Status');
 
     expect(currentUrl()).toBe('/all?theme=City');
   });
 
   it('remembers the last query so a bare /all restores it', () => {
     const { unmount } = renderList();
-    fireEvent.change(screen.getByLabelText('Sort'), { target: { value: 'name' } });
-    fireEvent.change(screen.getByDisplayValue('All Owners'), { target: { value: 'Alyssa' } });
+    choose('Sort', 'Name');
+    choose('Owner', 'Alyssa');
     expect(sessionStorage.getItem(ALL_SETS_QUERY_KEY)).toBe('owner=Alyssa&sort=name');
     unmount();
 
@@ -356,7 +362,7 @@ describe('SetList URL state', () => {
     renderList();
     expect(renderedNames()).toEqual(['Boat House']);
 
-    fireEvent.change(screen.getByDisplayValue('Alyssa'), { target: { value: 'all' } });
+    choose('Owner', 'All Owners');
 
     expect(currentUrl()).toBe('/all');
     expect(sessionStorage.getItem(ALL_SETS_QUERY_KEY)).toBe('');
@@ -368,7 +374,7 @@ describe('SetList URL state', () => {
     sessionStorage.setItem(ALL_SETS_QUERY_KEY, 'owner=Alyssa');
 
     render(<SetList sets={sets} availableOwners={OWNERS} linkPrefix="/share/abc123/set" />);
-    fireEvent.change(screen.getByDisplayValue('All Owners'), { target: { value: 'Ryan' } });
+    choose('Owner', 'Ryan');
 
     expect(renderedNames()).toEqual(['Castle Keep', 'Apple Orchard']);
     expect(currentUrl()).toBe('/share/abc123');

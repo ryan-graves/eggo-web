@@ -288,9 +288,10 @@ The rules follow Apple's Human Interface Guidelines for Liquid Glass, adapted to
 - **Filter bar (All Sets)** — regular glass, pinned under the header so search, filters,
   and sort stay in reach while the list scrolls beneath. Its controls are `--glass-fill`
   capsules; a picker with a filter applied inverts (the primary fill) so it reads at a
-  glance. Below 900px the row of pickers collapses to search plus a Filters button that
+  glance. Each picker (`PickerMenu`) opens a thick-glass menu rather than the browser's
+  own list, with the keyboard behavior of a native select, type-to-find included. Below 900px the row of pickers collapses to search plus a Filters button that
   opens the sheet, so the pinned bar never wraps to a second line.
-- **Menus** (collection selector, status picker) and **toasts** — thick glass. These are
+- **Menus** (collection selector, status picker, filter bar pickers) and **toasts** — thick glass. These are
   text-heavy, and the HIG asks for a more opaque material where there is a lot of text.
 - **Public banner** — regular glass, a floating bar that mirrors the header at the bottom.
 - **View toggle (Home / All Sets)** — a flat pill at rest. While the selection is changing,
@@ -380,8 +381,10 @@ response to hover and focus. They feel clickable without resorting to decoration
 
 - **Style:** Translucent control fill with a hairline rim, `radius lg` (12px), `40px`
   tall, in the page typeface. On mobile, font-size is forced to 16px to prevent iOS zoom.
-- **Selects:** Native `<select>` with the system arrow replaced by a themed chevron
-  (`.form-select-wrap`). The open list stays the platform's own picker.
+- **Selects:** In forms and sheets, a native `<select>` with the system arrow replaced by
+  a themed chevron (`.form-select-wrap`); the open list stays the platform's own picker,
+  which is the right control on a phone. On floating chrome, use `PickerMenu` instead so
+  the open list is glass too.
 - **Search (filter bar):** A capsule with a leading magnifier.
 - **Focus:** Border color shifts to the interactive tone and the fill brightens one step.
   No glow, no ring beyond the global focus outline.
