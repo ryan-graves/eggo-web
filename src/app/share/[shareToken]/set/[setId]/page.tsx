@@ -1,28 +1,22 @@
 'use client';
 
+import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { PublicCollectionProvider, usePublicCollection } from '@/hooks/usePublicCollection';
 import { PublicBanner } from '@/components/PublicBanner';
 import { Header } from '@/components/Header';
+import { STATUS_LABELS } from '@/components/StatusPicker';
 import { formatDateForDisplay } from '@/lib/date';
 import { SET_IMAGE_VT_NAME, SET_NAME_VT_NAME } from '@/lib/viewTransitions';
-import type { LegoSet } from '@/types';
 import styles from './page.module.css';
-
-const STATUS_LABELS: Record<LegoSet['status'], string> = {
-  unopened: 'Unopened',
-  in_progress: 'In Progress',
-  rebuild_in_progress: 'Rebuilding',
-  assembled: 'Assembled',
-  disassembled: 'Disassembled',
-};
 
 function PublicSetDetailContent(): React.JSX.Element {
   const params = useParams();
   const router = useRouter();
   const { collection, sets, isLoading, error, shareToken } = usePublicCollection();
+  const [imageLoaded, setImageLoaded] = useState(false);
 
   const setId = params.setId as string;
   const set = sets.find((s) => s.id === setId);
@@ -30,7 +24,11 @@ function PublicSetDetailContent(): React.JSX.Element {
   if (isLoading) {
     return (
       <div className={styles.page}>
-        <div className={styles.loading}>Loading...</div>
+        <Header variant="detail" onBack={() => router.back()} />
+        <div className="page-loading" role="status">
+          <span className="spinner" aria-hidden="true" />
+          Loading set…
+        </div>
       </div>
     );
   }
@@ -41,7 +39,7 @@ function PublicSetDetailContent(): React.JSX.Element {
         <div className={styles.notFound}>
           <h1>Collection Not Found</h1>
           <p>This collection is not available or is no longer public.</p>
-          <Link href="/" className={styles.backLink}>
+          <Link href="/" className="btn-default btn-primary">
             Start Your Own Collection
           </Link>
         </div>
@@ -52,10 +50,11 @@ function PublicSetDetailContent(): React.JSX.Element {
   if (!set) {
     return (
       <div className={styles.page}>
+        <Header variant="detail" onBack={() => router.push(`/share/${shareToken}`)} />
         <div className={styles.notFound}>
           <h1>Set Not Found</h1>
           <p>The set you&apos;re looking for doesn&apos;t exist or has been removed.</p>
-          <Link href={`/share/${shareToken}`} className={styles.backLink}>
+          <Link href={`/share/${shareToken}`} className="btn-default btn-primary">
             Back to Collection
           </Link>
         </div>
@@ -68,8 +67,19 @@ function PublicSetDetailContent(): React.JSX.Element {
   const showDateReceived = viewSettings?.showDateReceived ?? true;
   const showOccasion = viewSettings?.showOccasion ?? true;
   const showNotes = viewSettings?.showNotes ?? true;
+  // Same switch the shared list reads to hide status badges on its cards.
+  const showStatus = viewSettings?.showStatus ?? true;
 
   const imageUrl = set.customImageUrl || set.imageUrl;
+
+  // Same distilled metadata line as the owner's detail page: skip missing
+  // fields and collapse separators.
+  const metadataParts: string[] = [];
+  if (set.pieceCount) metadataParts.push(`${set.pieceCount.toLocaleString()} pieces`);
+  if (set.year) metadataParts.push(String(set.year));
+  if (set.theme) {
+    metadataParts.push(set.subtheme ? `${set.theme} › ${set.subtheme}` : set.theme);
+  }
 
   // Build story text based on visibility settings
   const buildStoryText = () => {
@@ -112,14 +122,20 @@ function PublicSetDetailContent(): React.JSX.Element {
           >
             <div className={styles.imageContainer}>
               {imageUrl ? (
-                <Image
-                  src={imageUrl}
-                  alt={set.name}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 400px"
-                  className={styles.image}
-                  priority
-                />
+                <>
+                  {!imageLoaded && (
+                    <div className={`${styles.imageSkeleton} skeleton-shimmer`} />
+                  )}
+                  <Image
+                    src={imageUrl}
+                    alt={set.name}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 400px"
+                    className={`${styles.image} ${imageLoaded ? styles.imageLoaded : ''}`}
+                    priority
+                    onLoad={() => setImageLoaded(true)}
+                  />
+                </>
               ) : (
                 <div className={styles.placeholder}>No Image</div>
               )}
@@ -127,42 +143,41 @@ function PublicSetDetailContent(): React.JSX.Element {
           </div>
 
           <div className={styles.details}>
-            <div className={styles.titleSection}>
+            <div className={styles.heading}>
+              <p className={styles.setNumber} aria-label={`Set number ${set.setNumber}`}>
+                #{set.setNumber}
+              </p>
               <h1
                 className={styles.name}
                 style={{ viewTransitionName: SET_NAME_VT_NAME }}
               >
                 {set.name}
               </h1>
-              <span className={`status-badge status-${set.status}`}>
-                {STATUS_LABELS[set.status]}
-              </span>
-            </div>
-
-            {/* Set Info - compact horizontal stats */}
-            <div className={styles.setStats}>
-              <span className={styles.stat}>#{set.setNumber}</span>
-              {set.pieceCount && (
-                <span className={styles.stat}>
-                  <strong>{set.pieceCount.toLocaleString()}</strong> pieces
-                </span>
+              {metadataParts.length > 0 && (
+                <p className={styles.metadata}>
+                  {metadataParts.map((part, idx) => (
+                    <span key={idx} className={styles.metadataItem}>
+                      {idx > 0 && (
+                        <span className={styles.metadataSep} aria-hidden="true">
+                          {'·'}
+                        </span>
+                      )}
+                      {part}
+                    </span>
+                  ))}
+                </p>
               )}
-              {set.year && (
-                <span className={styles.stat}>
-                  Released <strong>{set.year}</strong>
-                </span>
-              )}
-              {set.theme && (
-                <span className={styles.stat}>
-                  {set.theme}
-                  {set.subtheme && ` / ${set.subtheme}`}
-                </span>
+              {showStatus && (
+                <div className={styles.statusRow}>
+                  <span className={`status-badge status-${set.status}`}>
+                    {STATUS_LABELS[set.status]}
+                  </span>
+                </div>
               )}
             </div>
 
-            {/* Collection Story */}
             {hasStory && (
-              <div className={styles.storyCard}>
+              <div className={styles.story}>
                 {storyText && <p className={styles.storyText}>{storyText}</p>}
                 {set.hasBeenAssembled && (
                   <span className={styles.builtBadge}>Built before</span>
@@ -171,10 +186,10 @@ function PublicSetDetailContent(): React.JSX.Element {
             )}
 
             {showNotes && set.notes && (
-              <div className={styles.notesSection}>
+              <section className={styles.notesSection}>
                 <h2 className={styles.notesTitle}>Notes</h2>
                 <p className={styles.notesContent}>{set.notes}</p>
-              </div>
+              </section>
             )}
           </div>
         </div>

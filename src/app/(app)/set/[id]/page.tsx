@@ -18,7 +18,11 @@ import styles from './page.module.css';
 function SetDetailLoading(): React.JSX.Element {
   return (
     <div className={styles.page}>
-      <div className={styles.loading}>Loading...</div>
+      <Header variant="detail" />
+      <div className="page-loading" role="status">
+        <span className="spinner" aria-hidden="true" />
+        Loading set…
+      </div>
     </div>
   );
 }
@@ -53,10 +57,11 @@ function SetDetailContent(): React.JSX.Element {
   if (!set) {
     return (
       <div className={styles.page}>
+        <Header variant="detail" />
         <div className={styles.notFound}>
           <h1>Set Not Found</h1>
           <p>The set you&apos;re looking for doesn&apos;t exist or has been removed.</p>
-          <Link href="/home" className={styles.backLink}>
+          <Link href="/home" className="btn-default btn-primary">
             Back to Collection
           </Link>
         </div>
@@ -105,7 +110,7 @@ function SetDetailContent(): React.JSX.Element {
         viewBox="0 0 16 16"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
@@ -129,17 +134,22 @@ function SetDetailContent(): React.JSX.Element {
     <button
       type="button"
       onClick={openEdit}
-      className="btn-default btn-icon btn-primary"
+      className={`btn-default btn-icon ${styles.headerAction}`}
       aria-label="Edit set"
     >
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <path
-          d="M11.5 2.5L13.5 4.5M10 14H14M2 10L10.5 1.5C11.3284 0.671573 12.6716 0.671573 13.5 1.5C14.3284 2.32843 14.3284 3.67157 13.5 4.5L5 13L1 14L2 10Z"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 20h9" />
+        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
       </svg>
     </button>
   );
@@ -157,7 +167,9 @@ function SetDetailContent(): React.JSX.Element {
             <div className={styles.imageContainer}>
               {imageUrl ? (
                 <>
-                  {!imageLoaded && <div className={styles.imageSkeleton} />}
+                  {!imageLoaded && (
+                    <div className={`${styles.imageSkeleton} skeleton-shimmer`} />
+                  )}
                   <Image
                     src={imageUrl}
                     alt={set.name}

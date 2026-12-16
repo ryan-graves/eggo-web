@@ -1,3 +1,14 @@
+/*
+ * Public set page.
+ *
+ * The read-only twin of the owner's set detail page
+ * (`src/app/(app)/set/[id]/page.module.css`): same image well, same editorial
+ * info column, same narrative and notes with no card surfaces. It leaves out
+ * the owner's controls (edit, status picker, prices, links into the app) and
+ * reserves room at the bottom for the public banner. Keep the two files'
+ * shared rules in step.
+ */
+
 .page {
   min-height: 100vh;
   min-height: 100dvh;
@@ -11,50 +22,53 @@
   background-color: var(--surface-background);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .page {
-    animation: slideIn var(--duration-normal) ease-out;
-  }
-}
-
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateX(20px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
 .main {
   max-width: var(--max-width-detail);
   margin: 0 auto;
-  padding: var(--space-6);
+  padding: var(--space-6) var(--space-6) var(--space-8);
+  width: 100%;
 }
 
+/* Asymmetric grid: the image takes its capped width, the info column fills
+   the remainder. */
 .content {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: var(--space-8);
   align-items: start;
 }
 
 .imageSection {
   position: sticky;
-  top: calc(var(--space-6) + var(--layout-header-height) + env(safe-area-inset-top));
+  top: calc(var(--space-6) + var(--layout-header-height));
+  width: var(--max-width-image-mobile);
+  max-width: 100%;
 }
 
+/* No well behind the cutout; the square keeps the layout stable while the
+   image loads. */
 .imageContainer {
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
 }
 
+/* Fill and shimmer come from the global `.skeleton-shimmer`; scoped under
+   the container so the larger radius holds against that class's own. */
+.imageContainer .imageSkeleton {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+}
+
 .image {
   object-fit: contain;
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+}
+
+.imageLoaded {
+  opacity: 1;
 }
 
 .placeholder {
@@ -63,91 +77,113 @@
   justify-content: center;
   width: 100%;
   height: 100%;
+  background-color: var(--control-fill);
+  border: 1px solid var(--control-rim);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-radio-canada-big), system-ui, sans-serif;
+  font-size: var(--font-size-xl);
   color: var(--text-tertiary);
-  font-size: var(--font-size-lg);
 }
+
+/* ---- Details column -------------------------------------------------- */
 
 .details {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-8);
+  min-width: 0;
 }
 
-.titleSection {
+.heading {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
+.setNumber {
+  font-size: var(--font-size-xs);
+  color: var(--text-tertiary);
+  letter-spacing: var(--letter-spacing-wider);
+  margin: 0;
+}
+
+/* h1: family and weight come from the global h1 rule. */
 .name {
   font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-bold);
   color: var(--text-primary);
   line-height: var(--line-height-tight);
   letter-spacing: var(--letter-spacing-tight);
   margin: 0;
 }
 
-/* Status badges use global .status-badge / .status-* classes from status.css */
-
-/* Set Stats - horizontal wrapping tags */
-.setStats {
+.metadata {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  margin: var(--space-1) 0 0;
+}
+
+.metadataItem {
+  display: inline-flex;
+  align-items: baseline;
   gap: var(--space-2);
 }
 
-.stat {
-  font-size: var(--font-size-sm);
-  color: var(--text-secondary);
-  padding: var(--space-1) var(--space-3);
-  background-color: var(--surface-primary);
-  border-radius: var(--radius-full);
+.metadataSep {
+  color: var(--text-tertiary);
+  user-select: none;
 }
 
-.stat strong {
-  color: var(--text-primary);
-  font-weight: var(--font-weight-semibold);
+/* The read-only status badge (global `.status-badge`) sits where the owner's
+   status picker does. */
+.statusRow {
+  display: flex;
+  align-self: flex-start;
+  margin-top: var(--space-3);
 }
 
-/* Collection Story Card */
-.storyCard {
+/* ---- Story (narrative + built-before badge) -------------------------- */
+
+.story {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-4);
-  background-color: var(--surface-primary);
-  border-radius: var(--radius-lg);
+}
+
+.storyText {
+  font-family: var(--font-radio-canada-big), system-ui, sans-serif;
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-relaxed);
+  letter-spacing: var(--letter-spacing-tight);
+  color: var(--text-secondary);
+  margin: 0;
+  max-width: 60ch;
 }
 
 .builtBadge {
   align-self: flex-start;
   font-size: var(--font-size-xs);
   padding: var(--space-1) var(--space-2);
-  background-color: var(--surface-tertiary);
-  color: var(--text-tertiary);
+  background-color: var(--control-fill);
+  color: var(--text-secondary);
   border-radius: var(--radius-full);
 }
 
-.storyText {
-  font-size: var(--font-size-base);
-  color: var(--text-secondary);
-  line-height: var(--line-height-relaxed);
-  margin: 0;
-}
+/* ---- Notes ---------------------------------------------------------- */
 
 .notesSection {
-  padding: var(--space-5);
-  background-color: var(--surface-primary);
-  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
-/* Notes section title. Heading typography comes from theme.css's
-   h2 rule (the Headline scale: Radio Canada Big 20px, semibold). */
+/* h2: family, size, and weight come from theme.css's h2 rule. */
 .notesTitle {
   color: var(--text-primary);
-  margin: 0 0 var(--space-3) 0;
+  margin: 0;
 }
 
 .notesContent {
@@ -155,24 +191,19 @@
   color: var(--text-secondary);
   line-height: var(--line-height-relaxed);
   margin: 0;
+  max-width: 65ch;
   white-space: pre-wrap;
 }
 
-.loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  color: var(--text-secondary);
-  font-size: var(--font-size-lg);
-}
+/* ---- States -------------------------------------------------------- */
 
+/* Loading uses the shared `.page-loading` block. */
 .notFound {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
   gap: var(--space-4);
   text-align: center;
   padding: var(--space-6);
@@ -189,22 +220,7 @@
   margin: 0;
 }
 
-.backLink {
-  padding: var(--space-2) var(--space-4);
-  background-color: var(--interactive-primary);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-inverse);
-  text-decoration: none;
-  transition: background-color var(--transition-fast);
-}
-
-.backLink:hover {
-  background-color: var(--interactive-primary-hover);
-}
-
-/* Dark mode for status badges handled by global status.css */
+/* ---- Mobile -------------------------------------------------------- */
 
 @media (max-width: 768px) {
   .page {
@@ -215,13 +231,8 @@
     gap: var(--space-2);
   }
 
-  .header {
-    top: calc(var(--space-2) + env(safe-area-inset-top));
-    padding: var(--layout-header-padding-mobile);
-  }
-
   .main {
-    padding: var(--space-4);
+    padding: var(--space-4) var(--space-4) var(--space-8);
   }
 
   .content {
@@ -231,14 +242,16 @@
 
   .imageSection {
     position: static;
-  }
-
-  .imageContainer {
+    width: 100%;
     max-width: var(--max-width-image-mobile);
     margin: 0 auto;
   }
 
-  .name {
-    font-size: var(--font-size-xl);
+  .details {
+    gap: var(--space-6);
+  }
+
+  .storyText {
+    font-size: var(--font-size-lg);
   }
 }

@@ -13,8 +13,6 @@
 
 .main {
   flex: 1;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
 }
 
 .container {
@@ -26,12 +24,27 @@
   gap: var(--space-4);
 }
 
-.loading {
+/* Loading uses the shared `.page-loading` block. */
+.notFound {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--space-8);
+  gap: var(--space-4);
+  min-height: 50vh;
+  padding: var(--space-6);
+  text-align: center;
+}
+
+.notFound h2 {
+  font-size: var(--font-size-2xl);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.notFound p {
   color: var(--text-secondary);
+  margin: 0;
 }
 
 /* Footer */
@@ -45,11 +58,6 @@
   padding: var(--space-3) var(--space-4);
   padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
   flex-shrink: 0;
-}
-
-.footerLeft {
-  display: flex;
-  align-items: center;
 }
 
 .footerRight {
@@ -66,7 +74,6 @@
   padding: var(--space-4);
   background-color: var(--surface-secondary);
   border-radius: var(--radius-lg);
-  position: relative;
 }
 
 .imageWrapper {
@@ -84,10 +91,10 @@
   gap: var(--space-1);
 }
 
+/* Same quiet eyebrow as the set detail page. */
 .setNumber {
   font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  color: var(--interactive-primary);
+  color: var(--text-tertiary);
   letter-spacing: var(--letter-spacing-wider);
 }
 
@@ -120,128 +127,81 @@
   margin-top: var(--space-1);
 }
 
+/* Refresh sits in the card's row beside the name (a shared small secondary
+   icon button), so a long name wraps next to it instead of running under
+   it. While a refresh runs the spinner takes the icon's place in the same
+   button, at full strength rather than the disabled fade. */
 .refreshButton {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
-  width: var(--size-button-icon-xs);
-  height: var(--size-button-icon-xs);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  background-color: var(--surface-primary);
-  border: 1px solid var(--border-secondary);
-  border-radius: var(--radius-md);
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  -webkit-tap-highlight-color: transparent;
+  position: relative;
 }
 
-.refreshButton:hover:not(:disabled) {
-  background-color: var(--surface-tertiary);
-  color: var(--interactive-primary);
-  border-color: var(--interactive-primary);
+.refreshButton[aria-busy='true']:disabled {
+  opacity: 1;
+  cursor: progress;
 }
 
-.refreshButton:active:not(:disabled) {
-  background-color: var(--surface-tertiary);
-  color: var(--interactive-primary);
-  border-color: var(--interactive-primary);
-  transform: scale(0.95);
+/* The occasion field takes the rest of the row beside the date. */
+.occasionField {
+  flex: 1;
+  min-width: 0;
 }
 
-.refreshButton:disabled {
-  opacity: var(--opacity-disabled);
-  cursor: not-allowed;
-}
+/* iOS draws an empty date field as a blank box. Show a hint there instead;
+   other browsers already print their own date pattern. */
+@supports (-webkit-touch-callout: none) {
+  .dateInput {
+    min-width: var(--min-width-select);
+  }
 
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.refreshSpinner {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
-  width: var(--size-button-icon-xs);
-  height: var(--size-button-icon-xs);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--interactive-primary);
-}
-
-.refreshSpinner svg {
-  animation: spin 1s linear infinite;
-}
-
-/* Checkbox */
-.checkboxLabel {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--font-size-sm);
-  color: var(--text-primary);
-  cursor: pointer;
-}
-
-.checkbox {
-  width: var(--size-checkbox-sm);
-  height: var(--size-checkbox-sm);
-  accent-color: var(--interactive-primary);
+  .dateInput[data-empty='true']::before {
+    content: attr(data-placeholder);
+    color: var(--text-tertiary);
+  }
 }
 
 /* Delete (in footer) */
-.deleteButton {
-  padding: var(--space-2) var(--space-3);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+
+/* A quiet text button until it's confirmed: ghost, in the error color.
+   Scoped under the footer so these win over the shared ghost rules. */
+.footer .deleteTrigger {
   color: var(--status-error);
-  background: none;
-  border: none;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: opacity var(--transition-fast);
 }
 
-.deleteButton:hover:not(:disabled) {
+.footer .deleteTrigger:hover:not(:disabled) {
   background-color: var(--status-error-bg);
+  color: var(--status-error);
 }
 
-.deleteButton:disabled {
-  opacity: var(--opacity-disabled);
-  cursor: not-allowed;
-}
-
+/* The confirmation replaces the whole footer row: prompt on the left, the
+   same right-aligned pair of default buttons as Cancel / Save. */
 .deleteConfirm {
+  flex: 1;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  font-size: var(--font-size-sm);
-  color: var(--text-secondary);
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
 }
 
-.confirmDeleteButton {
-  padding: var(--space-1) var(--space-2);
-  background-color: var(--status-error);
-  border: none;
-  border-radius: var(--radius-md);
+.deletePrompt {
+  padding-left: var(--button-padding-default);
   font-size: var(--font-size-sm);
-  color: var(--text-inverse);
-  cursor: pointer;
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
 }
 
-.cancelDeleteButton {
-  padding: var(--space-1) var(--space-2);
-  background-color: var(--control-fill);
-  border: 1px solid var(--control-rim);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
-  color: var(--text-secondary);
-  cursor: pointer;
+/* Two labels in one grid cell: the button takes the wider one's width, and
+   only the active one shows. */
+.swapLabel {
+  display: inline-grid;
+}
+
+.swapLabel > span {
+  grid-area: 1 / 1;
+}
+
+.swapLabel > [data-active='false'] {
+  visibility: hidden;
 }
 
 /* Mobile */
@@ -270,6 +230,13 @@
 
   .apiName {
     font-size: var(--font-size-base);
+  }
+
+  /* The 32px circle keeps its size; the hit area grows to 44px. */
+  .refreshButton::after {
+    content: '';
+    position: absolute;
+    inset: calc((var(--size-button-icon-sm) - var(--size-touch-target)) / 2);
   }
 }
 
