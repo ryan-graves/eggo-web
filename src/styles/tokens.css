@@ -172,11 +172,15 @@
   --size-avatar-lg: 48px;
 
   /* ---- Sizing: Toggle ---- */
-  --size-toggle-width: 44px;
+
+  /* The switch: a 55 × 24 track with a 32 × 20 pill knob, 2px in from the
+     edge. `Switch`'s glass canvas draws the same boxes (switchModel.ts). */
+  --size-toggle-width: 55px;
   --size-toggle-height: 24px;
   --size-toggle-knob: 20px;
+  --size-toggle-knob-width: 32px;
   --toggle-knob-inset: var(--space-0-5);
-  --toggle-knob-offset: var(--space-5);
+  --toggle-knob-offset: 19px;
 
   /* ---- Sizing: Checkbox ---- */
   --size-checkbox: 18px;

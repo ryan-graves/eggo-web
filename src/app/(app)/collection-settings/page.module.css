@@ -133,7 +133,7 @@
   color: var(--text-secondary);
 }
 
-/* The switch itself is the shared `.form-switch`; the whole row is its label. */
+/* The switch itself is the `Switch` component; the whole row is its label. */
 .toggleLabel:has([aria-busy='true']),
 .toggleLabel [aria-busy='true'] {
   cursor: progress;

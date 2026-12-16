@@ -311,6 +311,13 @@ The rules follow Apple's Human Interface Guidelines for Liquid Glass, adapted to
   A dragged row is the one thing in a sheet that floats over content. It is frosted and
   tinted with the row's own fill rather than clear, because its text has to stay readable
   over the rows passing beneath it.
+- **Primary buttons** — tinted glass: the button's own near-black or near-white fill with a
+  lit rim and a soft drop shadow, swelling slightly under the pointer and lighting up where
+  it is pressed. This is the HIG's tinted, prominent button, the one control that may be
+  glass anywhere, including on a glass bar. Only the body is glass; the label never scales.
+- **The switch** — a flat track and knob at rest. While it is pressed, dragged, or crossing
+  the track, the knob swells into a clear lens, then settles back into a flat pill. Like
+  the segmented control, it is glass only while it is being operated.
 
 **Where glass never goes**
 
@@ -353,10 +360,11 @@ is what the set photographs put there.
 `theme.css`) applied through three utility classes in `src/styles/glass.css`:
 `.glass-regular`, `.glass-thick`, and `.glass-host` (for a surface that has another glass
 element hanging off it, like the header and its menu). It is CSS `backdrop-filter`, which
-the browser composites off the main thread. Only the travelling lens and a dragged row
-use the vendored Liquid Glass engine (`src/components/liquid-glass`, WebGL2), and only
-while they are moving; that engine is too costly for anything pinned over scrolling
-content. Before adding glass to a new surface, check it
+the browser composites off the main thread. The travelling lens, a dragged row, primary
+buttons, and the switch use the vendored Liquid Glass engine (`src/components/liquid-glass`,
+WebGL2). None of them pictures the page behind it while the page scrolls (the lens and the
+row draw only while they move, and tinted buttons and the switch paint only themselves);
+that is what makes the engine too costly for anything pinned over scrolling content. Before adding glass to a new surface, check it
 against the lists above; if it isn't floating chrome, it isn't glass.
 
 ## 5. Components
@@ -371,7 +379,12 @@ response to hover and focus. They feel clickable without resorting to decoration
 - **Size:** Default buttons are 40px tall, the same as fields and pickers, so a field and
   the button beside it line up; small buttons are 32px. On phones a default button is 44px.
 - **Primary:** Tonal-inversion fill, near-white on dark, near-black on light, with
-  inverse text. Padding `8px 16px` (default) or `8px 12px` (small).
+  inverse text. Padding `8px 16px` (default) or `8px 12px` (small). Its body is tinted
+  glass: `<ButtonGlass />` goes in as the button's first child (see Materials). A press
+  lights the glass where it lands, which reads strongly on the near-black fill and only
+  faintly on the near-white one, where there is little left to brighten. Without the glass
+  (reduced transparency, more contrast, no WebGL2) it is the same flat fill, darkening on
+  hover and dimming on press.
 - **Secondary:** Translucent control fill with a hairline rim, a lit top edge, and primary
   text (`--control-*` tokens; see Materials).
 - **Ghost:** Transparent; on hover it takes the control fill.
@@ -419,9 +432,12 @@ response to hover and focus. They feel clickable without resorting to decoration
   `accent-color` (it leaks the OS hue). Unchecked is a control-fill box with a hairline
   rim; checked inverts to the primary fill with an inverse check or dot. They sit in a
   `.form-check-row` label that highlights on hover and is 44px tall on phones.
-- **Switch:** `.form-switch` on a `role="switch"` button. Off is a control-fill track with
-  a light knob that stays visible in dark mode; on inverts the track to the primary fill.
-  `aria-busy` pulses the knob while a change is being saved.
+- **Switch:** the `Switch` component, a `role="switch"` button with a 55 × 24 track and a
+  pill knob. Off is a control-fill track with a light knob that stays visible in dark mode;
+  on inverts the track to the primary fill. It can be pressed, dragged, or flicked, and the
+  knob crosses as a glass lens (see Materials). While a change is being saved (`busy`) it
+  holds the position just chosen, breathes, and ignores presses; if the save fails it drops
+  back. Without the glass it is a plain CSS switch with the same boxes.
 
 ### Menus
 

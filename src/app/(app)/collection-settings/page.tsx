@@ -17,6 +17,7 @@ import { formatBricksetSyncDate, getBricksetLinkStatus, unlinkBrickset } from '@
 import type { BricksetLinkStatus, PublicViewSettings } from '@/types';
 import styles from './page.module.css';
 import { ButtonGlass } from '@/components/ButtonGlass';
+import { Switch } from '@/components/Switch';
 
 const DEFAULT_VIEW_SETTINGS: PublicViewSettings = {
   showOwner: true,
@@ -410,15 +411,12 @@ function CollectionSettingsContent(): React.JSX.Element {
                   {activeCollection.name}
                 </span>
               </span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={isPublicEnabled}
+              <Switch
+                checked={isPublicEnabled}
+                onChange={handleTogglePublicSharing}
+                busy={isSharingLoading}
                 aria-labelledby="public-sharing-label"
                 aria-describedby="public-sharing-collection"
-                aria-busy={isSharingLoading}
-                onClick={handleTogglePublicSharing}
-                className="form-switch"
               />
             </label>
 
