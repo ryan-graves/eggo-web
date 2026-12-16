@@ -26,6 +26,14 @@
   padding: var(--space-1) var(--space-3);
 }
 
+/* The pill before the collection's name is known: same line box, no text. */
+.collectionNamePending {
+  display: block;
+  box-sizing: content-box;
+  width: var(--size-image-sm);
+  height: calc(var(--font-size-sm) * var(--line-height-normal));
+}
+
 /* Capped, centered gallery measure comes from the shared `.content-column`
    utility (globals.css), mirroring the logged-in browse `.main`. */
 .main {
@@ -39,13 +47,14 @@
   margin-bottom: var(--space-6);
 }
 
-.loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 50vh;
-  color: var(--text-secondary);
-  font-size: var(--font-size-lg);
+/* Below the desktop grid, section titles, carousels, and the All Sets grid
+   are inset by the content padding (SetCarousel, CollectionHome, SetList).
+   The toolbar takes the same inset so the toggle starts on their line. The
+   signed-in browse layout's toolbar carries the identical rule. */
+@media (max-width: 767px) {
+  .toolbar {
+    padding-inline: var(--layout-content-padding);
+  }
 }
 
 .error {
@@ -77,18 +86,5 @@
       calc(var(--layout-banner-height) + env(safe-area-inset-bottom))
       calc(var(--space-2) + env(safe-area-inset-left));
     gap: var(--space-2);
-  }
-
-  .header {
-    top: calc(var(--space-2) + env(safe-area-inset-top));
-    padding: var(--space-2) var(--space-3);
-  }
-
-  .title {
-    font-size: var(--font-size-lg);
-  }
-
-  .collectionName {
-    font-size: var(--font-size-xs);
   }
 }

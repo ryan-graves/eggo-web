@@ -1,63 +1,15 @@
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
+/* Fields come from the shared form classes (form.css); this module only
+   holds what is particular to the sheet. */
 
-.label {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-primary);
-}
-
-.selectWrap {
-  position: relative;
-  display: flex;
-  flex: 1;
-}
-
-.selectWrap::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  right: var(--space-4);
-  width: var(--size-icon-sm);
-  height: var(--size-icon-sm);
-  translate: 0 -50%;
-  background-color: var(--text-secondary);
-  -webkit-mask-image: var(--icon-chevron-down);
-  mask-image: var(--icon-chevron-down);
-  mask-size: contain;
-  mask-repeat: no-repeat;
-  mask-position: center;
-  pointer-events: none;
-}
-
-.select {
-  flex: 1;
-  min-width: 0;
-  height: var(--size-avatar-lg);
-  padding: 0 var(--space-10) 0 var(--space-4);
-  border: 1px solid var(--control-rim);
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-base);
-  color: var(--text-primary);
-  background-color: var(--control-fill);
-  box-shadow: var(--shadow-control);
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.select:focus {
-  outline: none;
-  border-color: var(--border-focus);
+@media (hover: hover) {
+  select.select:hover {
+    background-color: var(--control-fill-hover);
+  }
 }
 
 .divider {
   height: 1px;
   background-color: var(--border-primary);
-  margin: var(--space-2) 0;
 }
 
 .sortRow {
@@ -65,21 +17,14 @@
   gap: var(--space-2);
 }
 
+.sortSelect {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Same height as the select it sits beside. */
 .sortButton {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: var(--size-avatar-lg);
-  padding: 0 var(--space-4);
-  border: 1px solid var(--control-rim);
-  background-color: var(--control-fill);
-  box-shadow: var(--shadow-control);
-  color: var(--text-primary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color var(--transition-fast);
+  height: var(--form-input-height);
 }
 
 .sortButton svg {
@@ -90,48 +35,15 @@
   rotate: 180deg;
 }
 
-@media (hover: hover) {
-  .sortButton:hover {
-    background-color: var(--control-fill-hover);
-  }
-}
-
-.clearButton {
+.footerButton {
   flex: 1;
-  padding: var(--space-3) var(--space-4);
-  background-color: var(--control-fill);
-  border: 1px solid var(--control-rim);
-  box-shadow: var(--shadow-control);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast);
+  min-height: var(--button-height-default);
 }
 
-@media (hover: hover) {
-  .clearButton:hover {
-    background-color: var(--control-fill-hover);
-    color: var(--text-primary);
-  }
-}
-
-.applyButton {
-  flex: 1;
-  padding: var(--space-3) var(--space-4);
-  background-color: var(--interactive-primary);
-  border: none;
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-inverse);
-  cursor: pointer;
-  transition: background-color var(--transition-fast);
-}
-
-@media (hover: hover) {
-  .applyButton:hover {
-    background-color: var(--interactive-primary-hover);
+/* Phones: fields in a sheet are touch-target tall. */
+@media (max-width: 640px) {
+  select.select,
+  .sortButton {
+    height: var(--size-touch-target);
   }
 }

@@ -9,7 +9,7 @@ import { useCollection } from '@/hooks/useCollection';
 import { Header } from '@/components/Header';
 import { CreateCollection } from '@/components/CreateCollection';
 import { CollectionSelector } from '@/components/CollectionSelector';
-import { SetCardSkeleton } from '@/components/SetCardSkeleton';
+import { BrowseSkeleton, ToolbarSkeleton } from '@/components/BrowseSkeleton';
 import { ViewToggle, type BrowseView } from '@/components/ViewToggle';
 import { LAST_BROWSE_PATH_KEY, useNavigation } from '@/hooks/useNavigation';
 import { resetScrollPosition, useScrollMemory } from '@/hooks/useScrollMemory';
@@ -27,104 +27,21 @@ function SkeletonHeader(): React.JSX.Element {
   return (
     <Header
       variant="main"
-      leftContent={<div className={`${styles.skeleton} ${styles.skeletonSelector}`} />}
-      rightContent={<div className={`${styles.skeleton} ${styles.skeletonAvatar}`} />}
+      leftContent={<div className={styles.skeletonSelector} />}
+      rightContent={<div className={styles.skeletonAvatar} />}
     />
   );
 }
 
-function SkeletonToolbar(): React.JSX.Element {
-  return (
-    <div className={styles.toolbar}>
-      <div className={`${styles.skeleton} ${styles.skeletonToggle}`} />
-      <div className={`${styles.skeleton} ${styles.skeletonAddButton}`} />
-    </div>
-  );
-}
-
-function HomeSkeleton(): React.JSX.Element {
-  return (
-    <>
-      <div className={styles.skeletonCustomizeRow}>
-        <div className={`${styles.skeleton} ${styles.skeletonCustomizeButton}`} />
-      </div>
-
-      {/* Featured section — title, subtitle, and a pair of catalog plates */}
-      <div className={styles.skeletonSection}>
-        <div className={`${styles.skeleton} ${styles.skeletonFeaturedTitle}`} />
-        <div className={`${styles.skeleton} ${styles.skeletonSubtitle}`} />
-        <div className={styles.skeletonFeaturedGrid}>
-          {Array.from({ length: 2 }).map((_, i) => (
-            <div key={i} className={styles.skeletonPlate}>
-              <div className={`${styles.skeleton} ${styles.skeletonPlateImage}`} />
-              <div className={styles.skeletonPlateInfo}>
-                <div className={`${styles.skeleton} ${styles.skeletonPlateName}`} />
-                <div className={`${styles.skeleton} ${styles.skeletonPlateLine}`} />
-                <div className={`${styles.skeleton} ${styles.skeletonPlateLine}`} />
-                <div className={`${styles.skeleton} ${styles.skeletonPlateStatus}`} />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Standard carousel sections — matches the curated default's count */}
-      {Array.from({ length: 3 }).map((_, section) => (
-        <div key={section} className={styles.skeletonSection}>
-          <div className={`${styles.skeleton} ${styles.skeletonSectionTitle}`} />
-          <div className={styles.skeletonCarousel}>
-            {Array.from({ length: 5 }).map((_, i) => (
-              <SetCardSkeleton key={i} compact />
-            ))}
-          </div>
-        </div>
-      ))}
-    </>
-  );
-}
-
-function AllSetsSkeleton(): React.JSX.Element {
-  return (
-    <div className={styles.skeletonAllSetsContainer}>
-      {/* Desktop filters */}
-      <div className={styles.skeletonFilters}>
-        <div className={`${styles.skeleton} ${styles.skeletonSearchInput}`} />
-        <div className={`${styles.skeleton} ${styles.skeletonSelect}`} />
-        <div className={`${styles.skeleton} ${styles.skeletonSelect}`} />
-        <div className={`${styles.skeleton} ${styles.skeletonSelect}`} />
-        <div className={styles.skeletonSortGroup}>
-          <div className={`${styles.skeleton} ${styles.skeletonSelect}`} />
-          <div className={`${styles.skeleton} ${styles.skeletonSortButton}`} />
-        </div>
-      </div>
-
-      {/* Mobile filters */}
-      <div className={styles.skeletonMobileFilters}>
-        <div className={`${styles.skeleton} ${styles.skeletonSearchInput}`} />
-        <div className={`${styles.skeleton} ${styles.skeletonFilterButton}`} />
-      </div>
-
-      <div className={styles.skeletonStats}>
-        <div className={`${styles.skeleton} ${styles.skeletonStatText}`} />
-        <div className={`${styles.skeleton} ${styles.skeletonStatTextLong}`} />
-      </div>
-
-      <div className={styles.skeletonGrid}>
-        {Array.from({ length: 6 }).map((_, i) => (
-          <SetCardSkeleton key={i} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function CollectionSkeleton({ isAllSets = false }: { isAllSets?: boolean }): React.JSX.Element {
+function CollectionSkeleton({ view }: { view: BrowseView }): React.JSX.Element {
   return (
     <div className={styles.page}>
       <SkeletonHeader />
       <main className={`${styles.main} content-column`}>
-        <SkeletonToolbar />
-        {isAllSets ? <AllSetsSkeleton /> : <HomeSkeleton />}
+        <div className={styles.toolbar}>
+          <ToolbarSkeleton showAddButton />
+        </div>
+        <BrowseSkeleton view={view} showCustomize />
       </main>
     </div>
   );
@@ -133,7 +50,7 @@ function CollectionSkeleton({ isAllSets = false }: { isAllSets?: boolean }): Rea
 function SuspenseFallback(): React.JSX.Element {
   // Check path directly since we can't use hooks in fallback
   const isAllSets = typeof window !== 'undefined' && window.location.pathname === '/all';
-  return <CollectionSkeleton isAllSets={isAllSets} />;
+  return <CollectionSkeleton view={isAllSets ? 'all' : 'home'} />;
 }
 
 function CollectionError(): React.JSX.Element {
@@ -249,7 +166,7 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
   ) : null;
 
   if (isInitializing) {
-    return <CollectionSkeleton isAllSets={pathname === '/all'} />;
+    return <CollectionSkeleton view={pathname === '/all' ? 'all' : 'home'} />;
   }
 
   // A collections load that has never succeeded leaves nothing to work with —
@@ -296,16 +213,33 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
           <button
             type="button"
             onClick={openAddForm}
-            className={styles.addButton}
+            className={`btn-default btn-primary ${styles.addButton}`}
           >
-            + Add Set
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Add Set
           </button>
         </div>
 
         {setsError ? (
           <CollectionError />
         ) : isPending ? (
-          isAllSetsView ? <AllSetsSkeleton /> : <HomeSkeleton />
+          <BrowseSkeleton
+            view={isAllSetsView ? 'all' : 'home'}
+            sections={activeCollection?.homeSections}
+            showCustomize
+          />
         ) : (
           children
         )}

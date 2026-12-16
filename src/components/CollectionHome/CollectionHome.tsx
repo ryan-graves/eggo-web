@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { SetCarousel } from '@/components/SetCarousel';
 import { HomeSectionsSheet } from '@/components/HomeSectionsSheet';
 import type { LegoSet, HomeSectionConfig } from '@/types';
@@ -39,6 +40,8 @@ export function CollectionHome({
   const [shuffleSeed] = useState(getSessionShuffleSeed);
 
   const canCustomize = !readOnly && !!onSaveSections;
+  // Public pages are read-only and pass a share linkPrefix; neither may offer to add.
+  const canAddSets = !readOnly && !linkPrefix;
   const sectionConfigs = sections ?? DEFAULT_HOME_SECTIONS;
 
   const availableThemes = useMemo(() => {
@@ -81,6 +84,24 @@ export function CollectionHome({
       <div className={styles.empty}>
         <p>{readOnly ? 'This collection is empty.' : 'Your collection is empty.'}</p>
         {!readOnly && <p>Add your first set to begin.</p>}
+        {canAddSets && (
+          <Link href="/add-set" className={`btn-default btn-primary ${styles.emptyAction}`}>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Add Set
+          </Link>
+        )}
       </div>
     );
   }
@@ -91,7 +112,7 @@ export function CollectionHome({
         <div className={styles.customizeRow}>
           <button
             type="button"
-            className={styles.customizeButton}
+            className={`btn-small btn-secondary ${styles.customizeButton}`}
             onClick={() => setShowCustomize(true)}
           >
             <svg
@@ -103,6 +124,7 @@ export function CollectionHome({
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
+              aria-hidden="true"
             >
               <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
               <circle cx="12" cy="12" r="3" />
@@ -118,7 +140,7 @@ export function CollectionHome({
           {canCustomize && (
             <button
               type="button"
-              className={styles.customizeLinkButton}
+              className="btn-default btn-secondary"
               onClick={() => setShowCustomize(true)}
             >
               Customize your home sections

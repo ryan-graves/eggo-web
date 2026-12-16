@@ -56,7 +56,6 @@
 
 .carousel {
   position: relative;
-  overflow: hidden;
 
   /* Bleed past the page's mobile gutter (space-2) so the peek card runs
      flush to the viewport edge instead of clipping short of it. The track's
@@ -66,6 +65,9 @@
   margin-inline: calc(-1 * var(--space-2));
 }
 
+/* A scroll container clips on both axes, so the track carries block padding
+   (cancelled by a matching negative margin) for what a card draws outside its
+   box: the focus ring above (2px + 2px offset) and the hover shadow below. */
 .track {
   display: flex;
   align-items: stretch;
@@ -75,8 +77,8 @@
   scroll-padding-left: calc(var(--layout-content-padding) + var(--space-2));
   scrollbar-width: none;
   -ms-overflow-style: none;
-  padding: var(--space-1) calc(var(--layout-content-padding) + var(--space-2));
-  margin: calc(-1 * var(--space-1)) 0;
+  padding: var(--space-1) calc(var(--layout-content-padding) + var(--space-2)) var(--space-3);
+  margin: calc(-1 * var(--space-1)) 0 calc(-1 * var(--space-3));
 
   /* iOS momentum scrolling */
   -webkit-overflow-scrolling: touch;
@@ -118,6 +120,17 @@
 
 /* Variant card sizing on mobile; desktop is handled by the grid below */
 @media (max-width: 767px) {
+  /* The link is one line of text; extend its hit area to the touch target. */
+  .viewAll {
+    position: relative;
+  }
+
+  .viewAll::after {
+    content: '';
+    position: absolute;
+    inset: calc((100% - var(--size-touch-target)) / 2) calc(-1 * var(--space-2));
+  }
+
   .featured .item {
     width: var(--layout-carousel-card-width-featured);
   }
@@ -138,13 +151,16 @@
     margin-inline: 0;
   }
 
+  /* Nothing scrolls here, so nothing clips: focus rings and hover shadows
+     draw outside the cards freely. */
   .track {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(var(--layout-card-min-width), 1fr));
     gap: var(--layout-card-gap);
     overflow-x: visible;
     scroll-snap-type: none;
-    padding: var(--space-1) 0;
+    padding: 0;
+    margin: 0;
   }
 
   .featured .track {

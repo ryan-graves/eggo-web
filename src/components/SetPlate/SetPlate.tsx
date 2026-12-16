@@ -36,6 +36,8 @@ export function SetPlate({
 }: SetPlateProps): React.JSX.Element {
   const imageUrl = set.customImageUrl || set.imageUrl;
   const href = linkPrefix ? `${linkPrefix}/${set.id}` : `/set/${set.id}`;
+  // An owner's to-do marker, so it stays off public pages (which pass a linkPrefix).
+  const needsProcessedImage = !linkPrefix && !!set.imageUrl && !set.customImageUrl;
   const { pendingHref } = useNavigationLoading();
   const isLoading = pendingHref === href;
   const router = useRouter();
@@ -80,8 +82,8 @@ export function SetPlate({
             <div className={styles.placeholder}>No Image</div>
           )}
         </div>
-        {set.imageUrl && !set.customImageUrl && (
-          <span className={styles.imageDot} aria-label="Missing processed image" />
+        {needsProcessedImage && (
+          <span className={styles.imageDot} role="img" aria-label="Missing processed image" />
         )}
       </div>
 

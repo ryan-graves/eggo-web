@@ -1,3 +1,7 @@
+/* Buttons come from the shared button classes (button.css); rows and the
+   display picker are content-layer controls built on the `--control-*`
+   tokens. Sheets are never glass (DESIGN.md › Materials). */
+
 .headerSpacer {
   width: var(--size-button-icon);
 }
@@ -13,49 +17,69 @@
   gap: var(--space-2);
 }
 
+/* One section: handle on the left for the full height, then icon + text +
+   remove on the first line and the display picker under the text. */
 .sectionItem {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  background-color: var(--surface-secondary);
-  border-radius: var(--radius-md);
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'handle icon info remove'
+    'handle display display display';
+  align-items: start;
+  gap: var(--space-3) var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-2);
+  background-color: var(--control-fill);
+  border: 1px solid var(--control-rim);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-control);
   user-select: none;
 }
 
 .dragHandle {
+  grid-area: handle;
+  align-self: center;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: var(--button-height-small);
+  height: var(--button-height-small);
   color: var(--text-tertiary);
   cursor: grab;
-  flex-shrink: 0;
-  padding: var(--space-1);
   touch-action: none;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .dragHandle:active {
   cursor: grabbing;
 }
 
-.sectionInfo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-  flex: 1;
+@media (hover: hover) {
+  .dragHandle:hover {
+    background-color: var(--control-fill);
+    color: var(--text-primary);
+  }
 }
 
 .sectionIcon {
+  grid-area: icon;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--text-secondary);
-  flex-shrink: 0;
 
   /* Match the title line height so icon centers with the first text line */
   height: calc(var(--font-size-sm) * var(--line-height-normal));
+}
+
+.sectionInfo {
+  grid-area: info;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
 }
 
 .sectionName {
@@ -72,67 +96,61 @@
   color: var(--text-tertiary);
 }
 
-/* Per-section display style picker (Standard / Featured / Gallery) */
+/* `.btn-small.btn-ghost.btn-icon`, centered on the first text line and
+   tucked into the row's corner. */
+.sectionItem .removeButton {
+  grid-area: remove;
+  position: relative;
+  margin-block: calc((var(--font-size-sm) * var(--line-height-normal) - var(--button-height-small)) / 2);
+  margin-right: calc(-1 * var(--space-1));
+  color: var(--text-secondary);
+}
+
+/* Per-section display style picker (Gallery / Standard / Featured): a small
+   segmented control. */
 .displayControl {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-self: flex-start;
-  max-width: 100%;
-  gap: var(--space-0-5);
-  margin-top: var(--space-1);
+  grid-area: display;
+  display: flex;
+  max-width: var(--max-width-dropdown);
   padding: var(--space-0-5);
-  background-color: var(--surface-primary);
+  background-color: var(--control-fill);
+  border: 1px solid var(--control-rim);
   border-radius: var(--radius-full);
+  box-shadow: var(--shadow-control);
 }
 
 .displayOption {
-  padding: var(--space-1) var(--space-2);
-  border: none;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: var(--button-height-small);
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
   background: none;
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
-  color: var(--text-tertiary);
-  cursor: pointer;
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast);
-}
-
-.displayOptionActive {
-  background-color: var(--surface-tertiary);
-  color: var(--text-primary);
-}
-
-@media (hover: hover) {
-  .displayOption:not(.displayOptionActive):hover {
-    color: var(--text-secondary);
-  }
-}
-
-.removeButton {
-  width: var(--size-button-icon-xs);
-  height: var(--size-button-icon-xs);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  background: none;
   color: var(--text-secondary);
   cursor: pointer;
-  border-radius: var(--radius-sm);
-  flex-shrink: 0;
   transition:
     background-color var(--transition-fast),
     color var(--transition-fast);
 }
 
 @media (hover: hover) {
-  .removeButton:hover {
-    /* stylelint-disable-next-line function-disallowed-list -- fallback only fires if token is unloaded */
-    background-color: var(--status-error-bg, rgb(239 68 68 / 10%));
-    color: var(--status-error, var(--color-red-500));
+  .displayOption:hover {
+    color: var(--text-primary);
   }
+}
+
+/* The chosen segment is one step lighter than its track in both modes (the
+   hover fill is lighter only in dark mode, hence `light-dark()`; browsers
+   without it get the first declaration). */
+.displayOption[aria-pressed='true'] {
+  background-color: var(--control-fill-hover);
+  background-color: light-dark(var(--surface-primary), var(--control-fill-hover));
+  border-color: var(--control-rim);
+  box-shadow: var(--shadow-control);
+  color: var(--text-primary);
 }
 
 .emptyDraft {
@@ -150,32 +168,13 @@
 
 .addButtons {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 
 .addButton {
-  padding: var(--space-3) var(--space-4);
-  border: 1px dashed var(--border-secondary);
-  border-radius: var(--radius-md);
-  background: none;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-secondary);
-  cursor: pointer;
-  text-align: center;
-  transition:
-    border-color var(--transition-fast),
-    color var(--transition-fast),
-    background-color var(--transition-fast);
-}
-
-@media (hover: hover) {
-  .addButton:hover {
-    border-color: var(--interactive-primary);
-    color: var(--interactive-primary);
-    background-color: var(--surface-secondary);
-  }
+  flex: 1 1 auto;
+  min-height: var(--button-height-default);
 }
 
 /* === Add picker list === */
@@ -189,14 +188,18 @@
   gap: var(--space-1);
 }
 
+/* A row, not a capsule: the `!important` opts the button out of the global
+   capsule rule (theme.css). */
 .addListItem {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: var(--space-1);
   width: 100%;
+  min-height: var(--size-touch-target);
   padding: var(--space-3);
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg) !important;
   background: none;
   text-align: left;
   cursor: pointer;
@@ -205,7 +208,7 @@
 
 @media (hover: hover) {
   .addListItem:hover {
-    background-color: var(--surface-secondary);
+    background-color: var(--control-fill);
   }
 }
 
@@ -229,66 +232,28 @@
 
 /* === Footer buttons === */
 
-.resetButton {
-  padding: var(--space-3) var(--space-4);
-  background-color: transparent;
-  border: none;
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast);
-  white-space: nowrap;
+.footerButton {
+  min-height: var(--button-height-default);
 }
 
-@media (hover: hover) {
-  .resetButton:hover {
-    background-color: var(--surface-secondary);
-    color: var(--text-primary);
-  }
-}
-
-.cancelButton {
+.footerButtonWide {
   flex: 1;
-  padding: var(--space-3) var(--space-4);
-  background-color: var(--control-fill);
-  border: 1px solid var(--control-rim);
-  box-shadow: var(--shadow-control);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast);
 }
 
-@media (hover: hover) {
-  .cancelButton:hover {
-    background-color: var(--control-fill-hover);
-    color: var(--text-primary);
+/* Phones: the small controls keep their size; their hit areas reach the
+   touch target. The row gap (space-3) keeps the remove button's and the
+   picker's areas from overlapping. */
+@media (max-width: 640px) {
+  .dragHandle::after,
+  .removeButton::after {
+    content: '';
+    position: absolute;
+    inset: calc((100% - var(--size-touch-target)) / 2);
   }
-}
 
-.saveButton {
-  flex: 1;
-  padding: var(--space-3) var(--space-4);
-  background-color: var(--interactive-primary);
-  border: none;
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-inverse);
-  cursor: pointer;
-  transition: background-color var(--transition-fast);
-}
-
-@media (hover: hover) {
-  .saveButton:hover {
-    background-color: var(--interactive-primary-hover);
+  .displayOption::after {
+    content: '';
+    position: absolute;
+    inset: calc((100% - var(--size-touch-target)) / 2) 0;
   }
 }

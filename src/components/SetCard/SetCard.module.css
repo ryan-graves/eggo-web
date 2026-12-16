@@ -119,8 +119,7 @@
 .owner {
   font-size: var(--font-size-2xs);
   padding: var(--space-0-5) var(--space-1);
-  background-color: transparent;
-  border: 1px solid var(--border-secondary);
+  background-color: var(--control-fill);
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
 }

@@ -30,6 +30,8 @@ const STATUS_LABELS: Record<LegoSet['status'], string> = {
 export function SetCard({ set, compact = false, detail, linkPrefix, hideOwner = false, hideStatus = false }: SetCardProps): React.JSX.Element {
   const imageUrl = set.customImageUrl || set.imageUrl;
   const href = linkPrefix ? `${linkPrefix}/${set.id}` : `/set/${set.id}`;
+  // An owner's to-do marker, so it stays off public pages (which pass a linkPrefix).
+  const needsProcessedImage = !linkPrefix && !!set.imageUrl && !set.customImageUrl;
   const { pendingHref } = useNavigationLoading();
   const isLoading = pendingHref === href;
   const cardClassName = `${styles.card} ${isLoading ? styles.cardLoading : ''}`;
@@ -61,8 +63,8 @@ export function SetCard({ set, compact = false, detail, linkPrefix, hideOwner = 
             <div className={styles.placeholder}>No Image</div>
           )}
         </div>
-        {set.imageUrl && !set.customImageUrl && (
-          <span className={styles.imageDot} aria-label="Missing processed image" />
+        {needsProcessedImage && (
+          <span className={styles.imageDot} role="img" aria-label="Missing processed image" />
         )}
       </div>
 

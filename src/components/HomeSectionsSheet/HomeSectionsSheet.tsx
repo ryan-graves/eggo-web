@@ -58,6 +58,12 @@ const SECTION_ICON_PROPS = {
   'aria-hidden': true,
 };
 
+const PLUS_ICON = (
+  <svg {...SECTION_ICON_PROPS}>
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+);
+
 function SectionIcon({ type }: { type: string }): React.JSX.Element {
   switch (type) {
     case 'in_progress':
@@ -188,7 +194,7 @@ function SortableSectionItem({
         {...listeners}
         aria-label={`Reorder ${getSectionLabel(config)}`}
       >
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
           <circle cx="5.5" cy="3" r="1.5" />
           <circle cx="10.5" cy="3" r="1.5" />
           <circle cx="5.5" cy="8" r="1.5" />
@@ -209,37 +215,36 @@ function SortableSectionItem({
             ? 'Theme'
             : getSmartSectionDescription(config.type)}
         </span>
-        <div
-          className={styles.displayControl}
-          data-vaul-no-drag
-          role="group"
-          aria-label={`Display style for ${getSectionLabel(config)}`}
-        >
-          {DISPLAY_OPTIONS.map((option) => {
-            const isActive = (config.display ?? 'standard') === option.value;
-            return (
-              <button
-                key={option.value}
-                type="button"
-                className={`${styles.displayOption} ${isActive ? styles.displayOptionActive : ''}`}
-                aria-pressed={isActive}
-                onClick={() => onChangeDisplay(option.value)}
-              >
-                {option.label}
-              </button>
-            );
-          })}
-        </div>
+      </div>
+      <div
+        className={styles.displayControl}
+        data-vaul-no-drag
+        role="group"
+        aria-label={`Display style for ${getSectionLabel(config)}`}
+      >
+        {DISPLAY_OPTIONS.map((option) => {
+          const isActive = (config.display ?? 'standard') === option.value;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              className={styles.displayOption}
+              aria-pressed={isActive}
+              onClick={() => onChangeDisplay(option.value)}
+            >
+              {option.label}
+            </button>
+          );
+        })}
       </div>
       <button
         type="button"
-        className={styles.removeButton}
+        className={`btn-small btn-ghost btn-icon ${styles.removeButton}`}
         onClick={onRemove}
         aria-label={`Remove ${getSectionLabel(config)}`}
       >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
         </svg>
       </button>
     </li>
@@ -358,7 +363,7 @@ export function HomeSectionsSheet({
                   className="modal-icon-button"
                   aria-label="Close"
                 >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M18 6L6 18M6 6l12 12" />
                   </svg>
                 </Drawer.Close>
@@ -371,7 +376,7 @@ export function HomeSectionsSheet({
                   className="modal-icon-button"
                   aria-label="Back"
                 >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <polyline points="15 18 9 12 15 6" />
                   </svg>
                 </button>
@@ -421,19 +426,21 @@ export function HomeSectionsSheet({
                   {availableSmartTypes.length > 0 && (
                     <button
                       type="button"
-                      className={styles.addButton}
+                      className={`btn-default btn-secondary ${styles.addButton}`}
                       onClick={() => setView('add-smart')}
                     >
-                      + Add Smart Section
+                      {PLUS_ICON}
+                      Add Smart Section
                     </button>
                   )}
                   {availableThemesForAdd.length > 0 && (
                     <button
                       type="button"
-                      className={styles.addButton}
+                      className={`btn-default btn-secondary ${styles.addButton}`}
                       onClick={() => setView('add-theme')}
                     >
-                      + Add Theme Section
+                      {PLUS_ICON}
+                      Add Theme Section
                     </button>
                   )}
                 </div>
@@ -493,14 +500,22 @@ export function HomeSectionsSheet({
           {view === 'list' && (
             <div className="modal-footer">
               {!isDefaultConfig && (
-                <button type="button" onClick={handleResetToDefaults} className={styles.resetButton}>
+                <button
+                  type="button"
+                  onClick={handleResetToDefaults}
+                  className={`btn-default btn-ghost ${styles.footerButton}`}
+                >
                   Reset
                 </button>
               )}
-              <Drawer.Close className={styles.cancelButton}>
+              <Drawer.Close className={`btn-default btn-secondary ${styles.footerButton} ${styles.footerButtonWide}`}>
                 Cancel
               </Drawer.Close>
-              <button type="button" onClick={handleSave} className={styles.saveButton}>
+              <button
+                type="button"
+                onClick={handleSave}
+                className={`btn-default btn-primary ${styles.footerButton} ${styles.footerButtonWide}`}
+              >
                 Save
               </button>
             </div>

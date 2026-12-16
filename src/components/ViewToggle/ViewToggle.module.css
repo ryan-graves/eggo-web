@@ -1,18 +1,25 @@
-/* `position` and `isolation` are what the lens canvas (GlassLens) needs from
-   its container; the library's own injected rule for them sits in a cascade
-   layer, so they're stated here. */
+/* The track is a content-layer control: translucent fill, hairline rim, lit
+   top edge. `position` and `isolation` are what the lens canvas (GlassLens)
+   needs from its container; the library's own injected rule for them sits in
+   a cascade layer, so they're stated here. */
 .toggle {
   position: relative;
   isolation: isolate;
   display: flex;
-  background-color: var(--surface-secondary);
-  border-radius: var(--radius-full);
+  flex-shrink: 0;
+  height: var(--button-height-default);
   padding: var(--space-1);
+  background-color: var(--control-fill);
+  border: 1px solid var(--control-rim);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-control);
 }
 
 .option {
   position: relative;
-  padding: var(--space-2) var(--space-3);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-3);
   border: none;
   background: none;
   font-size: var(--font-size-sm);
@@ -27,12 +34,20 @@
   color: var(--text-primary);
 }
 
-/* The selected pill. GlassLens reads its color and corners for the lens. */
+/* The selected pill: one tonal step lighter than the track in both modes, so
+   it reads as raised. GlassLens reads its color and corners for the lens and
+   ignores alpha, so the fill has to be opaque (the translucent control fills
+   would travel as solid white). No single surface token is lighter than the
+   track in both modes, hence `light-dark()`; browsers without it get the
+   first declaration. */
 .pill {
   position: absolute;
   inset: 0;
-  background-color: var(--surface-primary);
+  background-color: var(--surface-tertiary);
+  background-color: light-dark(var(--surface-primary), var(--surface-tertiary));
+  border: 1px solid var(--control-rim);
   border-radius: var(--radius-full);
+  box-shadow: var(--shadow-control);
 }
 
 .label {
@@ -61,14 +76,15 @@
   color: var(--text-secondary);
 }
 
+/* Phones: the same 44px as the buttons beside it (`.btn-default`). */
+@media (max-width: 640px) {
+  .toggle {
+    height: var(--size-touch-target);
+  }
+}
+
 @media (max-width: 480px) {
   .option {
-    padding: var(--space-2);
-    font-size: var(--font-size-xs);
-  }
-
-  .label svg {
-    width: var(--size-icon-xs);
-    height: var(--size-icon-xs);
+    padding: 0 var(--space-2);
   }
 }

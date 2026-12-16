@@ -212,19 +212,20 @@
   }
 }
 
-/* Mobile layout (< 640px) */
+/* Phones and narrow tablets: the same inset as the browse toolbar and the
+   home sections (which switch at this width too), so every view's content
+   starts on one line. The bar itself spans the page like the header. */
+@media (max-width: 767px) {
+  .mobileFilterTags,
+  .stats,
+  .grid {
+    padding: 0 var(--layout-content-padding);
+  }
+}
+
+/* Phones: smaller cards, two or more to a row */
 @media (max-width: 640px) {
-  .mobileFilterTags {
-    padding: 0 var(--layout-content-padding);
-  }
-
-  .stats {
-    padding: 0 var(--layout-content-padding);
-  }
-
   .grid {
     grid-template-columns: repeat(auto-fill, minmax(var(--layout-card-min-width-mobile), 1fr));
-    gap: var(--layout-card-gap);
-    padding: 0 var(--layout-content-padding);
   }
 }

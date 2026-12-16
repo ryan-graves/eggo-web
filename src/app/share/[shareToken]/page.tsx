@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useParams, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { PublicCollectionProvider, usePublicCollection } from '@/hooks/usePublicCollection';
 import { useScrollMemory } from '@/hooks/useScrollMemory';
 import { SetList } from '@/components/SetList';
 import { CollectionHome } from '@/components/CollectionHome';
+import { BrowseSkeleton, ToolbarSkeleton } from '@/components/BrowseSkeleton';
 import { PublicBanner } from '@/components/PublicBanner';
 import { Header } from '@/components/Header';
 import { ViewToggle, type BrowseView } from '@/components/ViewToggle';
@@ -15,12 +16,31 @@ import styles from './page.module.css';
 /** SessionStorage key prefix for the public page's remembered view, per share token. */
 const PUBLIC_VIEW_PREFIX = 'eggo_share_view:';
 
+/**
+ * SessionStorage key prefix for whether a share has a Home view, per share
+ * token. Only the loading skeleton reads it: the collection (and with it the
+ * setting) is refetched on every visit, including each return from a set.
+ */
+const PUBLIC_HAS_HOME_PREFIX = 'eggo_share_has_home:';
+
 function readRememberedView(shareToken: string): BrowseView {
   try {
     return sessionStorage.getItem(`${PUBLIC_VIEW_PREFIX}${shareToken}`) === 'all' ? 'all' : 'home';
   } catch {
     return 'home';
   }
+}
+
+function readRememberedHasHome(shareToken: string): boolean {
+  try {
+    return sessionStorage.getItem(`${PUBLIC_HAS_HOME_PREFIX}${shareToken}`) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function subscribeToNothing(): () => void {
+  return () => {};
 }
 
 function PublicCollectionContent(): React.JSX.Element {
@@ -37,23 +57,35 @@ function PublicCollectionContent(): React.JSX.Element {
     }
   }, [shareToken, activeView]);
 
-  const showHomeView = collection?.publicViewSettings?.showHomeView ?? false;
+  // Until the collection arrives, the skeleton goes by what this tab last saw
+  // for the share. Read as an external store so the server render and
+  // hydration agree (no Home view) before the remembered value applies.
+  const rememberedHasHome = useSyncExternalStore(
+    subscribeToNothing,
+    () => readRememberedHasHome(shareToken),
+    () => false
+  );
+  const showHomeView = collection
+    ? (collection.publicViewSettings?.showHomeView ?? false)
+    : rememberedHasHome;
+  useEffect(() => {
+    if (!collection) return;
+    try {
+      sessionStorage.setItem(`${PUBLIC_HAS_HOME_PREFIX}${shareToken}`, String(showHomeView));
+    } catch {
+      // Storage unavailable: the next skeleton assumes no Home view.
+    }
+  }, [shareToken, collection, showHomeView]);
+
   const currentView: BrowseView = showHomeView && activeView === 'home' ? 'home' : 'all';
+  // Saving pauses while the skeleton is up: it is shorter than the page.
   useScrollMemory(pathname, {
-    paused: false,
+    paused: isLoading,
     ready: !isLoading && !!collection,
     key: `${pathname}:${currentView}`,
   });
 
-  if (isLoading) {
-    return (
-      <div className={styles.page}>
-        <div className={styles.loading}>Loading collection...</div>
-      </div>
-    );
-  }
-
-  if (error || !collection) {
+  if (!isLoading && (error || !collection)) {
     return (
       <div className={styles.page}>
         <div className={styles.error}>
@@ -67,17 +99,24 @@ function PublicCollectionContent(): React.JSX.Element {
     );
   }
 
-  const viewSettings = collection.publicViewSettings;
+  const viewSettings = collection?.publicViewSettings;
   const hideStatus = viewSettings ? !(viewSettings.showStatus ?? true) : false;
   const linkPrefix = `/share/${shareToken}/set`;
 
+  // The same shell while loading and once loaded: the header and toolbar are
+  // real as soon as the collection is known (it arrives before its sets), and
+  // the sets' place is held by the shared browse skeleton.
   return (
     <div className={styles.page}>
       <Header
         variant="main"
         leftContent={
           <div className={styles.collectionPill}>
-            <span className={styles.collectionName}>{collection.name}</span>
+            {collection ? (
+              <span className={styles.collectionName}>{collection.name}</span>
+            ) : (
+              <span className={`${styles.collectionName} ${styles.collectionNamePending}`} />
+            )}
           </div>
         }
         rightContent={
@@ -90,11 +129,21 @@ function PublicCollectionContent(): React.JSX.Element {
       <main className={`${styles.main} content-column`}>
         {showHomeView && (
           <div className={styles.toolbar}>
-            <ViewToggle value={activeView} onChange={setActiveView} />
+            {collection ? (
+              <ViewToggle value={activeView} onChange={setActiveView} />
+            ) : (
+              <ToolbarSkeleton />
+            )}
           </div>
         )}
 
-        {currentView === 'home' ? (
+        {isLoading || !collection ? (
+          <BrowseSkeleton
+            view={currentView}
+            sections={collection?.homeSections}
+            hideStatus={hideStatus}
+          />
+        ) : currentView === 'home' ? (
           <CollectionHome
             sets={sets}
             sections={collection.homeSections}
