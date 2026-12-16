@@ -80,7 +80,7 @@ export default function AuthCallbackPage(): React.JSX.Element {
         <p role="alert" className={`form-error ${styles.error}`}>
           Sign-in failed: {error}
         </p>
-        <Link href="/" className="btn-default btn-primary" data-glass-host="">
+        <Link href="/" className="btn-default btn-primary">
           <ButtonGlass />
           Return to Eggo
         </Link>

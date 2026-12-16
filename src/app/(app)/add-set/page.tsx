@@ -419,7 +419,6 @@ function AddSetContent(): React.JSX.Element {
                   <button
                     type="submit"
                     className={`btn-default btn-primary ${styles.lookupButton}`}
-                    data-glass-host=""
                     disabled={isLookingUp || !setNumber.trim()}
                     aria-busy={isLookingUp}
                   >
@@ -730,7 +729,6 @@ function AddSetContent(): React.JSX.Element {
               type="button"
               onClick={handleNext}
               className="btn-default btn-primary"
-              data-glass-host=""
               disabled={!lookupResult}
             >
               <ButtonGlass />
@@ -748,7 +746,6 @@ function AddSetContent(): React.JSX.Element {
               type="submit"
               form="add-set-form"
               className="btn-default btn-primary"
-              data-glass-host=""
               disabled={isSubmitting}
             >
               <ButtonGlass />

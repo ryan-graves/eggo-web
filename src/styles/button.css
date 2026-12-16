@@ -92,6 +92,9 @@
  * ========================================================================== */
 
 .btn-primary {
+  /* A stacking context of its own, for the glass layer behind the label. */
+  position: relative;
+  isolation: isolate;
   background-color: var(--interactive-primary);
   color: var(--text-inverse);
 }
@@ -103,29 +106,29 @@
   color: var(--text-inverse);
 }
 
-/* A primary button made of glass (`ButtonGlass` as its first child, on a
-   `data-glass-host`). The glass is painted in the button's own fill, and its
-   swell and the light of a press are the feedback, so hover keeps the fill
-   (pure black or white would leave the light nothing to brighten) and a press
-   keeps full opacity. Where the glass is switched off, the plain states stay. */
-.btn-primary[data-glass-host]:hover:not(:disabled) {
+/* A primary button's body as glass. `ButtonGlass`, the button's first child,
+   renders `.btn-glass`: a layer behind the label that the Liquid Glass engine
+   paints in this fill and scales as it swells. The label is not inside it, so
+   it stays still and sharp. Once the glass has drawn (`data-glass-ready`) the
+   button's own fill steps aside, and the swell and the light of a press are
+   the feedback, so a press keeps full opacity. Without the glass the plain
+   states above apply. */
+.btn-glass {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
   background-color: var(--interactive-primary);
+  pointer-events: none;
 }
 
-/* The glass scales and moves the button frame by frame; `transition: all`
-   would drag behind it. */
-.btn-primary[data-glass-host] {
-  transition-property: background-color, color, opacity;
+.btn-primary:has(> .btn-glass[data-glass-ready]) {
+  background-color: transparent;
+  transition: none;
 }
 
-.btn-primary[data-glass-ready]:active:not(:disabled) {
+.btn-primary:has(> .btn-glass[data-glass-ready]):active:not(:disabled) {
   opacity: 1;
-}
-
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .btn-primary[data-glass-host]:hover:not(:disabled) {
-    background-color: var(--interactive-primary-hover);
-  }
 }
 
 /* ==========================================================================

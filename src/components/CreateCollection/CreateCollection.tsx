@@ -132,7 +132,7 @@ export function CreateCollection({
             </p>
           )}
 
-          <button type="submit" className="btn-default btn-primary" disabled={isSubmitting} data-glass-host="">
+          <button type="submit" className="btn-default btn-primary" disabled={isSubmitting}>
             <ButtonGlass />
             {isSubmitting ? 'Creating…' : 'Create Collection'}
           </button>

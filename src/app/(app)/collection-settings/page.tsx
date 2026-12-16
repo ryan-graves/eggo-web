@@ -167,7 +167,7 @@ function InlineEditField({
         >
           Cancel
         </button>
-        <button type="submit" className="btn-small btn-primary" disabled={isSaving} data-glass-host="">
+        <button type="submit" className="btn-small btn-primary" disabled={isSaving}>
           <ButtonGlass />
           {isSaving ? 'Saving…' : 'Save'}
         </button>
@@ -437,7 +437,6 @@ function CollectionSettingsContent(): React.JSX.Element {
                     type="button"
                     onClick={handleCopyShareUrl}
                     className={`btn-default btn-primary ${styles.copyButton}`}
-                    data-glass-host=""
                   >
                     <ButtonGlass />
                     {copyStatus || 'Copy'}

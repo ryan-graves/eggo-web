@@ -209,7 +209,7 @@ export function FilterSheet({
               </button>
             )}
             {/* Filters apply as they change, so this only closes the sheet. */}
-            <Drawer.Close className={`btn-default btn-primary ${styles.footerButton}`} data-glass-host="">
+            <Drawer.Close className={`btn-default btn-primary ${styles.footerButton}`}>
               <ButtonGlass />
               Done
             </Drawer.Close>

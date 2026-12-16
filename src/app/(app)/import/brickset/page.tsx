@@ -934,7 +934,6 @@ function ImportBricksetContent(): React.JSX.Element {
                 <button
                   type="button"
                   className="btn-default btn-primary"
-                  data-glass-host=""
                   onClick={handleFetchLinked}
                   disabled={isFetching}
                 >
@@ -946,7 +945,6 @@ function ImportBricksetContent(): React.JSX.Element {
                   type="submit"
                   form="brickset-connect-form"
                   className="btn-default btn-primary"
-                  data-glass-host=""
                   disabled={isFetching || linkStatus === null || !username.trim() || !password}
                 >
                   <ButtonGlass />
@@ -969,7 +967,6 @@ function ImportBricksetContent(): React.JSX.Element {
                 <button
                   type="button"
                   className="btn-default btn-primary"
-                  data-glass-host=""
                   onClick={handleImport}
                   disabled={selectedSetCount === 0}
                 >
@@ -994,7 +991,6 @@ function ImportBricksetContent(): React.JSX.Element {
               <button
                 type="button"
                 className="btn-default btn-primary"
-                data-glass-host=""
                 onClick={() => navigateTo('/all')}
               >
                 <ButtonGlass />

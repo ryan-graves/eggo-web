@@ -62,7 +62,7 @@ function SetDetailContent(): React.JSX.Element {
         <div className={styles.notFound}>
           <h1>Set Not Found</h1>
           <p>The set you&apos;re looking for doesn&apos;t exist or has been removed.</p>
-          <Link href="/home" className="btn-default btn-primary" data-glass-host="">
+          <Link href="/home" className="btn-default btn-primary">
             <ButtonGlass />
             Back to Collection
           </Link>

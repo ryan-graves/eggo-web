@@ -574,7 +574,6 @@ export function HomeSectionsSheet({
                 type="button"
                 onClick={handleSave}
                 className={`btn-default btn-primary ${styles.footerButton} ${styles.footerButtonWide}`}
-                data-glass-host=""
               >
                 <ButtonGlass />
                 Save

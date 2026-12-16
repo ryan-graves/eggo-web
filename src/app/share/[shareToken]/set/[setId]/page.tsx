@@ -40,7 +40,7 @@ function PublicSetDetailContent(): React.JSX.Element {
         <div className={styles.notFound}>
           <h1>Collection Not Found</h1>
           <p>This collection is not available or is no longer public.</p>
-          <Link href="/" className="btn-default btn-primary" data-glass-host="">
+          <Link href="/" className="btn-default btn-primary">
             <ButtonGlass />
             Start Your Own Collection
           </Link>
@@ -56,7 +56,7 @@ function PublicSetDetailContent(): React.JSX.Element {
         <div className={styles.notFound}>
           <h1>Set Not Found</h1>
           <p>The set you&apos;re looking for doesn&apos;t exist or has been removed.</p>
-          <Link href={`/share/${shareToken}`} className="btn-default btn-primary" data-glass-host="">
+          <Link href={`/share/${shareToken}`} className="btn-default btn-primary">
             <ButtonGlass />
             Back to Collection
           </Link>

@@ -64,7 +64,7 @@ export function PublicBanner(): React.JSX.Element | null {
     <div className={`${styles.banner} glass-regular`}>
       <div className={styles.content}>
         <span className={styles.text}>Start tracking your own Lego collection</span>
-        <Link href="/" className={`btn-default btn-primary ${styles.action} ${styles.primaryAction}`} data-glass-host="">
+        <Link href="/" className={`btn-default btn-primary ${styles.action} ${styles.primaryAction}`}>
           <ButtonGlass />
           Sign up free
         </Link>

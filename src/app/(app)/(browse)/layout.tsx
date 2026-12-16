@@ -65,7 +65,6 @@ function CollectionError(): React.JSX.Element {
         type="button"
         onClick={() => window.location.reload()}
         className="btn-default btn-primary"
-        data-glass-host=""
       >
         <ButtonGlass />
         Try again
@@ -217,7 +216,6 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
             type="button"
             onClick={openAddForm}
             className={`btn-default btn-primary ${styles.addButton}`}
-            data-glass-host=""
           >
             <ButtonGlass />
             <svg

@@ -237,7 +237,7 @@ function EditSetContent(): React.JSX.Element {
           <div className={styles.notFound}>
             <h2>Set Not Found</h2>
             <p>The set you&apos;re looking for doesn&apos;t exist or has been removed.</p>
-            <Link href="/home" className="btn-default btn-primary" data-glass-host="">
+            <Link href="/home" className="btn-default btn-primary">
               <ButtonGlass />
               Back to Collection
             </Link>
@@ -540,7 +540,6 @@ function EditSetContent(): React.JSX.Element {
                 type="submit"
                 form="edit-set-form"
                 className="btn-default btn-primary"
-                data-glass-host=""
                 disabled={isSubmitting}
               >
                 <ButtonGlass />

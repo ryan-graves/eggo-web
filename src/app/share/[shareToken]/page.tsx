@@ -116,7 +116,7 @@ function PublicCollectionContent(): React.JSX.Element {
         <div className={styles.error}>
           <h1>Collection Not Found</h1>
           <p>{error || 'This collection is not available or is no longer public.'}</p>
-          <Link href="/" className="btn-default btn-primary" data-glass-host="">
+          <Link href="/" className="btn-default btn-primary">
             <ButtonGlass />
             Start Your Own Collection
           </Link>
@@ -146,7 +146,7 @@ function PublicCollectionContent(): React.JSX.Element {
           </div>
         }
         rightContent={
-          <Link href="/" className="btn-default btn-primary" data-glass-host="">
+          <Link href="/" className="btn-default btn-primary">
             <ButtonGlass />
             Sign Up
           </Link>

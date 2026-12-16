@@ -98,7 +98,7 @@ export function CollectionHome({
         <p>{readOnly ? 'This collection is empty.' : 'Your collection is empty.'}</p>
         {!readOnly && <p>Add your first set to begin.</p>}
         {canAddSets && (
-          <Link href="/add-set" className={`btn-default btn-primary ${styles.emptyAction}`} data-glass-host="">
+          <Link href="/add-set" className={`btn-default btn-primary ${styles.emptyAction}`}>
             <ButtonGlass />
             <svg
               width="16"
