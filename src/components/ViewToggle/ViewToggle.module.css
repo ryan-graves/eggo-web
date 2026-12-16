@@ -8,11 +8,26 @@
   display: flex;
   flex-shrink: 0;
   height: var(--button-height-default);
-  padding: var(--space-1);
+
+  /* The rim is 1px inside the box (see ::after), so the pill keeps a
+     `--space-1` gap from it. */
+  padding: calc(var(--space-1) + 1px);
   background-color: var(--control-fill);
-  border: 1px solid var(--control-rim);
   border-radius: var(--radius-full);
   box-shadow: var(--shadow-control);
+}
+
+/* The rim is a pseudo-element, not a border on the track. GlassLens measures
+   the options from the track's border edge but is positioned from its padding
+   edge, so any border width on the track draws the landed lens (pill and
+   labels) that far down and right of the real pill until it hands back. */
+.toggle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--control-rim);
+  border-radius: inherit;
+  pointer-events: none;
 }
 
 .option {
@@ -37,14 +52,15 @@
 /* The selected pill: one tonal step lighter than the track in both modes, so
    it reads as raised. GlassLens reads its color and corners for the lens and
    ignores alpha, so the fill has to be opaque (the translucent control fills
-   would travel as solid white): `--control-raised`. */
+   would travel as solid white): `--control-raised`. It has no rim or lit edge
+   of its own: the lens lands as a flat pill of this color and size, and
+   anything more here would pop in as it hands back (a border reads as the
+   pill shrinking). */
 .pill {
   position: absolute;
   inset: 0;
   background-color: var(--control-raised);
-  border: 1px solid var(--control-rim);
   border-radius: var(--radius-full);
-  box-shadow: var(--shadow-control);
 }
 
 .label {

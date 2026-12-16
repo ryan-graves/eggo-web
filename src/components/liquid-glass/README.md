@@ -49,6 +49,13 @@ See DESIGN.md › Materials for why.
   on `window`, which is where the lens listens for the release). If an update
   changes how the lens tracks a press, a slow click will start growing glass
   out of the pointer again instead of travelling.
+- The lens's container (`data-glass-host`) must have no border. The lens
+  measures the options from the container's border edge but its canvas is
+  positioned from the padding edge, so a 1px border draws the landed lens 1px
+  down and right of the real highlight, which then snaps back when the lens
+  hands over. Draw a rim on a pseudo-element instead, and keep the highlight
+  itself a flat fill (no border or shadow): the lens lands as a flat pill, and
+  anything extra pops in at the handover.
 - Before adding another file from the kit, check its imports: anything pulling
   in `@ui-sdk/*` or relying on Tailwind class names needs a dependency
   discussion first.
