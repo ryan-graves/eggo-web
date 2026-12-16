@@ -51,18 +51,24 @@ function SettingsContent(): React.JSX.Element {
         </section>
 
         <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Color Mode</h2>
+          <h2 id="color-mode-title" className={styles.sectionTitle}>
+            Color Mode
+          </h2>
           <div className={styles.card}>
-            <div className={styles.themeOptions}>
+            <div
+              className={styles.themeOptions}
+              role="radiogroup"
+              aria-labelledby="color-mode-title"
+            >
               {THEME_OPTIONS.map((option) => (
-                <label key={option.value} className={styles.themeOption}>
+                <label key={option.value} className="form-check-row">
                   <input
                     type="radio"
                     name="theme"
                     value={option.value}
                     checked={theme === option.value}
                     onChange={() => setTheme(option.value)}
-                    className={styles.themeRadio}
+                    className="form-radio"
                   />
                   <span className={styles.themeContent}>
                     <span className={styles.themeLabel}>{option.label}</span>
@@ -80,7 +86,9 @@ function SettingsContent(): React.JSX.Element {
             <p className={styles.aboutText}>
               <strong>Eggo</strong> - Lego Collection Manager
             </p>
-            <p className={styles.versionText}>Version {process.env.NEXT_PUBLIC_APP_VERSION ?? '—'}</p>
+            <p className={styles.versionText}>
+              Version {process.env.NEXT_PUBLIC_APP_VERSION ?? '—'}
+            </p>
           </div>
         </section>
       </main>

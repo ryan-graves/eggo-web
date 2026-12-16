@@ -21,14 +21,6 @@
   width: 100%;
 }
 
-.loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-8);
-  color: var(--text-secondary);
-}
-
 .section {
   margin-bottom: var(--space-8);
 }
@@ -141,41 +133,10 @@
   color: var(--text-secondary);
 }
 
-.toggle {
-  position: relative;
-  width: var(--size-toggle-width);
-  height: var(--size-toggle-height);
-  padding: 0;
-  background-color: var(--surface-tertiary);
-  border: none;
-  cursor: pointer;
-  transition: background-color var(--transition-fast);
-  flex-shrink: 0;
-}
-
-.toggle:disabled {
-  opacity: var(--opacity-muted);
-  cursor: not-allowed;
-}
-
-.toggleOn {
-  background-color: var(--interactive-primary);
-}
-
-.toggleKnob {
-  position: absolute;
-  top: var(--toggle-knob-inset);
-  left: var(--toggle-knob-inset);
-  width: var(--size-toggle-knob);
-  height: var(--size-toggle-knob);
-  background-color: var(--surface-primary);
-  border-radius: var(--radius-full);
-  transition: transform var(--transition-fast);
-  box-shadow: var(--shadow-toggle-knob);
-}
-
-.toggleOn .toggleKnob {
-  transform: translateX(var(--toggle-knob-offset));
+/* The switch itself is the shared `.form-switch`; the whole row is its label. */
+.toggleLabel:has([aria-busy='true']),
+.toggleLabel [aria-busy='true'] {
+  cursor: progress;
 }
 
 .shareUrlContainer {
@@ -184,22 +145,19 @@
   margin-top: var(--space-4);
 }
 
-/* Pill input to resolve cleanly against the capsule Copy button beside it. */
-.shareUrlInput {
+/* The shared field (height, fill, focus) as a pill, to resolve cleanly against
+   the capsule Copy button beside it. */
+.shareUrlContainer .shareUrlInput {
   flex: 1;
   min-width: 0;
-  padding: var(--space-2) var(--space-4);
-  font-size: var(--font-size-sm);
-  color: var(--text-primary);
-  background-color: var(--control-fill);
-  border: 1px solid var(--control-rim);
+  padding-inline: var(--space-4);
   border-radius: var(--radius-full);
   cursor: text;
 }
 
-.shareUrlInput:focus {
-  outline: none;
-  border-color: var(--interactive-primary);
+/* Wide enough for "Copied", so the label swap doesn't move the field. */
+.copyButton {
+  min-width: var(--space-20);
 }
 
 .viewSettingsSection {
@@ -221,80 +179,19 @@
   margin: 0 0 var(--space-3) 0;
 }
 
+/* The rows are the shared `.form-check-row`; their padding is pulled back out
+   so the checkboxes line up with the text above them. */
 .viewSettingsOptions {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  margin-inline: calc(-1 * var(--space-2));
 }
 
 .viewSettingsHelp {
   font-size: var(--font-size-sm);
   color: var(--text-secondary);
   margin: var(--space-2) 0 0 0;
-}
-
-.checkboxLabel {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: background-color var(--transition-fast);
-  font-size: var(--font-size-sm);
-  color: var(--text-primary);
-}
-
-.checkboxLabel:hover {
-  background-color: var(--surface-secondary);
-}
-
-/* Monochrome checkbox: native accent-color leaks the OS hue (usually blue),
-   breaking the Monochrome Rule. Draw our own tick from the gray ramp. The
-   check glyph is a rotated open-corner box (the classic CSS checkmark), so
-   its color stays a theme token and there's no data-URI for the bundler to
-   choke on. */
-.checkbox {
-  appearance: none;
-  -webkit-appearance: none;
-  flex-shrink: 0;
-  width: var(--size-checkbox);
-  height: var(--size-checkbox);
-  margin: 0;
-  border: 1px solid var(--border-secondary);
-  border-radius: var(--radius-sm);
-  background-color: var(--surface-primary);
-  display: grid;
-  place-content: center;
-  cursor: pointer;
-  transition:
-    background-color var(--transition-fast),
-    border-color var(--transition-fast);
-}
-
-.checkbox::before {
-  content: '';
-  width: 0.3125rem;
-  height: 0.5625rem;
-  margin-bottom: 0.125rem;
-  border: solid var(--text-inverse);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg) scale(0);
-  transition: transform var(--transition-fast);
-}
-
-.checkbox:checked {
-  background-color: var(--interactive-primary);
-  border-color: var(--interactive-primary);
-}
-
-.checkbox:checked::before {
-  transform: rotate(45deg) scale(1);
-}
-
-.checkbox:focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
 }
 
 /* ==========================================================================
@@ -341,12 +238,9 @@
   .main {
     padding: var(--space-3);
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .checkbox,
-  .checkbox::before,
-  .toggleKnob {
-    transition: none;
+  /* Matches the 44px the Copy button grows to on phones. */
+  .shareUrlContainer .shareUrlInput {
+    height: var(--size-touch-target);
   }
 }

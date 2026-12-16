@@ -32,7 +32,10 @@ export default function NewCollectionPage(): React.JSX.Element {
 
       <main className={styles.main}>
         {isInitializing ? (
-          <div className={styles.loading}>Loading…</div>
+          <div className="page-loading" role="status">
+            <span className="spinner" aria-hidden="true" />
+            Loading…
+          </div>
         ) : (
           <CreateCollection
             compact

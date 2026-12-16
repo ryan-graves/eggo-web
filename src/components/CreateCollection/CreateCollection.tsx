@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useCollection } from '@/hooks/useCollection';
 import styles from './CreateCollection.module.css';
 
@@ -22,6 +22,14 @@ interface CreateCollectionProps {
   compact?: boolean;
 }
 
+type CreateCollectionField = 'name' | 'owners';
+
+interface CreateCollectionError {
+  message: string;
+  /** The field to fix, when the problem is one field's value. */
+  field?: CreateCollectionField;
+}
+
 export function CreateCollection({
   title = 'Create Your Collection',
   description = 'Set up your Lego collection to start tracking your sets.',
@@ -32,13 +40,18 @@ export function CreateCollection({
   const [name, setName] = useState('');
   const [ownersInput, setOwnersInput] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<CreateCollectionError | null>(null);
+  const id = useId();
+  const nameId = `${id}-name`;
+  const ownersId = `${id}-owners`;
+  const hintId = `${id}-owners-hint`;
+  const errorId = `${id}-error`;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!name.trim()) {
-      setError('Please enter a collection name');
+      setError({ message: 'Please enter a collection name', field: 'name' });
       return;
     }
 
@@ -48,7 +61,7 @@ export function CreateCollection({
       .filter((o) => o.length > 0);
 
     if (owners.length === 0) {
-      setError('Please enter at least one owner name');
+      setError({ message: 'Please enter at least one owner name', field: 'owners' });
       return;
     }
 
@@ -59,11 +72,14 @@ export function CreateCollection({
       const collectionId = await createNewCollection(name.trim(), owners);
       onCreated?.(collectionId);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create collection');
+      setError({ message: err instanceof Error ? err.message : 'Failed to create collection' });
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  const nameInvalid = error?.field === 'name';
+  const ownersInvalid = error?.field === 'owners';
 
   return (
     <div className={compact ? `${styles.container} ${styles.containerCompact}` : styles.container}>
@@ -71,42 +87,52 @@ export function CreateCollection({
         <h2 className={styles.title}>{title}</h2>
         <p className={styles.description}>{description}</p>
 
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <div className={styles.field}>
-            <label htmlFor="name" className={styles.label}>
+        <form onSubmit={handleSubmit} className={`form-fields ${styles.form}`}>
+          <div className="form-field">
+            <label htmlFor={nameId} className="form-label">
               Collection Name
             </label>
             <input
-              id="name"
+              id={nameId}
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., The Graves Collection"
-              className={styles.input}
+              className="form-input"
               disabled={isSubmitting}
+              aria-invalid={nameInvalid || undefined}
+              aria-describedby={nameInvalid ? errorId : undefined}
             />
           </div>
 
-          <div className={styles.field}>
-            <label htmlFor="owners" className={styles.label}>
+          <div className="form-field">
+            <label htmlFor={ownersId} className="form-label">
               Owners
             </label>
             <input
-              id="owners"
+              id={ownersId}
               type="text"
               value={ownersInput}
               onChange={(e) => setOwnersInput(e.target.value)}
               placeholder="e.g., Ryan, Alyssa"
-              className={styles.input}
+              className="form-input"
               disabled={isSubmitting}
+              aria-invalid={ownersInvalid || undefined}
+              aria-describedby={ownersInvalid ? `${hintId} ${errorId}` : hintId}
             />
-            <p className={styles.hint}>Separate multiple owners with commas</p>
+            <p id={hintId} className={styles.hint}>
+              Separate multiple owners with commas
+            </p>
           </div>
 
-          {error && <p className={styles.error}>{error}</p>}
+          {error && (
+            <p id={errorId} role="alert" className="form-error">
+              {error.message}
+            </p>
+          )}
 
-          <button type="submit" className={styles.button} disabled={isSubmitting}>
-            {isSubmitting ? 'Creating...' : 'Create Collection'}
+          <button type="submit" className="btn-default btn-primary" disabled={isSubmitting}>
+            {isSubmitting ? 'Creating…' : 'Create Collection'}
           </button>
         </form>
       </div>

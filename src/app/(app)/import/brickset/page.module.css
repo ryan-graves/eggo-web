@@ -22,14 +22,6 @@
   padding: 0 var(--space-4) var(--space-4);
 }
 
-.loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-8);
-  color: var(--text-secondary);
-}
-
 /* ==========================================================================
  * Step container
  * ========================================================================== */
@@ -92,12 +84,6 @@
   margin: 0;
 }
 
-.fields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
 .hint {
   font-size: var(--font-size-xs);
   color: var(--text-tertiary);
@@ -108,18 +94,19 @@
  * "Same for every set" checklist
  * ========================================================================== */
 
+/* One line per property: a checkbox row naming it, then its control. The row's
+   own padding is pulled back out so the checkboxes line up with the card's
+   text edge. */
 .bulkTable {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-1) var(--space-3);
+  margin-inline: calc(-1 * var(--space-2));
 }
 
 .bulkLabel {
-  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
-  color: var(--text-primary);
-  cursor: pointer;
   white-space: nowrap;
 }
 
@@ -127,16 +114,16 @@
   min-width: 0;
   display: flex;
   align-items: center;
+  padding-right: var(--space-2);
 }
 
+/* A two-line choice: the box sits against the first line, not the middle. */
 .rememberRow {
-  display: flex;
   align-items: flex-start;
-  gap: var(--space-3);
-  cursor: pointer;
+  margin-inline: calc(-1 * var(--space-2));
 }
 
-.rememberRow .checkbox {
+.rememberRow input {
   margin-top: var(--space-0-5);
 }
 
@@ -147,9 +134,7 @@
 }
 
 .rememberTitle {
-  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
-  color: var(--text-primary);
 }
 
 .rememberDescription {
@@ -182,7 +167,7 @@
 
 .reviewIntro .reviewTitle {
   font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-semibold);
   color: var(--text-primary);
   line-height: var(--line-height-tight);
   letter-spacing: var(--letter-spacing-tight);
@@ -275,12 +260,16 @@
   background-color: var(--interactive-primary-bg);
 }
 
+/* The label spans the whole summary (checkbox, image, text, badges, and the
+   padding around them), so a tap anywhere on it toggles the set, while the
+   per-row controls below stay outside it. */
 .rowMain {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   border-radius: inherit;
+  cursor: pointer;
 }
 
 /* Only the top corners belong to the summary; a selected row's details sit below it. */
@@ -290,50 +279,54 @@
 }
 
 .rowMain:hover {
-  background-color: var(--surface-secondary);
+  background-color: var(--control-fill);
 }
 
 .rowSelected .rowMain:hover {
   background-color: var(--interactive-primary-bg);
 }
 
-/* The label covers image, text, and badges so the whole summary toggles the
-   checkbox, while the per-row controls below stay outside it. */
 .rowSummary {
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  cursor: pointer;
 }
 
-/* Per-row status, owner, and date. Indented past the checkbox + image so
-   the controls read as belonging to the set above them. */
+/* Per-row status, owner, and date. Indented past the checkbox, in line with
+   the image, so the controls read as belonging to the set above them and a
+   two-owner row still fits on one line. */
 .rowDetails {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
   padding: 0 var(--space-4) var(--space-3)
-    calc(
-      var(--space-4) + var(--size-checkbox) + var(--space-3) + var(--size-image-xs) + var(--space-3)
-    );
+    calc(var(--space-4) + var(--size-checkbox) + var(--space-3));
 }
 
+/* The row's three controls (status badge, owner chips, date) are one compact
+   size, `--size-button-icon-xs` tall, so they sit on a single line. */
 .chipRowSm {
   gap: var(--space-1);
 }
 
-.chipSm {
-  padding: var(--space-0-5) var(--space-2);
+.chipRowSm .chipSm {
+  position: relative;
+  height: var(--size-button-icon-xs);
+  min-height: 0;
+  padding: 0 var(--space-3);
   font-size: var(--font-size-xs);
+  line-height: var(--line-height-tight);
 }
 
-/* The compact date used by every row and by the "same for every set" card. */
+/* The compact date used by every row and by the "same for every set" card:
+   the shared date field as a capsule. */
 .compactDate {
-  height: auto;
-  padding: var(--space-1) var(--space-2);
+  height: var(--size-button-icon-xs);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-full);
   font-size: var(--font-size-xs);
 }
 
@@ -351,57 +344,11 @@
 }
 
 .chipSm:disabled:hover {
-  background-color: var(--surface-secondary);
+  background-color: var(--control-fill);
 }
 
 .chipSm.chipSelected:disabled:hover {
   background-color: var(--interactive-primary-bg);
-}
-
-/* Monochrome checkbox, drawn from the gray ramp rather than the OS accent
-   color. Same construction as collection-settings: the tick is a rotated
-   open-corner box so its color stays a theme token. */
-.checkbox {
-  appearance: none;
-  -webkit-appearance: none;
-  flex-shrink: 0;
-  width: var(--size-checkbox);
-  height: var(--size-checkbox);
-  margin: 0;
-  border: 1px solid var(--border-secondary);
-  border-radius: var(--radius-sm);
-  background-color: var(--surface-primary);
-  display: grid;
-  place-content: center;
-  cursor: pointer;
-  transition:
-    background-color var(--transition-fast),
-    border-color var(--transition-fast);
-}
-
-.checkbox::before {
-  content: '';
-  width: 0.3125rem;
-  height: 0.5625rem;
-  margin-bottom: 0.125rem;
-  border: solid var(--text-inverse);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg) scale(0);
-  transition: transform var(--transition-fast);
-}
-
-.checkbox:checked {
-  background-color: var(--interactive-primary);
-  border-color: var(--interactive-primary);
-}
-
-.checkbox:checked::before {
-  transform: rotate(45deg) scale(1);
-}
-
-.checkbox:focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
 }
 
 .rowImage {
@@ -613,23 +560,27 @@
     padding: var(--space-3);
   }
 
+  /* Each control drops under its checkbox row, indented to the label text.
+     The space above keeps its 44px hit area clear of the checkbox row's. */
   .bulkTable {
-    grid-template-columns: auto minmax(0, 1fr);
-    row-gap: var(--space-2);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 
   .bulkControl {
-    grid-column: 2;
-    margin-bottom: var(--space-2);
+    padding: var(--space-2) var(--space-2) var(--space-3)
+      calc(var(--space-2) + var(--size-checkbox) + var(--space-3));
   }
 
-  /* No room for the indent on a phone; the tinted row already groups them. */
+  .bulkControl:last-child {
+    padding-bottom: 0;
+  }
+
+  /* No room for the indent on a phone; the tinted row already groups them.
+     The wider row gap keeps the 44px hit areas of wrapped lines apart. */
   .rowDetails {
+    row-gap: var(--space-4);
     padding: 0 var(--space-3) var(--space-3);
-  }
-
-  .rowDate {
-    margin-left: 0;
   }
 
   /* Narrow columns leave little room beside the image and badges, so let the
@@ -638,18 +589,38 @@
     white-space: normal;
   }
 
-  /* Row chips are secondary controls; the 44px chip minimum would dwarf
-     the row, so keep them compact and rely on the full-width date input
-     and status badge for easy taps. */
-  .chipSm {
-    min-height: auto;
+  /* The compact controls keep their size on a phone and get the 44px hit
+     area invisibly. Chips grow one through an inset pseudo-element. An input
+     can't hold one, so the date is 44px tall with a transparent border making
+     up the difference: the fill is clipped inside it, the rim is redrawn as
+     an inset shadow, and negative margins give back the room the border took. */
+  .chipRowSm .chipSm::after {
+    content: '';
+    position: absolute;
+
+    /* Measured from the padding box, so the chip's 1px border is added back. */
+    inset: calc((var(--size-button-icon-xs) - var(--size-touch-target)) / 2 - 1px) -1px;
+  }
+
+  .compactDate,
+  .compactDate:focus {
+    --hit-border: calc((var(--size-touch-target) - var(--size-button-icon-xs)) / 2);
+
+    height: var(--size-touch-target);
+    margin: calc(-1 * var(--hit-border)) calc(1px - var(--hit-border));
+    border: var(--hit-border) solid transparent;
+    background-clip: padding-box;
+    /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- the control rim, drawn inside the hit-area border */
+    box-shadow: inset 0 0 0 1px var(--date-rim-color, var(--control-rim));
+  }
+
+  .compactDate:focus {
+    --date-rim-color: var(--interactive-primary);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .stepContent,
-  .checkbox,
-  .checkbox::before,
   .progressBar {
     animation: none;
     transition: none;

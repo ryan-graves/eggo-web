@@ -29,8 +29,33 @@ describe('CreateCollection', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /create collection/i }));
 
-    expect(await screen.findByText(/please enter a collection name/i)).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(/please enter a collection name/i);
     expect(mockCreateNewCollection).not.toHaveBeenCalled();
+  });
+
+  it('marks the field that needs fixing and ties the error to it', async () => {
+    render(<CreateCollection />);
+    const nameInput = screen.getByLabelText(/collection name/i);
+    const ownersInput = screen.getByLabelText(/owners/i);
+
+    expect(nameInput).not.toHaveAttribute('aria-invalid');
+    expect(ownersInput).toHaveAccessibleDescription('Separate multiple owners with commas');
+
+    fireEvent.click(screen.getByRole('button', { name: /create collection/i }));
+
+    await screen.findByRole('alert');
+    expect(nameInput).toHaveAttribute('aria-invalid', 'true');
+    expect(nameInput).toHaveAccessibleDescription('Please enter a collection name');
+    expect(ownersInput).not.toHaveAttribute('aria-invalid');
+
+    await userEvent.type(nameInput, 'My Collection');
+    fireEvent.click(screen.getByRole('button', { name: /create collection/i }));
+
+    await waitFor(() => expect(ownersInput).toHaveAttribute('aria-invalid', 'true'));
+    expect(nameInput).not.toHaveAttribute('aria-invalid');
+    expect(ownersInput).toHaveAccessibleDescription(
+      'Separate multiple owners with commas Please enter at least one owner name'
+    );
   });
 
   it('shows error when submitting without owners', async () => {
@@ -93,7 +118,7 @@ describe('CreateCollection', () => {
     await userEvent.type(screen.getByLabelText(/owners/i), 'Ryan');
     fireEvent.click(screen.getByRole('button', { name: /create collection/i }));
 
-    expect(await screen.findByText(/creating/i)).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Creating…' })).toBeDisabled();
     expect(screen.getByLabelText(/collection name/i)).toBeDisabled();
     expect(screen.getByLabelText(/owners/i)).toBeDisabled();
   });
@@ -142,6 +167,9 @@ describe('CreateCollection', () => {
     await userEvent.type(screen.getByLabelText(/owners/i), 'Ryan');
     fireEvent.click(screen.getByRole('button', { name: /create collection/i }));
 
-    expect(await screen.findByText(/network error/i)).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(/network error/i);
+    // A failed request isn't either field's fault.
+    expect(screen.getByLabelText(/collection name/i)).not.toHaveAttribute('aria-invalid');
+    expect(screen.getByLabelText(/owners/i)).not.toHaveAttribute('aria-invalid');
   });
 });
