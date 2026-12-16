@@ -716,8 +716,8 @@ function AddSetContent(): React.JSX.Element {
         </div>
       </main>
 
-      {/* Footer actions */}
-      <footer className={styles.footer}>
+      {/* Pinned action bar (styles/action-bar.css) */}
+      <footer className="action-bar glass-regular">
         {step === 'lookup' && (
           <>
             <button type="button" onClick={handleClose} className="btn-default btn-secondary">

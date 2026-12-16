@@ -915,76 +915,86 @@ function ImportBricksetContent(): React.JSX.Element {
         </div>
       </main>
 
-      <footer className={styles.footer}>
-        {step === 'connect' && (
-          <>
-            <button
-              type="button"
-              className="btn-default btn-secondary"
-              onClick={() => navigateBack(SETTINGS_PATH)}
-              disabled={isFetching}
-            >
-              Cancel
-            </button>
-            {showLinkedCard ? (
+      {/* Pinned action bar (styles/action-bar.css). The importing step has no
+          actions, so it has no bar. */}
+      {step !== 'importing' && (
+        <footer className="action-bar glass-regular">
+          {step === 'connect' && (
+            <>
               <button
                 type="button"
-                className="btn-default btn-primary"
-                onClick={handleFetchLinked}
+                className="btn-default btn-secondary"
+                onClick={() => navigateBack(SETTINGS_PATH)}
                 disabled={isFetching}
               >
-                {isFetching ? 'Loading your sets…' : 'Load my sets'}
+                Cancel
               </button>
-            ) : (
-              <button
-                type="submit"
-                form="brickset-connect-form"
-                className="btn-default btn-primary"
-                disabled={isFetching || linkStatus === null || !username.trim() || !password}
-              >
-                {isFetching ? 'Loading your sets…' : 'Load my sets'}
-              </button>
-            )}
-          </>
-        )}
+              {showLinkedCard ? (
+                <button
+                  type="button"
+                  className="btn-default btn-primary"
+                  onClick={handleFetchLinked}
+                  disabled={isFetching}
+                >
+                  {isFetching ? 'Loading your sets…' : 'Load my sets'}
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  form="brickset-connect-form"
+                  className="btn-default btn-primary"
+                  disabled={isFetching || linkStatus === null || !username.trim() || !password}
+                >
+                  {isFetching ? 'Loading your sets…' : 'Load my sets'}
+                </button>
+              )}
+            </>
+          )}
 
-        {step === 'review' && (
-          <>
-            <button type="button" className="btn-default btn-secondary" onClick={handleHeaderBack}>
-              Back
-            </button>
-            {candidates.length > 0 && (
+          {step === 'review' && (
+            <>
+              <button
+                type="button"
+                className="btn-default btn-secondary"
+                onClick={handleHeaderBack}
+              >
+                Back
+              </button>
+              {candidates.length > 0 && (
+                <button
+                  type="button"
+                  className="btn-default btn-primary"
+                  onClick={handleImport}
+                  disabled={selectedSetCount === 0}
+                >
+                  {selectedSetCount === 0
+                    ? 'Import'
+                    : `Import ${pluralize(selectedSetCount, 'set')}`}
+                </button>
+              )}
+            </>
+          )}
+
+          {step === 'done' && (
+            <>
+              <button
+                type="button"
+                className="btn-default btn-secondary"
+                onClick={() => navigateBack(SETTINGS_PATH)}
+              >
+                Back to settings
+              </button>
               <button
                 type="button"
                 className="btn-default btn-primary"
-                onClick={handleImport}
-                disabled={selectedSetCount === 0}
+                onClick={() => navigateTo('/all')}
               >
-                {selectedSetCount === 0 ? 'Import' : `Import ${pluralize(selectedSetCount, 'set')}`}
+                View collection
               </button>
-            )}
-          </>
-        )}
-
-        {step === 'done' && (
-          <>
-            <button
-              type="button"
-              className="btn-default btn-secondary"
-              onClick={() => navigateBack(SETTINGS_PATH)}
-            >
-              Back to settings
-            </button>
-            <button
-              type="button"
-              className="btn-default btn-primary"
-              onClick={() => navigateTo('/all')}
-            >
-              View collection
-            </button>
-          </>
-        )}
-      </footer>
+            </>
+          )}
+        </footer>
+      )}
     </div>
   );
 }

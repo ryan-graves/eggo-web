@@ -2,7 +2,7 @@ import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ImportBricksetPage from './page';
 import { useCollection } from '@/hooks/useCollection';
-import { fetchBricksetOwnedSets } from '@/lib/import';
+import { fetchBricksetOwnedSets, runBricksetImport, type ImportSummary } from '@/lib/import';
 import type { BricksetCollectionResponse, BricksetOwnedSet } from '@/types';
 
 jest.mock('next/navigation', () => ({
@@ -44,6 +44,7 @@ const mockUseCollection = useCollection as jest.MockedFunction<typeof useCollect
 const mockFetchOwnedSets = fetchBricksetOwnedSets as jest.MockedFunction<
   typeof fetchBricksetOwnedSets
 >;
+const mockRunImport = runBricksetImport as jest.MockedFunction<typeof runBricksetImport>;
 
 const GALAXY_EXPLORER: BricksetOwnedSet = {
   bricksetSetId: 1,
@@ -161,5 +162,31 @@ describe('ImportBricksetPage', () => {
     expect(checkbox).not.toBeChecked();
     expect(screen.queryByLabelText('Date received for Galaxy Explorer')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled();
+  });
+
+  it("keeps each step's actions in the pinned action bar, and has no bar while importing", async () => {
+    mockCollection({});
+    mockFetchOwnedSets.mockResolvedValue({
+      username: 'ryan',
+      sets: [GALAXY_EXPLORER],
+      linked: false,
+    } as BricksetCollectionResponse);
+    mockRunImport.mockReturnValue(new Promise<ImportSummary>(() => {}));
+    await renderPage();
+
+    const connectBar = screen.getByRole('contentinfo');
+    expect(connectBar).toHaveClass('action-bar', 'glass-regular');
+    expect(within(connectBar).getByRole('button', { name: 'Load my sets' })).toBeInTheDocument();
+
+    await submitCredentials();
+    const importButton = await screen.findByRole('button', { name: 'Import 1 set' });
+    expect(screen.getByRole('contentinfo')).toContainElement(importButton);
+
+    await userEvent.click(importButton);
+
+    expect(
+      screen.getByRole('heading', { name: 'Adding sets to The Graves Collection' })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
   });
 });

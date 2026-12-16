@@ -47,19 +47,8 @@
   margin: 0;
 }
 
-/* Footer */
-.footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  max-width: var(--max-width-form);
-  margin: 0 auto;
-  width: 100%;
-  padding: var(--space-3) var(--space-4);
-  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
-  flex-shrink: 0;
-}
-
+/* Footer: the shared pinned `.action-bar` (styles/action-bar.css), which
+   right-aligns its buttons. `.footer` only scopes this page's rules for it. */
 .footerRight {
   display: flex;
   align-items: center;
@@ -161,13 +150,15 @@
 
 /* Delete (in footer) */
 
-/* A quiet text button until it's confirmed: ghost, in the error color.
-   Scoped under the footer so these win over the shared ghost rules. */
+/* A quiet text button until it's confirmed: ghost, in the error color, alone
+   at the bar's left edge. Scoped under the footer (and to `button`) so these
+   win over the shared ghost rules and the action bar's. */
 .footer .deleteTrigger {
+  margin-right: auto;
   color: var(--status-error);
 }
 
-.footer .deleteTrigger:hover:not(:disabled) {
+.footer button.deleteTrigger:hover:not(:disabled) {
   background-color: var(--status-error-bg);
   color: var(--status-error);
 }

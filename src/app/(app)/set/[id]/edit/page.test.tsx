@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, act, waitFor, within } from '@testing-library/react';
 import EditSetPage from './page';
 import { useCollection } from '@/hooks/useCollection';
 import { updateSet, deleteSet, refreshSetMetadata } from '@/lib/supabase';
@@ -159,6 +159,24 @@ describe('EditSetPage "has been assembled" checkbox', () => {
       'set-1',
       expect.objectContaining({ status: 'unopened', hasBeenAssembled: true })
     );
+  });
+});
+
+describe('EditSetPage action bar', () => {
+  it('keeps Delete, Cancel, and Save in the pinned action bar, and the confirmation too', () => {
+    renderWithSet(makeSet());
+
+    const bar = screen.getByRole('contentinfo');
+    expect(bar).toHaveClass('action-bar', 'glass-regular');
+    expect(within(bar).getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+    expect(within(bar).getByRole('button', { name: 'Save' })).toHaveAttribute(
+      'form',
+      'edit-set-form'
+    );
+
+    fireEvent.click(within(bar).getByRole('button', { name: 'Delete' }));
+
+    expect(within(bar).getByRole('group', { name: 'Delete this set?' })).toBeInTheDocument();
   });
 });
 

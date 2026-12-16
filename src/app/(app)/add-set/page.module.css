@@ -47,19 +47,6 @@
   }
 }
 
-/* Footer */
-.footer {
-  display: flex;
-  gap: var(--space-3);
-  justify-content: flex-end;
-  max-width: var(--max-width-form);
-  margin: 0 auto;
-  width: 100%;
-  padding: var(--space-3) var(--space-4);
-  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
-  flex-shrink: 0;
-}
-
 /* Lookup */
 .lookupSection {
   display: flex;

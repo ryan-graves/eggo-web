@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent, act, within } from '@testing-library/react';
 import AddSetPage from './page';
 import { useCollection } from '@/hooks/useCollection';
 import { getSetDataProvider } from '@/lib/providers';
@@ -155,5 +155,28 @@ describe('AddSetPage details step', () => {
     );
     expect(screen.getByLabelText('Set number 60241-1')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add Set' })).toBeEnabled();
+  });
+});
+
+describe('AddSetPage action bar', () => {
+  it("keeps both steps' actions in the pinned action bar", async () => {
+    renderPage(jest.fn().mockResolvedValue(RESULT));
+
+    const bar = screen.getByRole('contentinfo');
+    expect(bar).toHaveClass('action-bar', 'glass-regular');
+    expect(within(bar).getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+    expect(within(bar).getByRole('button', { name: 'Next' })).toBeInTheDocument();
+
+    typeSetNumber('60241');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Lookup' }));
+    });
+    fireEvent.click(within(bar).getByRole('button', { name: 'Next' }));
+
+    expect(within(bar).getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+    expect(within(bar).getByRole('button', { name: 'Add Set' })).toHaveAttribute(
+      'form',
+      'add-set-form'
+    );
   });
 });

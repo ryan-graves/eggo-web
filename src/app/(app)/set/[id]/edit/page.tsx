@@ -471,9 +471,10 @@ function EditSetContent(): React.JSX.Element {
         </form>
       </main>
 
-      {/* Footer actions. Confirming a delete swaps the row in place: same
-          height, same right-aligned pair of buttons, so nothing above moves. */}
-      <footer className={styles.footer}>
+      {/* Pinned action bar (styles/action-bar.css). Confirming a delete swaps
+          the row in place: same height, same right-aligned pair of buttons,
+          so the bar doesn't change size. */}
+      <footer className={`action-bar glass-regular ${styles.footer}`}>
         {showDeleteConfirm ? (
           <div
             className={styles.deleteConfirm}

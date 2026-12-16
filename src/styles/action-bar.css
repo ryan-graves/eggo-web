@@ -1,0 +1,87 @@
+/*
+ * Action bar — a form page's actions (Cancel / Save, Back / Add Set,
+ * Back / Import), pinned near the bottom of the viewport so they stay in
+ * reach while a long form or list scrolls beneath. The header's counterpart
+ * at the bottom, like the public banner.
+ *
+ * Usage: `<footer class="action-bar glass-regular">` as the last child of the
+ * page's column, after `<main>`. It is floating chrome, so it takes the glass
+ * material (styles/glass.css, DESIGN.md › Materials).
+ *
+ * Sticky rather than fixed: while there is more page below, the bar floats
+ * over it at the bottom inset; at the end of the page it comes to rest in its
+ * own place in the flow, below the last field, so nothing is ever covered
+ * and the content needs no padding to make room. The bottom margin equals
+ * the sticky inset, so the bar doesn't move as it settles.
+ */
+.action-bar {
+  --action-bar-inset: var(--space-3);
+
+  position: sticky;
+  bottom: calc(var(--action-bar-inset) + env(safe-area-inset-bottom));
+  z-index: var(--z-toolbar);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  flex-shrink: 0;
+
+  /* The form pages' column: the bar's edges sit on the column's edges and
+     its padding matches the column's, so the buttons line up with the
+     fields above. The side inset from the viewport is the page's padding. */
+  width: 100%;
+  max-width: var(--max-width-form);
+  margin: 0 auto calc(var(--action-bar-inset) + env(safe-area-inset-bottom));
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-2xl);
+}
+
+/* Controls on the bar are on glass: a flat translucent fill, not the content
+   layer's rimmed control. Primary and danger keep their own fills. */
+.action-bar .btn-secondary {
+  background-color: var(--glass-fill);
+  border: none;
+  box-shadow: none;
+}
+
+.action-bar .btn-secondary:hover:not(:disabled) {
+  background-color: var(--glass-fill-hover);
+}
+
+.action-bar .btn-ghost:hover:not(:disabled) {
+  background-color: var(--glass-fill);
+}
+
+/* A field reached with Tab (or scrolled to by the browser) stops above the
+   bar instead of underneath it. */
+html:has(.action-bar) {
+  --action-bar-clearance: calc(
+    var(--space-3) + var(--button-height-default) + var(--space-2) * 2 + var(--space-3)
+  );
+
+  scroll-padding-bottom: calc(var(--action-bar-clearance) + env(safe-area-inset-bottom));
+}
+
+/* Toasts (bottom-center) rise above the bar rather than landing on its
+   buttons. Sonner sets these offsets inline, hence `!important`. */
+html:has(.action-bar) [data-sonner-toaster] {
+  --offset-bottom: calc(var(--action-bar-clearance) + env(safe-area-inset-bottom)) !important;
+  --mobile-offset-bottom: calc(
+    var(--action-bar-clearance) + env(safe-area-inset-bottom)
+  ) !important;
+}
+
+@media (max-width: 640px) {
+  .action-bar {
+    --action-bar-inset: var(--space-2);
+
+    padding: var(--space-2) var(--space-3);
+  }
+
+  /* Buttons are 44px tall here (styles/button.css). */
+  html:has(.action-bar) {
+    --action-bar-clearance: calc(
+      var(--space-2) + var(--size-touch-target) + var(--space-2) * 2 + var(--space-2)
+    );
+  }
+}
