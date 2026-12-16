@@ -16,6 +16,7 @@ import {
 import { formatBricksetSyncDate, getBricksetLinkStatus, unlinkBrickset } from '@/lib/import';
 import type { BricksetLinkStatus, PublicViewSettings } from '@/types';
 import styles from './page.module.css';
+import { ButtonGlass } from '@/components/ButtonGlass';
 
 const DEFAULT_VIEW_SETTINGS: PublicViewSettings = {
   showOwner: true,
@@ -166,7 +167,8 @@ function InlineEditField({
         >
           Cancel
         </button>
-        <button type="submit" className="btn-small btn-primary" disabled={isSaving}>
+        <button type="submit" className="btn-small btn-primary" disabled={isSaving} data-glass-host="">
+          <ButtonGlass />
           {isSaving ? 'Saving…' : 'Save'}
         </button>
       </div>
@@ -435,7 +437,9 @@ function CollectionSettingsContent(): React.JSX.Element {
                     type="button"
                     onClick={handleCopyShareUrl}
                     className={`btn-default btn-primary ${styles.copyButton}`}
+                    data-glass-host=""
                   >
+                    <ButtonGlass />
                     {copyStatus || 'Copy'}
                   </button>
                 </div>

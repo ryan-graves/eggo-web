@@ -16,3 +16,9 @@ jest.mock('@/lib/supabase', () => ({
   createCollection: jest.fn(),
   setUserPreferences: jest.fn(),
 }));
+
+// Primary buttons carry a lazily loaded WebGL2 glass layer. jsdom has neither
+// WebGL nor matchMedia, and the buttons are fully usable without it.
+jest.mock('@/components/ButtonGlass', () => ({
+  ButtonGlass: (): null => null,
+}));

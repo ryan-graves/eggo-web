@@ -12,6 +12,7 @@ import { PublicBanner } from '@/components/PublicBanner';
 import { Header } from '@/components/Header';
 import { ViewToggle, type BrowseView } from '@/components/ViewToggle';
 import styles from './page.module.css';
+import { ButtonGlass } from '@/components/ButtonGlass';
 
 /** SessionStorage key prefix for the public page's remembered view, per share token. */
 const PUBLIC_VIEW_PREFIX = 'eggo_share_view:';
@@ -115,7 +116,8 @@ function PublicCollectionContent(): React.JSX.Element {
         <div className={styles.error}>
           <h1>Collection Not Found</h1>
           <p>{error || 'This collection is not available or is no longer public.'}</p>
-          <Link href="/" className="btn-default btn-primary">
+          <Link href="/" className="btn-default btn-primary" data-glass-host="">
+            <ButtonGlass />
             Start Your Own Collection
           </Link>
         </div>
@@ -144,7 +146,8 @@ function PublicCollectionContent(): React.JSX.Element {
           </div>
         }
         rightContent={
-          <Link href="/" className="btn-default btn-primary">
+          <Link href="/" className="btn-default btn-primary" data-glass-host="">
+            <ButtonGlass />
             Sign Up
           </Link>
         }

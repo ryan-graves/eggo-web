@@ -29,6 +29,7 @@ import {
 } from '@/lib/import';
 import type { BricksetLinkStatus } from '@/types';
 import styles from './page.module.css';
+import { ButtonGlass } from '@/components/ButtonGlass';
 
 type Step = 'connect' | 'review' | 'importing' | 'done';
 
@@ -933,9 +934,11 @@ function ImportBricksetContent(): React.JSX.Element {
                 <button
                   type="button"
                   className="btn-default btn-primary"
+                  data-glass-host=""
                   onClick={handleFetchLinked}
                   disabled={isFetching}
                 >
+                  <ButtonGlass />
                   {isFetching ? 'Loading your sets…' : 'Load my sets'}
                 </button>
               ) : (
@@ -943,8 +946,10 @@ function ImportBricksetContent(): React.JSX.Element {
                   type="submit"
                   form="brickset-connect-form"
                   className="btn-default btn-primary"
+                  data-glass-host=""
                   disabled={isFetching || linkStatus === null || !username.trim() || !password}
                 >
+                  <ButtonGlass />
                   {isFetching ? 'Loading your sets…' : 'Load my sets'}
                 </button>
               )}
@@ -964,9 +969,11 @@ function ImportBricksetContent(): React.JSX.Element {
                 <button
                   type="button"
                   className="btn-default btn-primary"
+                  data-glass-host=""
                   onClick={handleImport}
                   disabled={selectedSetCount === 0}
                 >
+                  <ButtonGlass />
                   {selectedSetCount === 0
                     ? 'Import'
                     : `Import ${pluralize(selectedSetCount, 'set')}`}
@@ -987,8 +994,10 @@ function ImportBricksetContent(): React.JSX.Element {
               <button
                 type="button"
                 className="btn-default btn-primary"
+                data-glass-host=""
                 onClick={() => navigateTo('/all')}
               >
+                <ButtonGlass />
                 View collection
               </button>
             </>

@@ -11,6 +11,7 @@ import { STATUS_LABELS } from '@/components/StatusPicker';
 import { formatDateForDisplay } from '@/lib/date';
 import { SET_IMAGE_VT_NAME, SET_NAME_VT_NAME } from '@/lib/viewTransitions';
 import styles from './page.module.css';
+import { ButtonGlass } from '@/components/ButtonGlass';
 
 function PublicSetDetailContent(): React.JSX.Element {
   const params = useParams();
@@ -39,7 +40,8 @@ function PublicSetDetailContent(): React.JSX.Element {
         <div className={styles.notFound}>
           <h1>Collection Not Found</h1>
           <p>This collection is not available or is no longer public.</p>
-          <Link href="/" className="btn-default btn-primary">
+          <Link href="/" className="btn-default btn-primary" data-glass-host="">
+            <ButtonGlass />
             Start Your Own Collection
           </Link>
         </div>
@@ -54,7 +56,8 @@ function PublicSetDetailContent(): React.JSX.Element {
         <div className={styles.notFound}>
           <h1>Set Not Found</h1>
           <p>The set you&apos;re looking for doesn&apos;t exist or has been removed.</p>
-          <Link href={`/share/${shareToken}`} className="btn-default btn-primary">
+          <Link href={`/share/${shareToken}`} className="btn-default btn-primary" data-glass-host="">
+            <ButtonGlass />
             Back to Collection
           </Link>
         </div>

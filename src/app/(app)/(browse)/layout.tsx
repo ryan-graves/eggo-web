@@ -14,6 +14,7 @@ import { ViewToggle, type BrowseView } from '@/components/ViewToggle';
 import { LAST_BROWSE_PATH_KEY, useNavigation } from '@/hooks/useNavigation';
 import { resetScrollPosition, useScrollMemory } from '@/hooks/useScrollMemory';
 import styles from './page.module.css';
+import { ButtonGlass } from '@/components/ButtonGlass';
 
 interface CollectionLayoutProps {
   children: React.ReactNode;
@@ -64,7 +65,9 @@ function CollectionError(): React.JSX.Element {
         type="button"
         onClick={() => window.location.reload()}
         className="btn-default btn-primary"
+        data-glass-host=""
       >
+        <ButtonGlass />
         Try again
       </button>
     </div>
@@ -214,7 +217,9 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
             type="button"
             onClick={openAddForm}
             className={`btn-default btn-primary ${styles.addButton}`}
+            data-glass-host=""
           >
+            <ButtonGlass />
             <svg
               width="16"
               height="16"

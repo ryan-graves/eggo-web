@@ -14,6 +14,7 @@ import { getSetDataProvider } from '@/lib/providers';
 import { removeImageBackground } from '@/lib/image';
 import type { SetStatus, SetLookupResult, LegoSet } from '@/types';
 import styles from './page.module.css';
+import { ButtonGlass } from '@/components/ButtonGlass';
 
 type Step = 'lookup' | 'details';
 
@@ -418,9 +419,11 @@ function AddSetContent(): React.JSX.Element {
                   <button
                     type="submit"
                     className={`btn-default btn-primary ${styles.lookupButton}`}
+                    data-glass-host=""
                     disabled={isLookingUp || !setNumber.trim()}
                     aria-busy={isLookingUp}
                   >
+                    <ButtonGlass />
                     <span className={styles.lookupButtonLabel}>Lookup</span>
                     {isLookingUp && (
                       <span
@@ -727,8 +730,10 @@ function AddSetContent(): React.JSX.Element {
               type="button"
               onClick={handleNext}
               className="btn-default btn-primary"
+              data-glass-host=""
               disabled={!lookupResult}
             >
+              <ButtonGlass />
               Next
             </button>
           </>
@@ -743,8 +748,10 @@ function AddSetContent(): React.JSX.Element {
               type="submit"
               form="add-set-form"
               className="btn-default btn-primary"
+              data-glass-host=""
               disabled={isSubmitting}
             >
+              <ButtonGlass />
               {isSubmitting && isProcessingImage
                 ? 'Processing image\u2026'
                 : isSubmitting

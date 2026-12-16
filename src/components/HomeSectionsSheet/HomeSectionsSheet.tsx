@@ -31,6 +31,7 @@ import {
 import { SegmentedControl, type SegmentedOption } from '@/components/SegmentedControl';
 import { usePrefersPlainGlass } from '@/hooks/usePrefersPlainGlass';
 import styles from './HomeSectionsSheet.module.css';
+import { ButtonGlass } from '@/components/ButtonGlass';
 
 // A row turns to glass while it is being dragged (vendored Liquid Glass
 // engine, WebGL2, its own chunk). Without it the row lifts with a shadow.
@@ -573,7 +574,9 @@ export function HomeSectionsSheet({
                 type="button"
                 onClick={handleSave}
                 className={`btn-default btn-primary ${styles.footerButton} ${styles.footerButtonWide}`}
+                data-glass-host=""
               >
+                <ButtonGlass />
                 Save
               </button>
             </div>

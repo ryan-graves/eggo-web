@@ -14,6 +14,7 @@ import { normalizeSetNumber } from '@/lib/providers/bricksetMapping';
 import { LAST_BROWSE_PATH_KEY, useNavigation } from '@/hooks/useNavigation';
 import { SET_IMAGE_VT_NAME, SET_NAME_VT_NAME } from '@/lib/viewTransitions';
 import styles from './page.module.css';
+import { ButtonGlass } from '@/components/ButtonGlass';
 
 function SetDetailLoading(): React.JSX.Element {
   return (
@@ -61,7 +62,8 @@ function SetDetailContent(): React.JSX.Element {
         <div className={styles.notFound}>
           <h1>Set Not Found</h1>
           <p>The set you&apos;re looking for doesn&apos;t exist or has been removed.</p>
-          <Link href="/home" className="btn-default btn-primary">
+          <Link href="/home" className="btn-default btn-primary" data-glass-host="">
+            <ButtonGlass />
             Back to Collection
           </Link>
         </div>

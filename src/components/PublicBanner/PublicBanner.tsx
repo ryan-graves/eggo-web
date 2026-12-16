@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import styles from './PublicBanner.module.css';
+import { ButtonGlass } from '@/components/ButtonGlass';
 
 const BANNER_DISMISSED_KEY = 'eggo-public-banner-dismissed';
 
@@ -63,7 +64,8 @@ export function PublicBanner(): React.JSX.Element | null {
     <div className={`${styles.banner} glass-regular`}>
       <div className={styles.content}>
         <span className={styles.text}>Start tracking your own Lego collection</span>
-        <Link href="/" className={`btn-default btn-primary ${styles.action} ${styles.primaryAction}`}>
+        <Link href="/" className={`btn-default btn-primary ${styles.action} ${styles.primaryAction}`} data-glass-host="">
+          <ButtonGlass />
           Sign up free
         </Link>
         <button

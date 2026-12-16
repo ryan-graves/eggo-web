@@ -8,6 +8,7 @@ import { FILTER_PARAMS } from '@/components/SetList/setListFilters';
 import type { LegoSet, HomeSectionConfig } from '@/types';
 import { resolveSection, DEFAULT_HOME_SECTIONS, getSessionShuffleSeed } from './sectionRegistry';
 import styles from './CollectionHome.module.css';
+import { ButtonGlass } from '@/components/ButtonGlass';
 
 interface CollectionHomeProps {
   sets: LegoSet[];
@@ -97,7 +98,8 @@ export function CollectionHome({
         <p>{readOnly ? 'This collection is empty.' : 'Your collection is empty.'}</p>
         {!readOnly && <p>Add your first set to begin.</p>}
         {canAddSets && (
-          <Link href="/add-set" className={`btn-default btn-primary ${styles.emptyAction}`}>
+          <Link href="/add-set" className={`btn-default btn-primary ${styles.emptyAction}`} data-glass-host="">
+            <ButtonGlass />
             <svg
               width="16"
               height="16"

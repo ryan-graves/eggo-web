@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import { Drawer } from 'vaul';
 import type { SetStatus } from '@/types';
 import styles from './FilterSheet.module.css';
+import { ButtonGlass } from '@/components/ButtonGlass';
 
 interface FilterSheetProps {
   isOpen: boolean;
@@ -208,7 +209,8 @@ export function FilterSheet({
               </button>
             )}
             {/* Filters apply as they change, so this only closes the sheet. */}
-            <Drawer.Close className={`btn-default btn-primary ${styles.footerButton}`}>
+            <Drawer.Close className={`btn-default btn-primary ${styles.footerButton}`} data-glass-host="">
+              <ButtonGlass />
               Done
             </Drawer.Close>
           </div>

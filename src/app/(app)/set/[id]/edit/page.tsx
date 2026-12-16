@@ -13,6 +13,7 @@ import { STATUS_LABELS, STATUS_ORDER } from '@/components/StatusPicker';
 import { updateSet, deleteSet, refreshSetMetadata, updateCollection } from '@/lib/supabase';
 import type { LegoSet, SetStatus } from '@/types';
 import styles from './page.module.css';
+import { ButtonGlass } from '@/components/ButtonGlass';
 
 /** "Ryan", "Ryan and Alyssa", "Ryan, Alyssa, and Sam" */
 const OWNER_LIST_FORMAT = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
@@ -236,7 +237,8 @@ function EditSetContent(): React.JSX.Element {
           <div className={styles.notFound}>
             <h2>Set Not Found</h2>
             <p>The set you&apos;re looking for doesn&apos;t exist or has been removed.</p>
-            <Link href="/home" className="btn-default btn-primary">
+            <Link href="/home" className="btn-default btn-primary" data-glass-host="">
+              <ButtonGlass />
               Back to Collection
             </Link>
           </div>
@@ -538,8 +540,10 @@ function EditSetContent(): React.JSX.Element {
                 type="submit"
                 form="edit-set-form"
                 className="btn-default btn-primary"
+                data-glass-host=""
                 disabled={isSubmitting}
               >
+                <ButtonGlass />
                 {isSubmitting ? 'Saving…' : 'Save'}
               </button>
             </div>

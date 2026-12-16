@@ -103,6 +103,31 @@
   color: var(--text-inverse);
 }
 
+/* A primary button made of glass (`ButtonGlass` as its first child, on a
+   `data-glass-host`). The glass is painted in the button's own fill, and its
+   swell and the light of a press are the feedback, so hover keeps the fill
+   (pure black or white would leave the light nothing to brighten) and a press
+   keeps full opacity. Where the glass is switched off, the plain states stay. */
+.btn-primary[data-glass-host]:hover:not(:disabled) {
+  background-color: var(--interactive-primary);
+}
+
+/* The glass scales and moves the button frame by frame; `transition: all`
+   would drag behind it. */
+.btn-primary[data-glass-host] {
+  transition-property: background-color, color, opacity;
+}
+
+.btn-primary[data-glass-ready]:active:not(:disabled) {
+  opacity: 1;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .btn-primary[data-glass-host]:hover:not(:disabled) {
+    background-color: var(--interactive-primary-hover);
+  }
+}
+
 /* ==========================================================================
  * Variant: Secondary (translucent fill with a lit rim, alternative action)
  * ========================================================================== */

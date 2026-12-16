@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 import { useCollection } from '@/hooks/useCollection';
 import styles from './CreateCollection.module.css';
+import { ButtonGlass } from '@/components/ButtonGlass';
 
 interface CreateCollectionProps {
   /** Heading above the form. Defaults to the first-run onboarding copy. */
@@ -131,7 +132,8 @@ export function CreateCollection({
             </p>
           )}
 
-          <button type="submit" className="btn-default btn-primary" disabled={isSubmitting}>
+          <button type="submit" className="btn-default btn-primary" disabled={isSubmitting} data-glass-host="">
+            <ButtonGlass />
             {isSubmitting ? 'Creating…' : 'Create Collection'}
           </button>
         </form>
