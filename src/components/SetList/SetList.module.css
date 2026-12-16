@@ -68,9 +68,7 @@
   font-size: var(--font-size-sm);
   color: var(--text-primary);
   background-color: var(--glass-fill);
-  transition:
-    background-color var(--transition-fast),
-    border-color var(--transition-fast);
+  transition: background-color var(--transition-fast);
 }
 
 .searchInput:hover {
@@ -78,8 +76,8 @@
 }
 
 .searchInput:focus {
-  outline: none;
-  border-color: var(--border-focus);
+  outline: var(--outline-width) solid var(--border-focus);
+  outline-offset: -1px;
   background-color: var(--glass-fill-hover);
 }
 

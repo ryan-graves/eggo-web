@@ -595,11 +595,12 @@
     border: var(--hit-border) solid transparent;
     background-clip: padding-box;
     /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- the control rim, drawn inside the hit-area border */
-    box-shadow: inset 0 0 0 1px var(--date-rim-color, var(--control-rim));
+    box-shadow: inset 0 0 0 1px var(--control-rim);
   }
 
+  /* The focus ring belongs on the visible capsule, not the hit-area border. */
   .compactDate:focus {
-    --date-rim-color: var(--interactive-primary);
+    outline-offset: calc(-1 * var(--hit-border));
   }
 }
 

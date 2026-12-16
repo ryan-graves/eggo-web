@@ -391,15 +391,20 @@ response to hover and focus. They feel clickable without resorting to decoration
 
 ### Inputs / Fields
 
-- **Style:** Translucent control fill with a hairline rim, `radius lg` (12px), `40px`
-  tall, in the page typeface. On mobile, font-size is forced to 16px to prevent iOS zoom.
+- **Style:** A lighter well than the buttons beside it: a bright fill (`--field-fill`), a
+  hairline rim, and a soft shadow (`--shadow-field`). Single-line fields, selects, and
+  date inputs are capsules, `40px` tall with `16px` side padding; a textarea is a rounded
+  rectangle (`radius xl`, 16px). In the page typeface. On mobile, font-size is forced to
+  16px to prevent iOS zoom.
 - **Selects:** In forms and sheets, a native `<select>` with the system arrow replaced by
   a themed chevron (`.form-select-wrap`); the open list stays the platform's own picker,
   which is the right control on a phone. On floating chrome, use `PickerMenu` instead so
   the open list is glass too.
 - **Search (filter bar):** A capsule with a leading magnifier.
-- **Focus:** Border color shifts to the interactive tone and the fill brightens one step.
-  No glow, no ring beyond the global focus outline.
+- **Focus:** The app's 2px focus ring (`--border-focus`), drawn over the rim, and the fill
+  brightens (`--field-fill-focus`). Never a 1px rim that only changes color: on 1x and
+  fractionally scaled displays the browser snaps a 1px border's straight edges to whole
+  pixels but not its curves, so a high-contrast hairline looks thicker at the corners.
 - **Error:** Error-colored helper text on a tinted error background block.
 - **Checkboxes and radios:** Drawn from the control tokens, never the native
   `accent-color` (it leaks the OS hue). Unchecked is a control-fill box with a hairline

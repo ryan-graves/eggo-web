@@ -96,6 +96,11 @@
   --control-raised: var(--color-gray-800);
   --shadow-control: inset 0 1px 0 rgb(255 255 255 / 7%);
 
+  /* Fields — a text field is a lighter well than the buttons around it. */
+  --field-fill: rgb(255 255 255 / 5%);
+  --field-fill-focus: rgb(255 255 255 / 9%);
+  --shadow-field: var(--shadow-control);
+
   /* Heading font — same family as body (Radio Canada Big via next/font);
      headings differ from body by weight, not family. */
   --font-heading: var(--font-radio-canada-big), system-ui, sans-serif;
@@ -173,6 +178,11 @@
   --control-knob: var(--color-white);
   --control-raised: var(--color-white);
   --shadow-control: inset 0 1px 0 rgb(255 255 255 / 75%);
+
+  /* Fields */
+  --field-fill: rgb(255 255 255 / 70%);
+  --field-fill-focus: var(--color-white);
+  --shadow-field: var(--shadow-sm);
 }
 
 /* System preference light mode (when data-theme is unset or "system") */
@@ -222,6 +232,9 @@
     --control-knob: var(--color-white);
     --control-raised: var(--color-white);
     --shadow-control: inset 0 1px 0 rgb(255 255 255 / 75%);
+    --field-fill: rgb(255 255 255 / 70%);
+    --field-fill-focus: var(--color-white);
+    --shadow-field: var(--shadow-sm);
   }
 }
 
@@ -265,6 +278,9 @@
     --control-rim: var(--border-focus);
     --control-knob: var(--text-primary);
     --shadow-control: none;
+    --field-fill: var(--surface-primary);
+    --field-fill-focus: var(--surface-primary);
+    --shadow-field: none;
   }
 }
 
