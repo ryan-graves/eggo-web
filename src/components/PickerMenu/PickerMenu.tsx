@@ -51,6 +51,8 @@ export function PickerMenu<T extends string>({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const typeaheadRef = useRef({ text: '', at: 0 });
+  // Whether the menu was open when the current press on the capsule began.
+  const openAtPressRef = useRef<boolean | null>(null);
   const id = useId();
 
   const selectedIndex = Math.max(
@@ -185,10 +187,20 @@ export function PickerMenu<T extends string>({
         aria-activedescendant={isOpen ? optionId(activeIndex) : undefined}
         data-active={active || undefined}
         className={styles.trigger}
+        // Safari and Firefox on macOS take focus off a button as it is pressed.
+        // That blur closes the menu before the click arrives, so a click that
+        // only looked at `isOpen` would reopen it. Note the state when the
+        // press starts, keep focus where it is, and toggle from that.
+        onPointerDown={() => {
+          openAtPressRef.current = isOpen;
+        }}
+        onMouseDown={(e) => e.preventDefault()}
         onClick={() => {
-          // Safari leaves a clicked button unfocused; the keyboard needs it.
+          const wasOpen = openAtPressRef.current ?? isOpen;
+          openAtPressRef.current = null;
+          // The keyboard handlers need focus, which a press no longer gives.
           buttonRef.current?.focus();
-          if (isOpen) setIsOpen(false);
+          if (wasOpen) setIsOpen(false);
           else open();
         }}
         onKeyDown={onKeyDown}

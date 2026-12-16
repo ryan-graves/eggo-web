@@ -65,6 +65,34 @@ describe('PickerMenu', () => {
     expect(trigger()).toHaveAttribute('aria-expanded', 'false');
   });
 
+  it('closes when the open capsule is clicked again', () => {
+    render(<Harness />);
+
+    fireEvent.click(trigger());
+    fireEvent.click(trigger());
+
+    expect(trigger()).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('still closes on a second click in browsers that blur a button as it is pressed', () => {
+    render(<Harness />);
+    fireEvent.click(trigger());
+
+    // Safari and Firefox on macOS: pointerdown, the button loses focus, then click.
+    fireEvent.pointerDown(trigger());
+    fireEvent.blur(trigger());
+    fireEvent.click(trigger());
+
+    expect(trigger()).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('keeps focus on the capsule through a press', () => {
+    render(<Harness />);
+
+    // An unprevented mousedown is what lets those browsers move focus away.
+    expect(fireEvent.mouseDown(trigger())).toBe(false);
+  });
+
   it('does not report a change when the current value is picked again', () => {
     render(<Harness initial="space" />);
 
