@@ -303,9 +303,8 @@ The rules follow Apple's Human Interface Guidelines for Liquid Glass, adapted to
   `--glass-fill`, and toasts and Tab-focused fields stop above it.
 - **View toggle (Home / All Sets)** — a flat pill at rest. While the selection is changing,
   the pill travels as a clear glass lens. This is the HIG's exception for content-layer
-  controls: a segmented control may take on glass while it is being operated. The lens has
-  that one behavior: it does not open under a held press and cannot be dragged, so a click
-  looks the same however long it lasts.
+  controls: a segmented control may take on glass while it is being operated. Pressing and
+  holding opens the lens under the pointer, and it can be dragged to the other option.
 
 **Where glass never goes**
 
