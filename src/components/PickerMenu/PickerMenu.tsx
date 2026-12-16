@@ -219,7 +219,7 @@ export function PickerMenu<T extends string>({
         aria-label={label}
         hidden={!isOpen}
         data-align={align}
-        className={`${styles.menu} glass-thick`}
+        className={`${styles.menu} menu-panel glass-thick`}
         // Keep focus on the capsule when the menu (or its scrollbar) is pressed.
         onMouseDown={(e) => e.preventDefault()}
       >
@@ -230,7 +230,7 @@ export function PickerMenu<T extends string>({
             role="option"
             aria-selected={index === selectedIndex}
             data-highlighted={index === activeIndex || undefined}
-            className={styles.option}
+            className="menu-item"
             onClick={() => choose(index)}
             // `mousemove`, not `mouseenter`: scrolling the list under a still
             // pointer shouldn't drag the highlight along with it.
@@ -238,8 +238,8 @@ export function PickerMenu<T extends string>({
               if (index !== activeIndex) setActiveIndex(index);
             }}
           >
-            <span className={styles.optionLabel}>{option.label}</span>
-            {index === selectedIndex && <span className={styles.check} aria-hidden="true" />}
+            <span className="menu-item-label">{option.label}</span>
+            {index === selectedIndex && <span className="menu-check" aria-hidden="true" />}
           </li>
         ))}
       </ul>

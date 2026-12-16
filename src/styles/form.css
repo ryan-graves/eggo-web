@@ -6,6 +6,7 @@
  *
  * Fields: .form-field, .form-label, .form-input, .form-select (in .form-select-wrap), .form-textarea, .form-date-input
  * Chips: .form-chip-row, .form-chip, .form-chip-selected
+ * Choices: .form-check-row, .form-check, .form-radio, .form-switch
  * Layout: .form-row-split, .form-fields
  */
 
@@ -189,6 +190,182 @@
 }
 
 /* ==========================================================================
+ * Checkboxes, Radios, Switch
+ *
+ * Drawn from the control tokens instead of native `accent-color`, which
+ * leaks the OS hue and breaks the monochrome rule.
+ *   <label class="form-check-row"><input type="checkbox" class="form-check" /> Label</label>
+ *   <label class="form-check-row"><input type="radio" class="form-radio" /> Label</label>
+ *   <button type="button" role="switch" aria-checked="…" class="form-switch" />
+ * ========================================================================== */
+
+.form-check-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.form-check-row:hover {
+  background-color: var(--control-fill);
+}
+
+.form-check-row:has(:disabled) {
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
+}
+
+.form-check-row:has(:disabled):hover {
+  background-color: transparent;
+}
+
+.form-check,
+.form-radio {
+  -webkit-appearance: none;
+  appearance: none;
+  flex-shrink: 0;
+  display: grid;
+  place-content: center;
+  width: var(--size-checkbox);
+  height: var(--size-checkbox);
+  margin: 0;
+  border: 1px solid var(--control-rim);
+  border-radius: var(--radius-sm);
+  background-color: var(--control-fill-hover);
+  box-shadow: var(--shadow-control);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.form-radio {
+  border-radius: var(--radius-full);
+}
+
+.form-check:disabled,
+.form-radio:disabled {
+  cursor: not-allowed;
+}
+
+.form-check::before,
+.form-radio::before {
+  content: '';
+  scale: 0;
+  background-color: var(--text-inverse);
+  transition: scale var(--transition-fast);
+}
+
+.form-check::before {
+  width: var(--size-icon-xs);
+  height: var(--size-icon-xs);
+  -webkit-mask-image: var(--icon-check);
+  mask-image: var(--icon-check);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+
+.form-radio::before {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+}
+
+.form-check:checked,
+.form-radio:checked {
+  border-color: var(--interactive-primary);
+  background-color: var(--interactive-primary);
+  box-shadow: none;
+}
+
+.form-check:checked::before,
+.form-radio:checked::before {
+  scale: 1;
+}
+
+.form-check:focus-visible,
+.form-radio:focus-visible {
+  outline: var(--outline-width) solid var(--border-focus);
+  outline-offset: var(--outline-offset);
+}
+
+.form-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: var(--size-toggle-width);
+  height: var(--size-toggle-height);
+  padding: 0;
+  border: 1px solid var(--control-rim);
+  background-color: var(--control-fill-hover);
+  box-shadow: var(--shadow-control);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+/* The knob. Its inset is measured from the padding box, so the track's
+   1px border is subtracted to keep it centered. */
+.form-switch::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--toggle-knob-inset) - 1px);
+  left: calc(var(--toggle-knob-inset) - 1px);
+  width: var(--size-toggle-knob);
+  height: var(--size-toggle-knob);
+  border-radius: var(--radius-full);
+  background-color: var(--control-knob);
+  box-shadow: var(--shadow-toggle-knob);
+  transition:
+    translate var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.form-switch:hover:not(:disabled) {
+  border-color: var(--border-focus);
+}
+
+.form-switch[aria-checked='true'] {
+  border-color: var(--interactive-primary);
+  background-color: var(--interactive-primary);
+  box-shadow: none;
+}
+
+.form-switch[aria-checked='true']:hover:not(:disabled) {
+  border-color: var(--interactive-primary-hover);
+  background-color: var(--interactive-primary-hover);
+}
+
+.form-switch[aria-checked='true']::after {
+  translate: var(--toggle-knob-offset) 0;
+  background-color: var(--text-inverse);
+}
+
+.form-switch:disabled {
+  cursor: not-allowed;
+  opacity: var(--opacity-muted);
+}
+
+/* While a change is being saved (`aria-busy`), the knob breathes. */
+@media (prefers-reduced-motion: no-preference) {
+  .form-switch[aria-busy='true']::after {
+    animation: form-switch-busy var(--duration-spin) ease-in-out infinite alternate;
+  }
+}
+
+@keyframes form-switch-busy {
+  to {
+    opacity: var(--opacity-disabled);
+  }
+}
+
+/* ==========================================================================
  * Error
  * ========================================================================== */
 
@@ -202,7 +379,8 @@
 
 /* Touch-target minimum on mobile so chips reach the recommended 44px hit box */
 @media (max-width: 640px) {
-  .form-chip {
+  .form-chip,
+  .form-check-row {
     min-height: var(--size-touch-target);
   }
 }

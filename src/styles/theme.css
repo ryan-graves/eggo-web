@@ -92,6 +92,7 @@
   --control-fill: rgb(255 255 255 / 7%);
   --control-fill-hover: rgb(255 255 255 / 12%);
   --control-rim: rgb(255 255 255 / 9%);
+  --control-knob: var(--color-gray-300);
   --shadow-control: inset 0 1px 0 rgb(255 255 255 / 7%);
 
   /* Heading font — same family as body (Radio Canada Big via next/font);
@@ -168,6 +169,7 @@
   --control-fill: rgb(0 0 0 / 4%);
   --control-fill-hover: rgb(0 0 0 / 8%);
   --control-rim: rgb(0 0 0 / 9%);
+  --control-knob: var(--color-white);
   --shadow-control: inset 0 1px 0 rgb(255 255 255 / 75%);
 }
 
@@ -215,6 +217,7 @@
     --control-fill: rgb(0 0 0 / 4%);
     --control-fill-hover: rgb(0 0 0 / 8%);
     --control-rim: rgb(0 0 0 / 9%);
+    --control-knob: var(--color-white);
     --shadow-control: inset 0 1px 0 rgb(255 255 255 / 75%);
   }
 }
@@ -257,6 +260,7 @@
     --control-fill: var(--surface-primary);
     --control-fill-hover: var(--surface-secondary);
     --control-rim: var(--border-focus);
+    --control-knob: var(--text-primary);
     --shadow-control: none;
   }
 }
