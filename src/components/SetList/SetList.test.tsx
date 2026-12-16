@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { SetList } from './SetList';
+import { resolveSection } from '@/components/CollectionHome/sectionRegistry';
 import { ALL_SETS_QUERY_KEY } from '@/hooks/useNavigation';
 import type { LegoSet } from '@/types';
 
@@ -380,4 +381,73 @@ describe('SetList URL state', () => {
     expect(currentUrl()).toBe('/share/abc123');
     expect(sessionStorage.getItem(ALL_SETS_QUERY_KEY)).toBe('owner=Alyssa');
   });
+});
+
+describe('SetList initialQuery', () => {
+  beforeEach(() => {
+    mockPathname = '/share/abc123';
+    mockSearch = '';
+    sessionStorage.clear();
+    window.history.replaceState(null, '', '/share/abc123');
+  });
+
+  it('starts from the given query without touching the URL or session', () => {
+    render(
+      <SetList sets={sets} availableOwners={OWNERS} initialQuery="status=assembled&sort=name&dir=asc" />
+    );
+
+    expect(renderedNames()).toEqual(['Apple Orchard']);
+    expect(screen.getByRole('combobox', { name: 'Status' })).toHaveTextContent('Assembled');
+    expect(currentUrl()).toBe('/share/abc123');
+    expect(sessionStorage.getItem(ALL_SETS_QUERY_KEY)).toBeNull();
+  });
+
+  it('is only a starting point: the filters stay the reader\u2019s to change', () => {
+    render(<SetList sets={sets} availableOwners={OWNERS} initialQuery="status=assembled" />);
+
+    choose('Status', 'All Status');
+
+    expect(renderedNames()).toEqual(['Castle Keep', 'Boat House', 'Apple Orchard']);
+  });
+
+  it('yields to the URL on /all', () => {
+    mockPathname = '/all';
+    mockSearch = 'owner=Alyssa';
+    window.history.replaceState(null, '', '/all?owner=Alyssa');
+
+    renderList({ initialQuery: 'status=assembled' });
+
+    expect(renderedNames()).toEqual(['Boat House']);
+  });
+
+  // A home section's "View All" promises the same sets in the same order.
+  it.each(['recently_added', 'largest', 'smallest'] as const)(
+    'lists the %s home section in the section\u2019s own order',
+    (type) => {
+      const section = resolveSection({ type })!;
+      // Ties and an out-of-order input, so the order is the sort's doing.
+      const mixed = [
+        ...sets,
+        makeSet({ id: 'd', name: 'Dune Buggy', pieceCount: 200, dateReceived: '2022-01-01' }),
+        makeSet({ id: 'e', name: 'Eagle Nest', pieceCount: 50, dateReceived: '2024-06-01' }),
+      ];
+
+      render(<SetList sets={mixed} availableOwners={OWNERS} initialQuery={section.viewAllFilter} />);
+
+      expect(renderedNames()).toEqual(section.getSets(mixed).map((set) => set.name));
+    }
+  );
+
+  it.each(['asc', 'desc'] as const)(
+    'lists sets with no piece count last when sorting by piece count %s',
+    (dir) => {
+      const mixed = [makeSet({ id: 'n', name: 'No Count', pieceCount: null }), ...sets];
+
+      render(
+        <SetList sets={mixed} availableOwners={OWNERS} initialQuery={`sort=pieceCount&dir=${dir}`} />
+      );
+
+      expect(renderedNames().at(-1)).toBe('No Count');
+    }
+  );
 });

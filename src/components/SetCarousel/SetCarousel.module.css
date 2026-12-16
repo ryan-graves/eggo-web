@@ -8,6 +8,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-3);
   padding: 0 var(--layout-content-padding);
 }
 
@@ -31,14 +32,21 @@
   margin: 0;
 }
 
+/* A link in the app; a button on the public share page, which has no /all
+   URL to link to. The reset below only matters to the button. */
 .viewAll {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background-color: transparent;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   color: var(--text-link);
   text-decoration: none;
+  white-space: nowrap;
   transition: color var(--transition-fast);
 }
 
@@ -52,6 +60,15 @@
 
 .viewAll:hover svg {
   transform: translateX(2px);
+}
+
+/* Stands where "View All" would when a cut section has nowhere to link to.
+   Text, not a control. */
+.moreCount {
+  flex-shrink: 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .carousel {
@@ -93,6 +110,57 @@
   width: var(--layout-carousel-card-width);
   scroll-snap-align: start;
   display: flex;
+}
+
+/* The capped carousel's last item: the way to the rest of the section, or a
+   count of it. The item stretches to the row like every card (the track's
+   align-items), and the tile fills the item, so it is as tall as its
+   neighbours in every display. It has the cards' radius, not a capsule: the
+   `!important` opts the button form out of the global button radius. */
+.moreTile {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3);
+  background-color: var(--control-fill);
+  border: 1px solid var(--control-rim);
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-control);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+  text-align: center;
+  text-decoration: none;
+  transition: background-color var(--transition-fast);
+}
+
+@media (hover: hover) {
+  .moreTile:hover {
+    background-color: var(--control-fill-hover);
+    color: var(--text-primary);
+  }
+
+  .moreTile:hover svg {
+    transform: translateX(2px);
+  }
+}
+
+.moreTile svg {
+  flex-shrink: 0;
+  transition: transform var(--transition-fast);
+}
+
+/* No destination: a plain count, without the control's lit edge or hover. */
+.moreTileStatic,
+.moreTileStatic:hover {
+  background-color: var(--surface-secondary);
+  border-color: transparent;
+  box-shadow: none;
+  font-weight: var(--font-weight-normal);
+  color: var(--text-secondary);
 }
 
 .empty {
@@ -137,6 +205,11 @@
 
   .gallery .item {
     width: var(--layout-carousel-card-width-gallery);
+  }
+
+  /* Beside the wide featured plates the tile keeps the standard card width. */
+  .featured .moreItem {
+    width: var(--layout-carousel-card-width);
   }
 }
 

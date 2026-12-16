@@ -45,6 +45,11 @@
   flex: 1;
 }
 
+/* Focused only from script, when "View All" swaps the view under it. */
+.main:focus {
+  outline: none;
+}
+
 /* Toolbar holding the view toggle - mirrors authenticated browse layout */
 .toolbar {
   display: flex;

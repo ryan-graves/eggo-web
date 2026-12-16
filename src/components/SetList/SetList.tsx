@@ -10,7 +10,17 @@ import { ALL_SETS_QUERY_KEY } from '@/hooks/useNavigation';
 import { getDateSortString } from '@/lib/date';
 import { formatUsd, getSetValue } from '@/lib/pricing';
 import { ANALYTICS_EXCLUDE_CLASS } from '@/lib/analytics';
-import type { LegoSet, SetStatus, PublicViewSettings } from '@/types';
+import type { LegoSet, PublicViewSettings } from '@/types';
+import {
+  DEFAULT_FILTERS,
+  FILTER_PARAMS,
+  SORT_OPTIONS,
+  STATUS_OPTIONS,
+  parseFilters,
+  serializeFilters,
+  type SetListFilters,
+  type SortField,
+} from './setListFilters';
 import styles from './SetList.module.css';
 
 interface SetListProps {
@@ -24,99 +34,14 @@ interface SetListProps {
   emptyMessage?: string;
   /** Mirror filters and sort into the URL (the /all route only). */
   syncFiltersToUrl?: boolean;
+  /**
+   * Filters and sort to start from, in the /all query format (e.g. a home
+   * section's "View All" query on the public share page, which has no /all
+   * URL). Read once on mount; with syncFiltersToUrl the URL decides instead.
+   */
+  initialQuery?: string;
   /** Show the value of the listed sets in the stats line. Members only, never on public share pages. */
   showValue?: boolean;
-}
-
-type SortField = 'name' | 'dateReceived' | 'pieceCount' | 'setNumber';
-type SortDirection = 'asc' | 'desc';
-
-interface SetListFilters {
-  status: SetStatus | 'all';
-  owner: string;
-  theme: string;
-  query: string;
-  sortField: SortField;
-  sortDirection: SortDirection;
-}
-
-const DEFAULT_FILTERS: SetListFilters = {
-  status: 'all',
-  owner: 'all',
-  theme: 'all',
-  query: '',
-  sortField: 'dateReceived',
-  sortDirection: 'desc',
-};
-
-/** URL search param for each filter. Defaults are omitted from the URL. */
-const FILTER_PARAMS: Record<keyof SetListFilters, string> = {
-  status: 'status',
-  owner: 'owner',
-  theme: 'theme',
-  query: 'q',
-  sortField: 'sort',
-  sortDirection: 'dir',
-};
-
-const STATUS_OPTIONS: { value: SetStatus | 'all'; label: string }[] = [
-  { value: 'all', label: 'All Status' },
-  { value: 'unopened', label: 'Unopened' },
-  { value: 'in_progress', label: 'In Progress' },
-  { value: 'rebuild_in_progress', label: 'Rebuilding' },
-  { value: 'assembled', label: 'Assembled' },
-  { value: 'disassembled', label: 'Disassembled' },
-];
-
-const SORT_OPTIONS: { value: SortField; label: string }[] = [
-  { value: 'dateReceived', label: 'Date Received' },
-  { value: 'name', label: 'Name' },
-  { value: 'setNumber', label: 'Set Number' },
-  { value: 'pieceCount', label: 'Piece Count' },
-];
-
-/**
- * Owner and theme are checked against the current collection: a remembered or
- * shared query from another collection would otherwise leave an empty list
- * behind a desktop select that still reads "All". Theme matches
- * case-insensitively, like the filter itself.
- */
-function parseFilters(
-  params: URLSearchParams,
-  availableOwners: string[],
-  availableThemes: string[]
-): SetListFilters {
-  const status = params.get(FILTER_PARAMS.status);
-  const owner = params.get(FILTER_PARAMS.owner);
-  const theme = params.get(FILTER_PARAMS.theme);
-  const sortField = params.get(FILTER_PARAMS.sortField);
-  const sortDirection = params.get(FILTER_PARAMS.sortDirection);
-  return {
-    status: STATUS_OPTIONS.some((o) => o.value === status)
-      ? (status as SetStatus | 'all')
-      : DEFAULT_FILTERS.status,
-    owner: owner && availableOwners.includes(owner) ? owner : DEFAULT_FILTERS.owner,
-    theme:
-      theme && availableThemes.some((t) => t.toLowerCase() === theme.toLowerCase())
-        ? theme
-        : DEFAULT_FILTERS.theme,
-    query: params.get(FILTER_PARAMS.query) ?? DEFAULT_FILTERS.query,
-    sortField: SORT_OPTIONS.some((o) => o.value === sortField)
-      ? (sortField as SortField)
-      : DEFAULT_FILTERS.sortField,
-    sortDirection:
-      sortDirection === 'asc' || sortDirection === 'desc'
-        ? sortDirection
-        : DEFAULT_FILTERS.sortDirection,
-  };
-}
-
-function serializeFilters(filters: SetListFilters): string {
-  const params = new URLSearchParams();
-  (Object.keys(FILTER_PARAMS) as (keyof SetListFilters)[]).forEach((key) => {
-    if (filters[key] !== DEFAULT_FILTERS[key]) params.set(FILTER_PARAMS[key], filters[key]);
-  });
-  return params.toString();
 }
 
 /**
@@ -160,6 +85,7 @@ export function SetList({
   viewSettings,
   emptyMessage = 'No sets in your collection yet. Add your first set!',
   syncFiltersToUrl = false,
+  initialQuery,
   showValue = false,
 }: SetListProps): React.JSX.Element {
   // Filters and sort live in the URL — only when syncFiltersToUrl is set (the
@@ -167,11 +93,14 @@ export function SetList({
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const themes = useMemo(() => collectThemes(sets), [sets]);
-  const [filters, setFilters] = useState<SetListFilters>(() =>
-    syncFiltersToUrl
-      ? readInitialFilters(new URLSearchParams(searchParams), availableOwners, themes)
-      : DEFAULT_FILTERS
-  );
+  const [filters, setFilters] = useState<SetListFilters>(() => {
+    if (syncFiltersToUrl) {
+      return readInitialFilters(new URLSearchParams(searchParams), availableOwners, themes);
+    }
+    return initialQuery
+      ? parseFilters(new URLSearchParams(initialQuery), availableOwners, themes)
+      : DEFAULT_FILTERS;
+  });
   const {
     status: statusFilter,
     owner: ownerFilter,
@@ -254,6 +183,9 @@ export function SetList({
           comparison = a.setNumber.localeCompare(b.setNumber, undefined, { numeric: true });
           break;
         case 'pieceCount':
+          // A set with no piece count goes last in either direction, rather
+          // than leading "smallest first" as if it had none.
+          if (!a.pieceCount !== !b.pieceCount) return a.pieceCount ? -1 : 1;
           comparison = (a.pieceCount || 0) - (b.pieceCount || 0);
           break;
         case 'dateReceived':

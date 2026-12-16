@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { SetCarousel } from '@/components/SetCarousel';
 import { HomeSectionsSheet } from '@/components/HomeSectionsSheet';
+import { FILTER_PARAMS } from '@/components/SetList/setListFilters';
 import type { LegoSet, HomeSectionConfig } from '@/types';
 import { resolveSection, DEFAULT_HOME_SECTIONS, getSessionShuffleSeed } from './sectionRegistry';
 import styles from './CollectionHome.module.css';
@@ -23,6 +24,12 @@ interface CollectionHomeProps {
   linkPrefix?: string;
   /** Hide status badges on cards */
   hideStatus?: boolean;
+  /**
+   * Opens All Sets with a section's query (the /all query format). For a page
+   * with no /all route to link to (the public share page): its sections get
+   * "View All" as a button that calls this instead of a link.
+   */
+  onViewAll?: (query: string) => void;
 }
 
 export function CollectionHome({
@@ -32,6 +39,7 @@ export function CollectionHome({
   onSaveSections,
   linkPrefix,
   hideStatus,
+  onViewAll,
 }: CollectionHomeProps): React.JSX.Element {
   const [showCustomize, setShowCustomize] = useState(false);
   // The session seed keeps random sections (Discover) showing the same picks
@@ -57,22 +65,26 @@ export function CollectionHome({
       .map((config) => {
         const resolved = resolveSection(config);
         if (!resolved) return null;
+        const query = resolved.viewAllFilter;
+        // Where status is hidden All Sets ignores a status filter, so a status
+        // section can't be listed in full there.
+        const canViewAll =
+          query !== undefined &&
+          !(hideStatus && new URLSearchParams(query).has(FILTER_PARAMS.status));
         return {
           ...resolved,
           sets: resolved.getSets(sets, shuffleSeed),
           display: config.display ?? 'standard',
           // Public share view has no /all route, so only link there in the app.
-          viewAllHref:
-            !readOnly && resolved.viewAllFilter
-              ? `/all?${resolved.viewAllFilter}`
-              : undefined,
+          viewAllHref: canViewAll && !readOnly && !onViewAll ? `/all?${query}` : undefined,
+          onViewAll: canViewAll && onViewAll ? (): void => onViewAll(query) : undefined,
         };
       })
       .filter(
         (section): section is NonNullable<typeof section> =>
           section !== null && section.sets.length > 0
       );
-  }, [sectionConfigs, sets, readOnly, shuffleSeed]);
+  }, [sectionConfigs, sets, readOnly, shuffleSeed, hideStatus, onViewAll]);
 
   const handleSaveSections = (newSections: HomeSectionConfig[]): void => {
     onSaveSections?.(newSections);
@@ -158,6 +170,8 @@ export function CollectionHome({
             getDetail={section.getDetail}
             display={section.display}
             viewAllHref={section.viewAllHref}
+            onViewAll={section.onViewAll}
+            isSample={section.isSample}
             linkPrefix={linkPrefix}
             hideStatus={hideStatus}
           />

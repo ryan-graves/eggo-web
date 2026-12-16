@@ -1,3 +1,4 @@
+import { sortQuery } from '@/components/SetList/setListFilters';
 import type { LegoSet, HomeSectionConfig, SmartSectionType } from '@/types';
 
 /**
@@ -75,7 +76,13 @@ interface SmartSectionDefinition {
   /** `seed` fixes the order of random sections (see getSessionShuffleSeed); most ignore it. */
   getSets: (sets: LegoSet[], seed?: number) => LegoSet[];
   emptyMessage: string;
+  /**
+   * The All Sets query (see setListFilters) that lists this section in full,
+   * in the section's order. Only for sections one query expresses exactly.
+   */
   viewAllFilter?: string;
+  /** The section is a handful of picks, not a list that gets cut short. */
+  isSample?: boolean;
   /** Extract a detail string from a set for display on the card. */
   getDetail?: (set: LegoSet) => string | undefined;
 }
@@ -102,6 +109,8 @@ const SMART_SECTIONS: Record<SmartSectionType, SmartSectionDefinition> = {
         seed
       ),
     emptyMessage: 'All sets have been built!',
+    // No viewAllFilter: the picks are random and span two statuses.
+    isSample: true,
     getDetail: (set) =>
       set.pieceCount ? `${set.pieceCount.toLocaleString()} pieces` : undefined,
   },
@@ -117,6 +126,9 @@ const SMART_SECTIONS: Record<SmartSectionType, SmartSectionDefinition> = {
           return dateB.localeCompare(dateA);
         }),
     emptyMessage: 'No sets with dates yet',
+    // All Sets' default order, named outright (see sortQuery). Sets with no
+    // date, left out here, come last there.
+    viewAllFilter: sortQuery('dateReceived', 'desc'),
     getDetail: (set) => formatDate(getDateString(set.dateReceived)),
   },
   largest: {
@@ -127,6 +139,7 @@ const SMART_SECTIONS: Record<SmartSectionType, SmartSectionDefinition> = {
         .filter((s) => s.pieceCount)
         .sort((a, b) => (b.pieceCount || 0) - (a.pieceCount || 0)),
     emptyMessage: 'No piece counts available',
+    viewAllFilter: sortQuery('pieceCount', 'desc'),
     getDetail: (set) =>
       set.pieceCount ? `${set.pieceCount.toLocaleString()} pieces` : undefined,
   },
@@ -138,6 +151,7 @@ const SMART_SECTIONS: Record<SmartSectionType, SmartSectionDefinition> = {
         .filter((s) => s.pieceCount)
         .sort((a, b) => (a.pieceCount || 0) - (b.pieceCount || 0)),
     emptyMessage: 'No piece counts available',
+    viewAllFilter: sortQuery('pieceCount', 'asc'),
     getDetail: (set) =>
       set.pieceCount ? `${set.pieceCount.toLocaleString()} pieces` : undefined,
   },
@@ -149,6 +163,7 @@ const SMART_SECTIONS: Record<SmartSectionType, SmartSectionDefinition> = {
         .filter((s) => s.year)
         .sort((a, b) => (b.year || 0) - (a.year || 0)),
     emptyMessage: 'No release years available',
+    // No viewAllFilter: All Sets has no sort by release year.
     getDetail: (set) => (set.year ? String(set.year) : undefined),
   },
   oldest_year: {
@@ -159,6 +174,7 @@ const SMART_SECTIONS: Record<SmartSectionType, SmartSectionDefinition> = {
         .filter((s) => s.year)
         .sort((a, b) => (a.year || 0) - (b.year || 0)),
     emptyMessage: 'No release years available',
+    // No viewAllFilter: All Sets has no sort by release year.
     getDetail: (set) => (set.year ? String(set.year) : undefined),
   },
   unopened: {
@@ -207,7 +223,10 @@ export interface ResolvedSection {
   description?: string;
   getSets: (sets: LegoSet[], seed?: number) => LegoSet[];
   emptyMessage: string;
+  /** The All Sets query that lists this section in full; absent when none can. */
   viewAllFilter?: string;
+  /** The section is a handful of picks, not a list that gets cut short. */
+  isSample?: boolean;
   /** Extract a detail string from a set for display on the card. */
   getDetail?: (set: LegoSet) => string | undefined;
 }
@@ -243,6 +262,7 @@ export function resolveSection(config: HomeSectionConfig): ResolvedSection | nul
     getSets: def.getSets,
     emptyMessage: def.emptyMessage,
     viewAllFilter: def.viewAllFilter,
+    isSample: def.isSample,
     getDetail: def.getDetail,
   };
 }

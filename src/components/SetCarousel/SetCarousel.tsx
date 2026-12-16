@@ -12,7 +12,15 @@ interface SetCarouselProps {
   sets: LegoSet[];
   /** Short editorial description, shown as a subtitle in the featured display. */
   description?: string;
+  /** Where the whole section is listed. Shown as "View All" and, on phones, the carousel's last tile. */
   viewAllHref?: string;
+  /**
+   * The same destination as an in-page action, for a page with no URL to link
+   * to (the public share page). Ignored when viewAllHref is set.
+   */
+  onViewAll?: () => void;
+  /** The sets are picks rather than a list, so nothing is said about any not shown. */
+  isSample?: boolean;
   emptyMessage?: string;
   /** Extract a detail string from a set for display on each card. */
   getDetail?: (set: LegoSet) => string | undefined;
@@ -31,6 +39,9 @@ const DISPLAY_CLASS: Record<SectionDisplay, string> = {
 /** On desktop the track becomes a grid; cap it to this many complete rows. */
 const GRID_ROWS = 2;
 
+/** On phones the track is a horizontal carousel; it mounts at most this many cards. */
+export const CAROUSEL_MAX_CARDS = 12;
+
 /**
  * Conservative cap applied on the first render, before the layout effect can
  * measure the grid. Keeps a large section from mounting every card up front.
@@ -45,6 +56,8 @@ export function SetCarousel({
   sets,
   description,
   viewAllHref,
+  onViewAll,
+  isSample = false,
   emptyMessage = 'No sets to display',
   getDetail,
   display = 'standard',
@@ -54,9 +67,10 @@ export function SetCarousel({
   const isFeatured = display === 'featured';
   const trackRef = useRef<HTMLDivElement>(null);
   // A number caps the desktop grid to whole rows so the last row is never
-  // ragged; null = show every set (mobile scroll carousel). Starts capped so
-  // the first render never mounts a whole large section before measuring.
-  const [visibleCount, setVisibleCount] = useState<number | null>(
+  // ragged; null = the track is the mobile scroll carousel, capped at
+  // CAROUSEL_MAX_CARDS. Starts capped so the first render never mounts a whole
+  // large section before measuring.
+  const [gridCapacity, setGridCapacity] = useState<number | null>(
     INITIAL_VISIBLE_COUNT
   );
 
@@ -66,13 +80,13 @@ export function SetCarousel({
 
     const measure = (): void => {
       const columns = getComputedStyle(track).gridTemplateColumns;
-      // 'none' means the track is the mobile flex carousel — show everything.
+      // 'none' means the track is the mobile flex carousel.
       if (columns === 'none') {
-        setVisibleCount(null);
+        setGridCapacity(null);
         return;
       }
       const columnCount = columns.trim().split(/\s+/).length;
-      setVisibleCount(columnCount * GRID_ROWS);
+      setGridCapacity(columnCount * GRID_ROWS);
     };
 
     measure();
@@ -81,8 +95,47 @@ export function SetCarousel({
     return () => observer.disconnect();
   }, [display]);
 
-  const displaySets =
-    visibleCount === null ? sets : sets.slice(0, visibleCount);
+  const isCarousel = gridCapacity === null;
+  const displaySets = sets.slice(0, isCarousel ? CAROUSEL_MAX_CARDS : gridCapacity);
+  const hiddenCount = sets.length - displaySets.length;
+  const hasViewAll = !!viewAllHref || !!onViewAll;
+  // A cut section always says so: with the way to the rest when there is one,
+  // with a count when there isn't. Picks have no "rest" to count.
+  const showMoreCount = hiddenCount > 0 && !hasViewAll && !isSample;
+  const showMoreTile = isCarousel && hiddenCount > 0 && !isSample;
+
+  const chevron = (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <polyline points="9 18 15 12 9 6" />
+    </svg>
+  );
+
+  const renderViewAll = (
+    className: string,
+    label: string,
+    accessibleName?: string
+  ): React.JSX.Element =>
+    viewAllHref ? (
+      <Link href={viewAllHref} className={className} aria-label={accessibleName}>
+        {label}
+        {chevron}
+      </Link>
+    ) : (
+      <button type="button" className={className} aria-label={accessibleName} onClick={onViewAll}>
+        {label}
+        {chevron}
+      </button>
+    );
 
   return (
     <section className={`${styles.section} ${DISPLAY_CLASS[display]}`.trim()}>
@@ -93,23 +146,9 @@ export function SetCarousel({
             <p className={styles.subtitle}>{description}</p>
           )}
         </div>
-        {viewAllHref && sets.length > 0 && (
-          <Link href={viewAllHref} className={styles.viewAll}>
-            View All
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </Link>
+        {hasViewAll && sets.length > 0 && renderViewAll(styles.viewAll, 'View All')}
+        {showMoreCount && (
+          <span className={styles.moreCount}>+{hiddenCount.toLocaleString()} more</span>
         )}
       </div>
 
@@ -135,6 +174,21 @@ export function SetCarousel({
                 )}
               </div>
             ))}
+            {showMoreTile && (
+              <div className={`${styles.item} ${styles.moreItem}`}>
+                {hasViewAll ? (
+                  renderViewAll(
+                    styles.moreTile,
+                    `See all ${sets.length.toLocaleString()}`,
+                    `See all ${sets.length.toLocaleString()} sets in ${title}`
+                  )
+                ) : (
+                  <div className={`${styles.moreTile} ${styles.moreTileStatic}`}>
+                    +{hiddenCount.toLocaleString()} more
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}

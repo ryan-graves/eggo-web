@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useParams, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { PublicCollectionProvider, usePublicCollection } from '@/hooks/usePublicCollection';
-import { useScrollMemory } from '@/hooks/useScrollMemory';
+import { resetScrollPosition, useScrollMemory } from '@/hooks/useScrollMemory';
 import { SetList } from '@/components/SetList';
 import { CollectionHome } from '@/components/CollectionHome';
 import { BrowseSkeleton, ToolbarSkeleton } from '@/components/BrowseSkeleton';
@@ -56,6 +56,30 @@ function PublicCollectionContent(): React.JSX.Element {
       // Storage unavailable: the view just resets on return.
     }
   }, [shareToken, activeView]);
+
+  // A home section's "View All" opens All Sets on that section's query. Both
+  // views share this URL, so the query is handed to SetList rather than put
+  // in a link. The toggle clears it: All Sets opened from there starts
+  // unfiltered, as it always has.
+  const [allSetsQuery, setAllSetsQuery] = useState<string | undefined>(undefined);
+  const mainRef = useRef<HTMLElement>(null);
+  const handleViewChange = (view: BrowseView): void => {
+    setAllSetsQuery(undefined);
+    setActiveView(view);
+  };
+  const handleViewAll = useCallback(
+    (query: string): void => {
+      setAllSetsQuery(query);
+      setActiveView('all');
+      // The list starts at its top, now and on a later return from a set.
+      resetScrollPosition(`${pathname}:all`);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      // The button that was pressed leaves with the Home view; keep keyboard
+      // and screen-reader focus on the content that replaced it.
+      mainRef.current?.focus({ preventScroll: true });
+    },
+    [pathname]
+  );
 
   // Until the collection arrives, the skeleton goes by what this tab last saw
   // for the share. Read as an external store so the server render and
@@ -126,11 +150,11 @@ function PublicCollectionContent(): React.JSX.Element {
         }
       />
 
-      <main className={`${styles.main} content-column`}>
+      <main ref={mainRef} tabIndex={-1} className={`${styles.main} content-column`}>
         {showHomeView && (
           <div className={styles.toolbar}>
             {collection ? (
-              <ViewToggle value={activeView} onChange={setActiveView} />
+              <ViewToggle value={activeView} onChange={handleViewChange} />
             ) : (
               <ToolbarSkeleton />
             )}
@@ -150,6 +174,7 @@ function PublicCollectionContent(): React.JSX.Element {
             readOnly
             linkPrefix={linkPrefix}
             hideStatus={hideStatus}
+            onViewAll={handleViewAll}
           />
         ) : (
           <SetList
@@ -158,6 +183,7 @@ function PublicCollectionContent(): React.JSX.Element {
             linkPrefix={linkPrefix}
             viewSettings={viewSettings}
             emptyMessage="This collection is empty."
+            initialQuery={allSetsQuery}
           />
         )}
       </main>
