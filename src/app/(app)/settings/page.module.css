@@ -68,20 +68,10 @@
   margin: 0;
 }
 
+/* Signing out isn't destructive, so it is the shared neutral button; red
+   stays for actions that delete something. */
 .signOutButton {
   width: 100%;
-  padding: var(--space-2) var(--space-4);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--status-error);
-  background-color: var(--status-error-bg);
-  border: none;
-  cursor: pointer;
-  transition: background-color var(--transition-fast);
-}
-
-.signOutButton:hover {
-  background-color: var(--status-error-bg-hover);
 }
 
 /* The rows are the shared `.form-check-row` + `.form-radio`. */

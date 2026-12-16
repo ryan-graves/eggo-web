@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useTheme } from '@/hooks/useUserPreferences';
 import { Header } from '@/components/Header';
@@ -18,11 +19,16 @@ function SettingsContent(): React.JSX.Element {
   const { user, signOut } = useAuth();
   const { theme, setTheme } = useTheme();
 
-  const handleSignOut = async () => {
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  const handleSignOut = async (): Promise<void> => {
+    setIsSigningOut(true);
     try {
       await signOut();
     } catch {
       // Error is handled in auth context
+    } finally {
+      setIsSigningOut(false);
     }
   };
 
@@ -44,8 +50,13 @@ function SettingsContent(): React.JSX.Element {
                 <p className={styles.accountEmail}>{user?.email}</p>
               </div>
             </div>
-            <button type="button" onClick={handleSignOut} className={styles.signOutButton}>
-              Sign Out
+            <button
+              type="button"
+              onClick={handleSignOut}
+              disabled={isSigningOut}
+              className={`btn-default btn-secondary ${styles.signOutButton}`}
+            >
+              {isSigningOut ? 'Signing out…' : 'Sign Out'}
             </button>
           </div>
         </section>

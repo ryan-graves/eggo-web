@@ -1,13 +1,14 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import SettingsPage from './page';
 
 const mockSetTheme = jest.fn();
+const mockSignOut = jest.fn();
 
 jest.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({
     user: { id: 'user-1', email: 'ryan@example.com', user_metadata: { full_name: 'Ryan' } },
-    signOut: jest.fn(),
+    signOut: mockSignOut,
   }),
 }));
 
@@ -39,5 +40,26 @@ describe('SettingsPage color mode', () => {
     await userEvent.click(screen.getByRole('radio', { name: /always use dark mode/i }));
 
     expect(mockSetTheme).toHaveBeenCalledWith('dark');
+  });
+});
+
+describe('SettingsPage sign out', () => {
+  it('shows a pending label and ignores further presses while signing out', async () => {
+    let finish: () => void = () => {};
+    mockSignOut.mockReturnValue(
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      })
+    );
+    render(<SettingsPage />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sign Out' }));
+
+    const pending = screen.getByRole('button', { name: 'Signing out…' });
+    expect(pending).toBeDisabled();
+    expect(mockSignOut).toHaveBeenCalledTimes(1);
+
+    finish();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Sign Out' })).toBeEnabled());
   });
 });
