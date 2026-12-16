@@ -34,10 +34,6 @@
 }
 
 /* Fields, labels, error, and button are the shared form and button classes. */
-.form input:disabled {
-  opacity: var(--opacity-muted);
-  cursor: not-allowed;
-}
 
 .hint {
   font-size: var(--font-size-xs);

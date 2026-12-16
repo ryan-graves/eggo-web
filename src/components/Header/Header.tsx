@@ -69,7 +69,7 @@ export function Header({
                 <path d="M12.5 15L7.5 10L12.5 5" />
               </svg>
             </button>
-            <h1 className={styles.title}>{title}</h1>
+            {title && <h1 className={styles.title}>{title}</h1>}
           </div>
           {rightContent && <div className={styles.rightContent}>{rightContent}</div>}
         </header>

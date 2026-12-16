@@ -68,6 +68,14 @@
 /* Native select with the system arrow replaced by a themed chevron. The
    chevron needs a pseudo-element, so the select sits in a wrapper:
      <span class="form-select-wrap"><select class="form-select">…</select></span> */
+.form-input:disabled,
+.form-select:disabled,
+.form-textarea:disabled,
+.form-date-input:disabled {
+  opacity: var(--opacity-muted);
+  cursor: not-allowed;
+}
+
 .form-select-wrap {
   position: relative;
   display: flex;

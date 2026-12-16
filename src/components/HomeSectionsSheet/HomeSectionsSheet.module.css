@@ -142,12 +142,9 @@
   }
 }
 
-/* The chosen segment is one step lighter than its track in both modes (the
-   hover fill is lighter only in dark mode, hence `light-dark()`; browsers
-   without it get the first declaration). */
+/* The chosen segment is one step lighter than its track in both modes. */
 .displayOption[aria-pressed='true'] {
-  background-color: var(--control-fill-hover);
-  background-color: light-dark(var(--surface-primary), var(--control-fill-hover));
+  background-color: var(--control-raised);
   border-color: var(--control-rim);
   box-shadow: var(--shadow-control);
   color: var(--text-primary);

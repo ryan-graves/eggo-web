@@ -190,7 +190,7 @@ export function StatusPicker({
                 // control, which closes the menu.
                 tabIndex={-1}
                 data-active={isActive || undefined}
-                className={`menu-item ${styles.item}`}
+                className="menu-item"
                 onClick={() => pick(option)}
               >
                 <span className="menu-item-label">{STATUS_LABELS[option]}</span>

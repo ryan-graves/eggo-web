@@ -15,15 +15,20 @@
 .collectionPill {
   display: flex;
   align-items: center;
+  min-width: 0;
+  height: var(--form-input-height);
+  padding: 0 var(--space-4);
   background-color: var(--glass-fill);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
 }
 
 .collectionName {
+  overflow: hidden;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   color: var(--text-primary);
-  padding: var(--space-1) var(--space-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* The pill before the collection's name is known: same line box, no text. */

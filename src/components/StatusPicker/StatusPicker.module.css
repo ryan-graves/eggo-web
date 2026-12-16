@@ -128,11 +128,6 @@
   min-width: var(--min-width-dropdown);
 }
 
-/* Focus moves into the menu, so a row needs its own keyboard ring. */
-.item:focus-visible {
-  outline-offset: calc(-1 * var(--outline-width));
-}
-
 /* Phones: rows and the default badge reach the 44px hit area. The badge
    keeps its height and grows an invisible margin instead; the small badge
    stays exact for the dense rows it lives in. */
@@ -141,9 +136,5 @@
     content: '';
     position: absolute;
     inset: calc((var(--size-button-icon-sm) - var(--size-touch-target)) / 2) 0;
-  }
-
-  .item {
-    min-height: var(--size-touch-target);
   }
 }

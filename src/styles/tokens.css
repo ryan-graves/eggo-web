@@ -154,7 +154,7 @@
   --z-header: 100;
   --z-overlay: 200;
   --z-modal: 201;
-  --z-banner: 1000;
+  --z-banner: 150;
   --z-progress: 9999;
 
   /* ---- Border ---- */
@@ -245,7 +245,7 @@
 
   /* Space a page reserves at its foot for the floating public banner: the
      bar itself plus its offset from the viewport edge and a gap above it. */
-  --layout-banner-height: 76px;
+  --layout-banner-height: 84px;
 
   /* ---- Layout: Toolbar ---- */
   --layout-toolbar-gap: var(--space-4);

@@ -118,12 +118,6 @@
      (styles/menu.css); surface, rim, and shadow from `.glass-thick`. */
 }
 
-/* Focus moves into the menu, so a row needs its own keyboard ring; inset
-   keeps it inside the panel's scroll box. */
-.item:focus-visible {
-  outline-offset: calc(-1 * var(--outline-width));
-}
-
 /* Two lines: the collection's name over its owners. */
 .itemText {
   display: flex;
@@ -171,9 +165,5 @@
 
   .settingsButton::after {
     inset: calc((var(--size-button-icon-sm) - var(--size-touch-target)) / 2);
-  }
-
-  .item {
-    min-height: var(--size-touch-target);
   }
 }

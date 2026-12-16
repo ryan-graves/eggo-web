@@ -37,14 +37,11 @@
 /* The selected pill: one tonal step lighter than the track in both modes, so
    it reads as raised. GlassLens reads its color and corners for the lens and
    ignores alpha, so the fill has to be opaque (the translucent control fills
-   would travel as solid white). No single surface token is lighter than the
-   track in both modes, hence `light-dark()`; browsers without it get the
-   first declaration. */
+   would travel as solid white): `--control-raised`. */
 .pill {
   position: absolute;
   inset: 0;
-  background-color: var(--surface-tertiary);
-  background-color: light-dark(var(--surface-primary), var(--surface-tertiary));
+  background-color: var(--control-raised);
   border: 1px solid var(--control-rim);
   border-radius: var(--radius-full);
   box-shadow: var(--shadow-control);

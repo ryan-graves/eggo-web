@@ -293,7 +293,8 @@ The rules follow Apple's Human Interface Guidelines for Liquid Glass, adapted to
   opens the sheet, so the pinned bar never wraps to a second line.
 - **Menus** (collection selector, status picker, filter bar pickers) and **toasts** — thick glass. These are
   text-heavy, and the HIG asks for a more opaque material where there is a lot of text.
-- **Public banner** — regular glass, a floating bar that mirrors the header at the bottom.
+- **Public banner** — regular glass, a floating bar that mirrors the header at the bottom,
+  with the header's control height. It stacks below sheets, so an open sheet covers it.
 - **View toggle (Home / All Sets)** — a flat pill at rest. While the selection is changing,
   the pill travels as a clear glass lens. This is the HIG's exception for content-layer
   controls: a segmented control may take on glass while it is being operated.
@@ -314,7 +315,9 @@ The rules follow Apple's Human Interface Guidelines for Liquid Glass, adapted to
 glass's shape language without its blur, because nothing scrolls behind them: a
 translucent fill (`--control-fill`, `--control-fill-hover`), a hairline rim
 (`--control-rim`), and a lit top edge (`--shadow-control`). The same control therefore
-looks at home on the page, on a card, and in a sheet. `prefers-contrast: more` swaps the
+looks at home on the page, on a card, and in a sheet. A selected segment on a
+control-fill track (the view toggle's pill, a segmented control) takes `--control-raised`,
+an opaque step lighter than the track in both modes, so the selection reads as raised. `prefers-contrast: more` swaps the
 fill for an opaque surface with a full-strength border.
 
 **Color.** Glass is untinted. The Monochrome Rule holds: the only color in a glass surface
@@ -349,6 +352,8 @@ response to hover and focus. They feel clickable without resorting to decoration
 
 - **Shape:** Capsule. Every button is fully pill-shaped
   (`border-radius: 9999px`). This is the system's most distinctive component signature.
+- **Size:** Default buttons are 40px tall, the same as fields and pickers, so a field and
+  the button beside it line up; small buttons are 32px. On phones a default button is 44px.
 - **Primary:** Tonal-inversion fill, near-white on dark, near-black on light, with
   inverse text. Padding `8px 16px` (default) or `8px 12px` (small).
 - **Secondary:** Translucent control fill with a hairline rim, a lit top edge, and primary

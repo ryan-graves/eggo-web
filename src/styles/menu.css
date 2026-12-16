@@ -76,6 +76,18 @@
   font-weight: var(--font-weight-medium);
 }
 
+/* Where focus moves into the menu, a row shows the keyboard ring inset so
+   the panel's scroll box doesn't clip it. */
+.menu-item:focus-visible {
+  outline-offset: calc(-1 * var(--outline-width));
+}
+
+@media (max-width: 640px) {
+  .menu-item {
+    min-height: var(--size-touch-target);
+  }
+}
+
 .menu-item-label {
   flex: 1;
   min-width: 0;

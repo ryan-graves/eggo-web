@@ -56,6 +56,7 @@
  * ========================================================================== */
 
 .btn-default {
+  min-height: var(--button-height-default);
   padding: var(--space-2) var(--button-padding-default);
   font-size: var(--button-font-size-default);
 }
@@ -74,6 +75,7 @@
  * ========================================================================== */
 
 .btn-small {
+  min-height: var(--button-height-small);
   padding: var(--space-2) var(--button-padding-small);
   font-size: var(--button-font-size-small);
 }
