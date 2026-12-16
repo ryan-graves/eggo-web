@@ -1,8 +1,6 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
-import dynamic from 'next/dynamic';
-import styles from './ViewToggle.module.css';
+import { SegmentedControl, type SegmentedOption } from '@/components/SegmentedControl';
 
 export type BrowseView = 'home' | 'all';
 
@@ -11,13 +9,7 @@ interface ViewToggleProps {
   onChange: (view: BrowseView) => void;
 }
 
-interface ViewOption {
-  value: BrowseView;
-  label: string;
-  icon: React.JSX.Element;
-}
-
-const OPTIONS: readonly ViewOption[] = [
+const OPTIONS: readonly SegmentedOption<BrowseView>[] = [
   {
     value: 'home',
     label: 'Home',
@@ -42,94 +34,7 @@ const OPTIONS: readonly ViewOption[] = [
   },
 ];
 
-/** Users who ask the OS for less transparency or more contrast get the plain toggle. */
-const PLAIN_QUERY = '(prefers-reduced-transparency: reduce), (prefers-contrast: more)';
-
-function subscribeToPlainPreference(onChange: () => void): () => void {
-  const query = window.matchMedia(PLAIN_QUERY);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-
-// The lens is drawn by the vendored Liquid Glass engine (WebGL2). It loads
-// after hydration in its own chunk; until then, and wherever WebGL2 is
-// missing, the selected pill simply moves, which is the toggle's base look.
-const GlassLens = dynamic(
-  () => import('@/components/liquid-glass/glass-lens').then((module) => module.GlassLens),
-  { ssr: false }
-);
-
-/**
- * The Home / All Sets segmented control. While the selection changes, the
- * selected pill travels as a glass lens; at rest it is a flat pill.
- */
+/** The Home / All Sets switch in the browse toolbar. */
 export function ViewToggle({ value, onChange }: ViewToggleProps): React.JSX.Element {
-  const prefersPlain = useSyncExternalStore(
-    subscribeToPlainPreference,
-    () => window.matchMedia(PLAIN_QUERY).matches,
-    () => false
-  );
-
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
-    const step =
-      event.key === 'ArrowRight' || event.key === 'ArrowDown'
-        ? 1
-        : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
-          ? -1
-          : 0;
-    if (step === 0) return;
-    event.preventDefault();
-
-    const index = OPTIONS.findIndex((option) => option.value === value);
-    const next = OPTIONS[(index + step + OPTIONS.length) % OPTIONS.length];
-    onChange(next.value);
-    event.currentTarget.querySelector<HTMLElement>(`[data-view="${next.value}"]`)?.focus();
-  };
-
-  return (
-    <div
-      role="radiogroup"
-      aria-label="View"
-      data-glass-host=""
-      className={styles.toggle}
-      onKeyDown={handleKeyDown}
-    >
-      <GlassLens value={value} orientation="horizontal" disabled={prefersPlain} />
-      {OPTIONS.map((option) => {
-        const isSelected = option.value === value;
-        return (
-          <button
-            key={option.value}
-            type="button"
-            role="radio"
-            aria-checked={isSelected}
-            tabIndex={isSelected ? 0 : -1}
-            data-view={option.value}
-            onClick={() => onChange(option.value)}
-            className={styles.option}
-          >
-            {isSelected && (
-              <span aria-hidden="true" data-glass-highlight="" className={styles.pill} />
-            )}
-            <span className={styles.label}>
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                {option.icon}
-              </svg>
-              {option.label}
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
+  return <SegmentedControl label="View" value={value} options={OPTIONS} onChange={onChange} />;
 }

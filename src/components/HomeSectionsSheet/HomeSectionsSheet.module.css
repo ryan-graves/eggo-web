@@ -17,6 +17,12 @@
   gap: var(--space-2);
 }
 
+/* The slot a section occupies in the list: the element the drag moves. */
+.sectionSlot[data-lifted] {
+  position: relative;
+  z-index: var(--z-above);
+}
+
 /* One section: handle on the left for the full height, then icon + text +
    remove on the first line and the display picker under the text. */
 .sectionItem {
@@ -28,11 +34,22 @@
   align-items: start;
   gap: var(--space-3) var(--space-2);
   padding: var(--space-3) var(--space-3) var(--space-3) var(--space-2);
-  background-color: var(--control-fill);
+
+  /* Opaque on purpose (it matches the control fill over the sheet): the
+     display picker's lens takes the color it sits on from the nearest painted
+     ancestor and ignores alpha, so a translucent fill here would travel as
+     solid black or white. */
+  background-color: var(--surface-secondary);
   border: 1px solid var(--control-rim);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-control);
   user-select: none;
+}
+
+/* Picked up: the row floats over the others. Where the glass draws
+   (GlassLayer), it replaces this fill, rim and shadow with its own. */
+.sectionItem[data-lifted] {
+  box-shadow: var(--shadow-dropdown);
 }
 
 .dragHandle {
@@ -106,48 +123,13 @@
   color: var(--text-secondary);
 }
 
-/* Per-section display style picker (Gallery / Standard / Featured): a small
-   segmented control. */
+/* Per-section display style picker (Gallery / Standard / Featured): the
+   small `SegmentedControl`, placed under the text. */
 .displayControl {
+  --segmented-pill: var(--control-raised-on-fill);
+
   grid-area: display;
-  display: flex;
   max-width: var(--max-width-dropdown);
-  padding: var(--space-0-5);
-  background-color: var(--control-fill);
-  border: 1px solid var(--control-rim);
-  border-radius: var(--radius-full);
-  box-shadow: var(--shadow-control);
-}
-
-.displayOption {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  min-height: var(--button-height-small);
-  padding: 0 var(--space-2);
-  border: 1px solid transparent;
-  background: none;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast);
-}
-
-@media (hover: hover) {
-  .displayOption:hover {
-    color: var(--text-primary);
-  }
-}
-
-/* The chosen segment is one step lighter than its track in both modes. */
-.displayOption[aria-pressed='true'] {
-  background-color: var(--control-raised);
-  border-color: var(--control-rim);
-  box-shadow: var(--shadow-control);
-  color: var(--text-primary);
 }
 
 .emptyDraft {
@@ -246,11 +228,5 @@
     content: '';
     position: absolute;
     inset: calc((100% - var(--size-touch-target)) / 2);
-  }
-
-  .displayOption::after {
-    content: '';
-    position: absolute;
-    inset: calc((100% - var(--size-touch-target)) / 2) 0;
   }
 }

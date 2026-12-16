@@ -301,10 +301,16 @@ The rules follow Apple's Human Interface Guidelines for Liquid Glass, adapted to
   bar never covers content. One shared class, `.action-bar` (`src/styles/action-bar.css`),
   used as `<footer class="action-bar glass-regular">`; secondary buttons on it take
   `--glass-fill`, and toasts and Tab-focused fields stop above it.
-- **View toggle (Home / All Sets)** — a flat pill at rest. While the selection is changing,
-  the pill travels as a clear glass lens. This is the HIG's exception for content-layer
-  controls: a segmented control may take on glass while it is being operated. Pressing and
-  holding opens the lens under the pointer, and it can be dragged to the other option.
+- **Segmented controls** (the Home / All Sets toggle, a section's card size in Customize
+  Home) — a flat pill at rest. While the selection is changing, the pill travels as a clear
+  glass lens. This is the HIG's exception for content-layer controls: a segmented control
+  may take on glass while it is being operated. Pressing and holding opens the lens under
+  the pointer, and it can be dragged to another option. One component, `SegmentedControl`.
+- **A row being dragged** (reordering sections in Customize Home) — while it is held, the
+  row lifts off the list as frosted glass, and settles back into a flat row when dropped.
+  A dragged row is the one thing in a sheet that floats over content. It is frosted and
+  tinted with the row's own fill rather than clear, because its text has to stay readable
+  over the rows passing beneath it.
 
 **Where glass never goes**
 
@@ -313,7 +319,8 @@ The rules follow Apple's Human Interface Guidelines for Liquid Glass, adapted to
 - **On glass.** A control sitting on a glass surface uses a flat translucent fill
   (`--glass-fill`), never a second blurred layer.
 - **Sheets and drawers.** They sit over a dimmed page and hold forms; glass adds nothing
-  there and costs legibility.
+  there and costs legibility. (A row lifted out of a sheet's list while it is dragged is
+  the exception above.)
 - **Clear glass as a resting surface.** The HIG reserves the clear variant for media-rich
   backgrounds with a dimming layer. Eggo has no full-bleed media, so clear glass appears
   only in the moving lens.
@@ -323,7 +330,7 @@ glass's shape language without its blur, because nothing scrolls behind them: a
 translucent fill (`--control-fill`, `--control-fill-hover`), a hairline rim
 (`--control-rim`), and a lit top edge (`--shadow-control`). The same control therefore
 looks at home on the page, on a card, and in a sheet. A selected segment on a
-control-fill track (the view toggle's pill, a segmented control) takes `--control-raised`,
+control-fill track (a segmented control's pill) takes `--control-raised`,
 an opaque step lighter than the track in both modes, so the selection reads as raised. `prefers-contrast: more` swaps the
 fill for an opaque surface with a full-strength border.
 
@@ -338,16 +345,18 @@ is what the set photographs put there.
   header can't wash out light text.
 - With `prefers-reduced-transparency: reduce`, `prefers-contrast: more`, or no
   `backdrop-filter` support, every glass token collapses to the plain opaque surface and
-  the lens is turned off. `prefers-reduced-motion` makes the lens jump instead of travel.
+  the lens and the dragged row's glass are turned off (the row lifts with a shadow
+  instead). `prefers-reduced-motion` makes the lens jump instead of travel.
 
 **Implementation.** The material is a set of themed tokens (`--glass-regular`,
 `--glass-thick`, `--glass-rim`, `--glass-fill`, `--glass-backdrop`, `--shadow-glass` in
 `theme.css`) applied through three utility classes in `src/styles/glass.css`:
 `.glass-regular`, `.glass-thick`, and `.glass-host` (for a surface that has another glass
 element hanging off it, like the header and its menu). It is CSS `backdrop-filter`, which
-the browser composites off the main thread. Only the travelling lens uses the vendored
-Liquid Glass engine (`src/components/liquid-glass`, WebGL2); that engine is too costly for
-anything pinned over scrolling content. Before adding glass to a new surface, check it
+the browser composites off the main thread. Only the travelling lens and a dragged row
+use the vendored Liquid Glass engine (`src/components/liquid-glass`, WebGL2), and only
+while they are moving; that engine is too costly for anything pinned over scrolling
+content. Before adding glass to a new surface, check it
 against the lists above; if it isn't floating chrome, it isn't glass.
 
 ## 5. Components

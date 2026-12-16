@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
+import dynamic from 'next/dynamic';
 import { Drawer } from 'vaul';
 import {
   DndContext,
@@ -10,7 +11,7 @@ import {
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
-import type { DragEndEvent } from '@dnd-kit/core';
+import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
 import {
   SortableContext,
   sortableKeyboardCoordinates,
@@ -27,7 +28,22 @@ import {
   sectionKey,
   DEFAULT_HOME_SECTIONS,
 } from '@/components/CollectionHome/sectionRegistry';
+import { SegmentedControl, type SegmentedOption } from '@/components/SegmentedControl';
+import { usePrefersPlainGlass } from '@/hooks/usePrefersPlainGlass';
 import styles from './HomeSectionsSheet.module.css';
+
+// A row turns to glass while it is being dragged (vendored Liquid Glass
+// engine, WebGL2, its own chunk). Without it the row lifts with a shadow.
+const GlassLayer = dynamic(
+  () => import('@/components/liquid-glass/glass-layer').then((module) => module.GlassLayer),
+  { ssr: false }
+);
+
+/** The dragged row's glass is tinted with the row's own fill, so it hands back to the flat row without a jump. */
+const ROW_GLASS_OPTICS = { tintColor: 'var(--surface-secondary)', shadow: 0.5, shadowFlush: true };
+
+/** How long a dropped row stays glass while it settles into its slot (ms). */
+const ROW_GLASS_SETTLE_MS = 320;
 
 interface HomeSectionsSheetProps {
   isOpen: boolean;
@@ -40,7 +56,7 @@ interface HomeSectionsSheetProps {
 type SheetView = 'list' | 'add-smart' | 'add-theme';
 
 // Ordered by card size, smallest to largest.
-const DISPLAY_OPTIONS: { value: SectionDisplay; label: string }[] = [
+const DISPLAY_OPTIONS: readonly SegmentedOption<SectionDisplay>[] = [
   { value: 'gallery', label: 'Gallery' },
   { value: 'standard', label: 'Standard' },
   { value: 'featured', label: 'Featured' },
@@ -152,12 +168,15 @@ function SectionIcon({ type }: { type: string }): React.JSX.Element {
 
 interface SortableSectionItemProps {
   config: HomeSectionConfig;
+  /** The row is glass: it is being dragged, or was just dropped and is settling. */
+  isGlass: boolean;
   onRemove: () => void;
   onChangeDisplay: (display: SectionDisplay) => void;
 }
 
 function SortableSectionItem({
   config,
+  isGlass,
   onRemove,
   onChangeDisplay,
 }: SortableSectionItemProps): React.JSX.Element {
@@ -172,81 +191,100 @@ function SortableSectionItem({
     id: sectionKey(config),
     animateLayoutChanges: ({ wasDragging }) => !wasDragging,
   });
+  const rowRef = useRef<HTMLDivElement>(null);
+
+  // The glass swells while it is pressed, and it only hears about presses on
+  // the row itself. The drag starts on the handle before the glass exists (or
+  // from the keyboard), so the row is told directly. These events don't
+  // bubble: nothing else sees them.
+  useEffect(() => {
+    if (!isGlass) return;
+    rowRef.current?.dispatchEvent(new Event(isDragging ? 'pointerdown' : 'pointerup'));
+  }, [isGlass, isDragging]);
 
   const style: React.CSSProperties = {
     transform: transform
       ? `translate3d(${Math.round(transform.x)}px, ${Math.round(transform.y)}px, 0)`
       : undefined,
     transition,
-    ...(isDragging && { opacity: 0.4, zIndex: 1, position: 'relative' as const }),
   };
+  const isLifted = isDragging || isGlass;
 
+  // The `li` is the slot the drag moves; the row inside it is what turns to
+  // glass. The glass scales its host as it swells, and a sortable item that
+  // changes size mid-drag gets shifted to compensate.
   return (
     <li
       ref={setNodeRef}
       style={style}
-      className={styles.sectionItem}
+      className={styles.sectionSlot}
+      data-lifted={isLifted || undefined}
     >
       <div
-        className={styles.dragHandle}
-        data-vaul-no-drag
-        {...attributes}
-        {...listeners}
-        aria-label={`Reorder ${getSectionLabel(config)}`}
+        ref={rowRef}
+        className={styles.sectionItem}
+        data-glass-host=""
+        data-lifted={isLifted || undefined}
       >
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-          <circle cx="5.5" cy="3" r="1.5" />
-          <circle cx="10.5" cy="3" r="1.5" />
-          <circle cx="5.5" cy="8" r="1.5" />
-          <circle cx="10.5" cy="8" r="1.5" />
-          <circle cx="5.5" cy="13" r="1.5" />
-          <circle cx="10.5" cy="13" r="1.5" />
-        </svg>
-      </div>
-      <span className={styles.sectionIcon}>
-        <SectionIcon type={config.type} />
-      </span>
-      <div className={styles.sectionInfo}>
-        <span className={styles.sectionName}>
-          {getSectionLabel(config)}
+        <GlassLayer
+          material="clear"
+          disabled={!isGlass}
+          backdrop=".modal-sheet"
+          live
+          blur={10}
+          tint={0.72}
+          pull={false}
+          optics={ROW_GLASS_OPTICS}
+        />
+        <div
+          className={styles.dragHandle}
+          data-vaul-no-drag
+          {...attributes}
+          {...listeners}
+          aria-label={`Reorder ${getSectionLabel(config)}`}
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <circle cx="5.5" cy="3" r="1.5" />
+            <circle cx="10.5" cy="3" r="1.5" />
+            <circle cx="5.5" cy="8" r="1.5" />
+            <circle cx="10.5" cy="8" r="1.5" />
+            <circle cx="5.5" cy="13" r="1.5" />
+            <circle cx="10.5" cy="13" r="1.5" />
+          </svg>
+        </div>
+        <span className={styles.sectionIcon}>
+          <SectionIcon type={config.type} />
         </span>
-        <span className={styles.sectionDescription}>
-          {config.type === 'theme'
-            ? 'Theme'
-            : getSmartSectionDescription(config.type)}
-        </span>
+        <div className={styles.sectionInfo}>
+          <span className={styles.sectionName}>
+            {getSectionLabel(config)}
+          </span>
+          <span className={styles.sectionDescription}>
+            {config.type === 'theme'
+              ? 'Theme'
+              : getSmartSectionDescription(config.type)}
+          </span>
+        </div>
+        <SegmentedControl
+          label={`Display style for ${getSectionLabel(config)}`}
+          value={config.display ?? 'standard'}
+          options={DISPLAY_OPTIONS}
+          onChange={onChangeDisplay}
+          size="small"
+          equalWidth
+          className={styles.displayControl}
+        />
+        <button
+          type="button"
+          className={`btn-small btn-ghost btn-icon ${styles.removeButton}`}
+          onClick={onRemove}
+          aria-label={`Remove ${getSectionLabel(config)}`}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
       </div>
-      <div
-        className={styles.displayControl}
-        data-vaul-no-drag
-        role="group"
-        aria-label={`Display style for ${getSectionLabel(config)}`}
-      >
-        {DISPLAY_OPTIONS.map((option) => {
-          const isActive = (config.display ?? 'standard') === option.value;
-          return (
-            <button
-              key={option.value}
-              type="button"
-              className={styles.displayOption}
-              aria-pressed={isActive}
-              onClick={() => onChangeDisplay(option.value)}
-            >
-              {option.label}
-            </button>
-          );
-        })}
-      </div>
-      <button
-        type="button"
-        className={`btn-small btn-ghost btn-icon ${styles.removeButton}`}
-        onClick={onRemove}
-        aria-label={`Remove ${getSectionLabel(config)}`}
-      >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M18 6 6 18M6 6l12 12" />
-        </svg>
-      </button>
     </li>
   );
 }
@@ -260,6 +298,9 @@ export function HomeSectionsSheet({
 }: HomeSectionsSheetProps): React.JSX.Element {
   const [draft, setDraft] = useState<HomeSectionConfig[]>(sections);
   const [view, setView] = useState<SheetView>('list');
+  const [glassRowId, setGlassRowId] = useState<string | null>(null);
+  const glassTimer = useRef<number | undefined>(undefined);
+  const prefersPlain = usePrefersPlainGlass();
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -300,7 +341,21 @@ export function HomeSectionsSheet({
     );
   };
 
+  useEffect(() => () => window.clearTimeout(glassTimer.current), []);
+
+  const handleDragStart = (event: DragStartEvent): void => {
+    window.clearTimeout(glassTimer.current);
+    setGlassRowId(String(event.active.id));
+  };
+
+  /** The dropped row stays glass until it has slid into its slot. */
+  const releaseGlassRow = (): void => {
+    window.clearTimeout(glassTimer.current);
+    glassTimer.current = window.setTimeout(() => setGlassRowId(null), ROW_GLASS_SETTLE_MS);
+  };
+
   const handleDragEnd = (event: DragEndEvent): void => {
+    releaseGlassRow();
     const { active, over } = event;
     if (over && active.id !== over.id) {
       setDraft((prev) => {
@@ -400,7 +455,9 @@ export function HomeSectionsSheet({
                   <DndContext
                     sensors={sensors}
                     collisionDetection={closestCenter}
+                    onDragStart={handleDragStart}
                     onDragEnd={handleDragEnd}
+                    onDragCancel={releaseGlassRow}
                   >
                     <SortableContext
                       items={draft.map(sectionKey)}
@@ -411,6 +468,7 @@ export function HomeSectionsSheet({
                           <SortableSectionItem
                             key={sectionKey(config)}
                             config={config}
+                            isGlass={!prefersPlain && glassRowId === sectionKey(config)}
                             onRemove={() => removeSection(index)}
                             onChangeDisplay={(display) =>
                               setSectionDisplay(index, display)

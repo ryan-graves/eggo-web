@@ -1,8 +1,8 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { ViewToggle } from './ViewToggle';
 
-// The lens is a lazily loaded WebGL2 enhancement drawn on a canvas; jsdom has
-// neither, and the toggle is fully usable without it.
+// The lens (see SegmentedControl) is a lazily loaded WebGL2 enhancement; jsdom
+// has no canvas, and the toggle is fully usable without it.
 jest.mock('next/dynamic', () => ({
   __esModule: true,
   default: (): (() => null) => () => null,
@@ -40,44 +40,5 @@ describe('ViewToggle', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'All Sets' }));
 
     expect(onChange).toHaveBeenCalledWith('all');
-  });
-
-  it('keeps only the selected view in the tab order', () => {
-    render(<ViewToggle value="all" onChange={jest.fn()} />);
-
-    expect(screen.getByRole('radio', { name: 'All Sets' })).toHaveAttribute('tabindex', '0');
-    expect(screen.getByRole('radio', { name: 'Home' })).toHaveAttribute('tabindex', '-1');
-  });
-
-  it('moves the selection and focus with the arrow keys, wrapping at the ends', () => {
-    const onChange = jest.fn();
-    render(<ViewToggle value="home" onChange={onChange} />);
-    const group = screen.getByRole('radiogroup', { name: 'View' });
-
-    fireEvent.keyDown(group, { key: 'ArrowRight' });
-    expect(onChange).toHaveBeenLastCalledWith('all');
-    expect(screen.getByRole('radio', { name: 'All Sets' })).toHaveFocus();
-
-    fireEvent.keyDown(group, { key: 'ArrowLeft' });
-    expect(onChange).toHaveBeenLastCalledWith('all');
-  });
-
-  it('ignores keys that do not move the selection', () => {
-    const onChange = jest.fn();
-    render(<ViewToggle value="home" onChange={onChange} />);
-
-    fireEvent.keyDown(screen.getByRole('radiogroup', { name: 'View' }), { key: 'a' });
-
-    expect(onChange).not.toHaveBeenCalled();
-  });
-
-  it('marks the selected pill for the lens to pick up', () => {
-    const { container } = render(<ViewToggle value="all" onChange={jest.fn()} />);
-
-    const pills = container.querySelectorAll('[data-glass-highlight]');
-    expect(pills).toHaveLength(1);
-    expect(screen.getByRole('radio', { name: 'All Sets' })).toContainElement(
-      pills[0] as HTMLElement
-    );
   });
 });

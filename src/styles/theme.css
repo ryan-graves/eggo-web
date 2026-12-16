@@ -94,6 +94,7 @@
   --control-rim: rgb(255 255 255 / 9%);
   --control-knob: var(--color-gray-300);
   --control-raised: var(--color-gray-800);
+  --control-raised-on-fill: var(--color-gray-700);
   --shadow-control: inset 0 1px 0 rgb(255 255 255 / 7%);
 
   /* Fields — a text field is a lighter well than the buttons around it. */
@@ -177,6 +178,7 @@
   --control-rim: rgb(0 0 0 / 9%);
   --control-knob: var(--color-white);
   --control-raised: var(--color-white);
+  --control-raised-on-fill: var(--color-white);
   --shadow-control: inset 0 1px 0 rgb(255 255 255 / 75%);
 
   /* Fields */
@@ -231,6 +233,7 @@
     --control-rim: rgb(0 0 0 / 9%);
     --control-knob: var(--color-white);
     --control-raised: var(--color-white);
+    --control-raised-on-fill: var(--color-white);
     --shadow-control: inset 0 1px 0 rgb(255 255 255 / 75%);
     --field-fill: rgb(255 255 255 / 70%);
     --field-fill-focus: var(--color-white);
