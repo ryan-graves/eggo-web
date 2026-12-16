@@ -64,19 +64,21 @@
   text-overflow: ellipsis;
 }
 
+/* A circle the same height as every other control in the bar. The shape
+   comes from the global capsule rule for buttons (theme.css). */
 .backButton {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: var(--size-button-icon);
-  height: var(--size-button-icon);
+  width: var(--layout-header-button-size);
+  height: var(--layout-header-button-size);
   padding: 0;
 
   /* A translucent fill, not a second glass surface: controls on glass stay flat. */
   background-color: var(--glass-fill);
   border: none;
-  border-radius: var(--radius-md);
   color: var(--text-secondary);
   text-decoration: none;
   cursor: pointer;
@@ -108,9 +110,32 @@
   flex-shrink: 0;
 }
 
+/* One control height across the bar: a text button a page puts in the right
+   slot is as tall as the icon buttons, the back button, and the collection
+   capsule, so the bar is the same height on every page. `[class~=…]` matches
+   the shared `.btn-*` classes (styles/button.css) from inside a CSS Module. */
+.rightContent > [class~='btn-default']:not([class~='btn-icon']) {
+  min-height: var(--layout-header-button-size);
+}
+
 @media (max-width: 768px) {
   .header {
     top: calc(var(--space-2) + env(safe-area-inset-top));
     padding: var(--space-2) var(--space-3);
+  }
+}
+
+/* Phones: controls keep the bar's 40px height and grow their hit area to
+   44px around it, instead of making the bar taller. */
+@media (max-width: 640px) {
+  .rightContent > [class~='btn-default'] {
+    position: relative;
+  }
+
+  .backButton::after,
+  .rightContent > [class~='btn-default']::after {
+    content: '';
+    position: absolute;
+    inset: calc((var(--layout-header-button-size) - var(--size-touch-target)) / 2);
   }
 }

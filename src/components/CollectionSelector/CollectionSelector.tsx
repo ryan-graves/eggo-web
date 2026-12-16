@@ -25,6 +25,9 @@ export function CollectionSelector({
   onSettingsClick,
 }: CollectionSelectorProps): React.JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
+  // How far the capsule sits from the viewport's left edge, measured on open
+  // so the menu's CSS can stop short of the right edge on a narrow screen.
+  const [menuLeft, setMenuLeft] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -35,6 +38,7 @@ export function CollectionSelector({
 
   const open = (focus: InitialFocus) => {
     initialFocusRef.current = focus;
+    setMenuLeft(containerRef.current?.getBoundingClientRect().left ?? 0);
     setIsOpen(true);
   };
 
@@ -123,22 +127,7 @@ export function CollectionSelector({
         aria-haspopup="menu"
       >
         <span className={styles.selectedName}>{activeCollection?.name || 'Select Collection'}</span>
-        <svg
-          className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ''}`}
-          width="16"
-          height="16"
-          viewBox="0 0 16 16"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M4 6L8 10L12 6"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <span className={styles.chevron} aria-hidden="true" />
       </button>
 
       {onSettingsClick && (
@@ -157,7 +146,8 @@ export function CollectionSelector({
 
       {isOpen && (
         <div
-          className={`${styles.dropdown} glass-thick`}
+          className={`${styles.menu} menu-panel glass-thick`}
+          style={{ '--menu-left': `${menuLeft}px` } as React.CSSProperties}
           role="menu"
           aria-label="Collections"
           ref={menuRef}
@@ -172,29 +162,45 @@ export function CollectionSelector({
                 role="menuitemradio"
                 aria-checked={isActive}
                 tabIndex={-1}
-                className={`${styles.option} ${isActive ? styles.optionSelected : ''}`}
+                className={`menu-item ${styles.item}`}
                 onClick={() => handleSelect(collection)}
               >
-                <span className={styles.optionName}>{collection.name}</span>
-                <span className={styles.optionOwners}>{collection.owners.join(', ')}</span>
+                <span className={styles.itemText}>
+                  <span className={styles.itemName}>{collection.name}</span>
+                  {collection.owners.length > 0 && (
+                    <span className={styles.itemOwners}>{collection.owners.join(', ')}</span>
+                  )}
+                </span>
+                {isActive && <span className="menu-check" aria-hidden="true" />}
               </button>
             );
           })}
 
-          <div className={styles.separator} role="separator" />
+          <div className="menu-separator" role="separator" />
 
           <button
             type="button"
             role="menuitem"
             tabIndex={-1}
-            className={`${styles.option} ${styles.createOption}`}
+            className={`menu-item ${styles.item} ${styles.createItem}`}
             onClick={handleCreate}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              className={styles.createIcon}
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="M12 5v14" />
               <path d="M5 12h14" />
             </svg>
-            <span className={styles.optionName}>New collection</span>
+            <span className="menu-item-label">New collection</span>
           </button>
         </div>
       )}

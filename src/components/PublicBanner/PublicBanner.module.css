@@ -26,68 +26,39 @@
   color: var(--text-primary);
 }
 
-.button {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--space-2) var(--space-3);
-  background-color: var(--interactive-primary);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-inverse);
-  text-decoration: none;
-  transition: background-color var(--transition-fast);
-  white-space: nowrap;
+/* Both actions are `.btn-default` capsules (styles/button.css), held to the
+   header's control height so the two floating bars match. */
+.action {
+  min-height: var(--size-button-icon);
 }
 
-/* The color is restated so the global link hover color can't replace it. */
-.button:hover {
-  background-color: var(--interactive-primary-hover);
-  color: var(--text-inverse);
-}
-
-.link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+/* The banner is glass, so its secondary action is a flat translucent fill
+   rather than the content layer's rimmed control. The hover restates the
+   color so the global link hover color can't replace it. */
+.secondaryAction {
   background-color: var(--glass-fill);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
   color: var(--text-primary);
-  text-decoration: none;
-  transition: background-color var(--transition-fast);
-  white-space: nowrap;
 }
 
-.link:hover {
+.secondaryAction:hover {
   background-color: var(--glass-fill-hover);
+  color: var(--text-primary);
 }
 
-.link svg {
+.secondaryAction svg {
+  flex-shrink: 0;
   color: var(--text-secondary);
 }
 
+/* A circle on the glass, like the header's back button. */
 .closeButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-button-icon-sm);
-  height: var(--size-button-icon-sm);
-  padding: 0;
-  background-color: transparent;
-  border: none;
-  border-radius: var(--radius-md);
-  color: var(--text-tertiary);
-  cursor: pointer;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
-  flex-shrink: 0;
+  background-color: var(--glass-fill);
+  color: var(--text-secondary);
 }
 
 .closeButton:hover {
-  background-color: var(--glass-fill);
-  color: var(--text-secondary);
+  background-color: var(--glass-fill-hover);
+  color: var(--text-primary);
 }
 
 @media (max-width: 640px) {
@@ -95,15 +66,25 @@
     bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
     left: calc(var(--space-2) + env(safe-area-inset-left));
     right: calc(var(--space-2) + env(safe-area-inset-right));
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-2);
   }
 
   .text {
     display: none;
   }
 
-  .button {
+  .content {
+    gap: var(--space-2);
+  }
+
+  /* The actions reach the 44px touch target here (`.btn-default` does that
+     on its own); the close button grows to match them. */
+  .primaryAction {
     flex: 1;
-    justify-content: center;
+  }
+
+  .banner .closeButton {
+    width: var(--size-touch-target);
+    height: var(--size-touch-target);
   }
 }

@@ -1,4 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { StatusPicker } from './StatusPicker';
 
 describe('StatusPicker', () => {
@@ -89,5 +90,74 @@ describe('StatusPicker', () => {
   it('uses the small badge class when size is sm', () => {
     render(<StatusPicker value="unopened" onChange={jest.fn()} size="sm" />);
     expect(screen.getByRole('button', { name: /change status/i })).toHaveClass('status-badge-sm');
+  });
+
+  it('closes when Tab moves focus past the control, without pulling it back', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <StatusPicker value="assembled" onChange={jest.fn()} />
+        <button type="button">Next</button>
+      </>
+    );
+
+    await user.click(screen.getByRole('button', { name: /change status/i }));
+    expect(screen.getByRole('radio', { name: 'Assembled' })).toHaveFocus();
+
+    await user.tab();
+
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
+  });
+
+  it('closes on Tab from a row other than the current status', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <StatusPicker value="assembled" onChange={jest.fn()} />
+        <button type="button">Next</button>
+      </>
+    );
+
+    await user.click(screen.getByRole('button', { name: /change status/i }));
+    await user.keyboard('{Home}');
+    expect(screen.getByRole('radio', { name: 'Unopened' })).toHaveFocus();
+
+    await user.tab();
+
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
+  });
+
+  it('stays open while focus moves between its own rows', async () => {
+    const user = userEvent.setup();
+    render(<StatusPicker value="unopened" onChange={jest.fn()} />);
+
+    await user.click(screen.getByRole('button', { name: /change status/i }));
+    await user.keyboard('{ArrowDown}');
+
+    expect(screen.getByRole('radio', { name: 'In Progress' })).toHaveFocus();
+    expect(screen.getByRole('radiogroup')).toBeInTheDocument();
+  });
+
+  it('stays open on a blur that has no destination', () => {
+    render(<StatusPicker value="assembled" onChange={jest.fn()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /change status/i }));
+    fireEvent.blur(screen.getByRole('radio', { name: 'Assembled' }));
+
+    expect(screen.getByRole('radiogroup')).toBeInTheDocument();
+  });
+
+  it('closes on Escape and returns focus to the badge', async () => {
+    const user = userEvent.setup();
+    render(<StatusPicker value="assembled" onChange={jest.fn()} />);
+
+    const badge = screen.getByRole('button', { name: /change status/i });
+    await user.click(badge);
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
+    expect(badge).toHaveFocus();
   });
 });

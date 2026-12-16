@@ -38,7 +38,7 @@ export function PublicBanner(): React.JSX.Element | null {
       <div className={`${styles.banner} glass-regular`}>
         <div className={styles.content}>
           <span className={styles.text}>Viewing a shared collection</span>
-          <Link href="/home" className={styles.link}>
+          <Link href="/home" className={`btn-default ${styles.action} ${styles.secondaryAction}`}>
             <svg
               width="16"
               height="16"
@@ -63,13 +63,13 @@ export function PublicBanner(): React.JSX.Element | null {
     <div className={`${styles.banner} glass-regular`}>
       <div className={styles.content}>
         <span className={styles.text}>Start tracking your own Lego collection</span>
-        <Link href="/" className={styles.button}>
+        <Link href="/" className={`btn-default btn-primary ${styles.action} ${styles.primaryAction}`}>
           Sign up free
         </Link>
         <button
           type="button"
           onClick={handleDismiss}
-          className={styles.closeButton}
+          className={`btn-default btn-icon ${styles.closeButton}`}
           aria-label="Dismiss banner"
         >
           <svg
