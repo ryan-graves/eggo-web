@@ -157,7 +157,7 @@ export function CollectionSelector({
 
       {isOpen && (
         <div
-          className={styles.dropdown}
+          className={`${styles.dropdown} glass-thick`}
           role="menu"
           aria-label="Collections"
           ref={menuRef}

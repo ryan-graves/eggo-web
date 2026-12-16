@@ -171,7 +171,7 @@ export function StatusPicker({
       {isOpen && (
         <div
           ref={panelRef}
-          className={styles.panel}
+          className={`${styles.panel} glass-thick`}
           role="radiogroup"
           aria-label={`Set status${subjectSuffix}`}
           onKeyDown={onPanelKeyDown}

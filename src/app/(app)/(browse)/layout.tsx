@@ -10,6 +10,7 @@ import { Header } from '@/components/Header';
 import { CreateCollection } from '@/components/CreateCollection';
 import { CollectionSelector } from '@/components/CollectionSelector';
 import { SetCardSkeleton } from '@/components/SetCardSkeleton';
+import { ViewToggle, type BrowseView } from '@/components/ViewToggle';
 import { LAST_BROWSE_PATH_KEY, useNavigation } from '@/hooks/useNavigation';
 import { resetScrollPosition, useScrollMemory } from '@/hooks/useScrollMemory';
 import styles from './page.module.css';
@@ -161,7 +162,7 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
   const { user } = useAuth();
   const { collections, activeCollection, setActiveCollection, sets, isInitializing, collectionsError, collectionsEverLoaded, setsError } = useCollection();
   const [isPending, startTransition] = useTransition();
-  const [pendingView, setPendingView] = useState<'home' | 'all' | null>(null);
+  const [pendingView, setPendingView] = useState<BrowseView | null>(null);
 
   const actualIsAllSets = pathname === '/all';
   // Use pending view during transition, fall back to actual path
@@ -215,7 +216,7 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
     return () => clearTimeout(id);
   }, [sets, router]);
 
-  const handleViewChange = (view: 'home' | 'all') => {
+  const handleViewChange = (view: BrowseView) => {
     const targetPath = view === 'all' ? '/all' : '/home';
     if (pathname === targetPath) return;
 
@@ -291,32 +292,7 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
 
       <main className={`${styles.main} content-column`}>
         <div className={styles.toolbar}>
-          <div className={styles.viewToggle}>
-            <button
-              type="button"
-              onClick={() => handleViewChange('home')}
-              className={`${styles.viewToggleButton} ${!isAllSetsView ? styles.active : ''}`}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                <polyline points="9 22 9 12 15 12 15 22" />
-              </svg>
-              Home
-            </button>
-            <button
-              type="button"
-              onClick={() => handleViewChange('all')}
-              className={`${styles.viewToggleButton} ${isAllSetsView ? styles.active : ''}`}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="3" width="7" height="7" />
-                <rect x="14" y="3" width="7" height="7" />
-                <rect x="14" y="14" width="7" height="7" />
-                <rect x="3" y="14" width="7" height="7" />
-              </svg>
-              All Sets
-            </button>
-          </div>
+          <ViewToggle value={isAllSetsView ? 'all' : 'home'} onChange={handleViewChange} />
           <button
             type="button"
             onClick={openAddForm}

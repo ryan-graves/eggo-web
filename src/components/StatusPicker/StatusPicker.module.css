@@ -54,10 +54,9 @@
   margin-top: var(--space-2);
   min-width: 180px;
   padding: var(--space-1) 0;
-  background-color: var(--surface-primary);
-  border: 1px solid var(--border-primary);
+
+  /* Surface, rim, and shadow come from `.glass-thick` (styles/glass.css). */
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-dropdown);
   z-index: var(--z-dropdown);
   display: flex;
   flex-direction: column;
@@ -85,7 +84,7 @@
 
 .item:hover,
 .item:focus-visible {
-  background-color: var(--surface-secondary);
+  background-color: var(--glass-fill);
   color: var(--text-primary);
   outline: none;
 }

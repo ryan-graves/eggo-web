@@ -23,10 +23,16 @@ export function Providers({ children }: ProvidersProps): React.JSX.Element {
             <Toaster
               position="bottom-center"
               toastOptions={{
+                // Toasts float over content, so they take the thick glass
+                // material (DESIGN.md › Materials); thick keeps a stack of
+                // them legible.
                 style: {
-                  background: 'var(--surface-primary)',
+                  background: 'var(--glass-thick)',
                   color: 'var(--text-primary)',
-                  border: '1px solid var(--border-primary)',
+                  border: '1px solid var(--glass-rim)',
+                  boxShadow: 'var(--shadow-glass)',
+                  WebkitBackdropFilter: 'var(--glass-backdrop)',
+                  backdropFilter: 'var(--glass-backdrop)',
                 },
               }}
             />

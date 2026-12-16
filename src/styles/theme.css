@@ -71,6 +71,21 @@
   --shadow-card: 0 4px 6px -1px rgb(0 0 0 / 30%), 0 2px 4px -2px rgb(0 0 0 / 30%);
   --shadow-dropdown: 0 10px 15px -3px rgb(0 0 0 / 40%), 0 4px 6px -4px rgb(0 0 0 / 40%);
 
+  /* Glass material — floating chrome only (header, menus, banner, toasts).
+     See DESIGN.md › Materials. `--glass-regular` and `--glass-thick` are the
+     surface tints over the blurred backdrop (thick for text-heavy surfaces);
+     `--glass-backdrop` also dims bright content so light text keeps its
+     contrast. All of it collapses to opaque values in the block at the end
+     of this file when the user asks for less transparency or more contrast. */
+  --glass-regular: rgb(24 24 27 / 58%);
+  --glass-thick: rgb(24 24 27 / 84%);
+  --glass-rim: rgb(255 255 255 / 12%);
+  --glass-fill: rgb(255 255 255 / 8%);
+  --glass-fill-hover: rgb(255 255 255 / 14%);
+  --glass-backdrop: blur(20px) saturate(180%) brightness(70%);
+  --glass-backdrop-edge: blur(8px);
+  --shadow-glass: inset 0 1px 0 rgb(255 255 255 / 6%), 0 8px 24px -12px rgb(0 0 0 / 60%);
+
   /* Heading font — same family as body (Radio Canada Big via next/font);
      headings differ from body by weight, not family. */
   --font-heading: var(--font-radio-canada-big), system-ui, sans-serif;
@@ -130,6 +145,16 @@
   /* Shadows */
   --shadow-card: var(--shadow-md);
   --shadow-dropdown: var(--shadow-lg);
+
+  /* Glass material */
+  --glass-regular: rgb(255 255 255 / 72%);
+  --glass-thick: rgb(255 255 255 / 88%);
+  --glass-rim: rgb(0 0 0 / 8%);
+  --glass-fill: rgb(0 0 0 / 5%);
+  --glass-fill-hover: rgb(0 0 0 / 9%);
+  --glass-backdrop: blur(20px) saturate(180%);
+  --glass-backdrop-edge: blur(8px);
+  --shadow-glass: inset 0 1px 0 rgb(255 255 255 / 70%), 0 8px 24px -12px rgb(0 0 0 / 18%);
 }
 
 /* System preference light mode (when data-theme is unset or "system") */
@@ -166,6 +191,51 @@
     --modal-handle-bg: var(--color-gray-300);
     --shadow-card: var(--shadow-md);
     --shadow-dropdown: var(--shadow-lg);
+    --glass-regular: rgb(255 255 255 / 72%);
+    --glass-thick: rgb(255 255 255 / 88%);
+    --glass-rim: rgb(0 0 0 / 8%);
+    --glass-fill: rgb(0 0 0 / 5%);
+    --glass-fill-hover: rgb(0 0 0 / 9%);
+    --glass-backdrop: blur(20px) saturate(180%);
+    --shadow-glass: inset 0 1px 0 rgb(255 255 255 / 70%), 0 8px 24px -12px rgb(0 0 0 / 18%);
+  }
+}
+
+/*
+ * Glass falls back to the plain opaque surface when the browser can't blur
+ * what's behind an element, or when the user has asked the OS to reduce
+ * transparency or increase contrast. `:root:root` matches the specificity of
+ * the system-light block above so this wins in every color mode.
+ */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root:root {
+    --glass-regular: var(--surface-primary);
+    --glass-thick: var(--surface-primary);
+    --glass-rim: var(--border-primary);
+    --glass-fill: var(--surface-secondary);
+    --glass-fill-hover: var(--surface-tertiary);
+    --glass-backdrop: none;
+    --glass-backdrop-edge: none;
+    --shadow-glass: var(--shadow-dropdown);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root:root {
+    --glass-regular: var(--surface-primary);
+    --glass-thick: var(--surface-primary);
+    --glass-rim: var(--border-primary);
+    --glass-fill: var(--surface-secondary);
+    --glass-fill-hover: var(--surface-tertiary);
+    --glass-backdrop: none;
+    --glass-backdrop-edge: none;
+    --shadow-glass: var(--shadow-dropdown);
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root:root {
+    --glass-rim: var(--border-secondary);
   }
 }
 

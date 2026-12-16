@@ -1,0 +1,54 @@
+/*
+ * Glass material — the translucent surface for chrome that floats above
+ * content. Rules for where it may be used are in DESIGN.md › Materials; in
+ * short: navigation and transient overlays only, never the content layer,
+ * and never one glass surface inside another.
+ *
+ * The values are themed tokens in theme.css. They collapse to the plain
+ * opaque surface for prefers-reduced-transparency, prefers-contrast: more,
+ * and browsers without backdrop-filter, so nothing here needs its own
+ * fallback.
+ */
+
+/* A self-contained floating surface. Regular for surfaces with little text
+   (the public banner); thick for text-heavy ones (menus), where secondary
+   text has to stay readable over any set photo. */
+.glass-regular,
+.glass-thick {
+  background-color: var(--glass-regular);
+  border: 1px solid var(--glass-rim);
+  box-shadow: var(--shadow-glass);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+}
+
+.glass-thick {
+  background-color: var(--glass-thick);
+}
+
+/*
+ * A surface that hosts another floating glass element (the header, whose
+ * collection menu hangs below it). An element with its own backdrop-filter
+ * limits what its descendants can blur to its own box, so the menu would see
+ * none of the page. Painting the material on a pseudo-element keeps the host
+ * out of that role. The host must be positioned and form a stacking context.
+ */
+.glass-host {
+  background-color: transparent;
+  border: 1px solid var(--glass-rim);
+}
+
+.glass-host::before {
+  content: '';
+  position: absolute;
+
+  /* Extend under the host's 1px border so the rim sits on blurred content. */
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--glass-regular);
+  box-shadow: var(--shadow-glass);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  pointer-events: none;
+}

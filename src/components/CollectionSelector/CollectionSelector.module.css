@@ -5,7 +5,9 @@
 
   /* Lets the trigger shrink and truncate inside the header's flex row. */
   min-width: 0;
-  background-color: var(--surface-secondary);
+
+  /* Sits on the glass header: a translucent fill, not a second glass layer. */
+  background-color: var(--glass-fill);
   border-radius: var(--radius-md);
 }
 
@@ -27,7 +29,7 @@
 }
 
 .settingsButton:hover {
-  background-color: var(--surface-tertiary);
+  background-color: var(--glass-fill-hover);
   color: var(--text-primary);
 }
 
@@ -86,10 +88,9 @@
   max-width: min(var(--max-width-dropdown), calc(100vw - var(--space-8)));
   max-height: var(--max-height-dropdown);
   overflow-y: auto;
-  background-color: var(--surface-primary);
-  border: 1px solid var(--border-primary);
+
+  /* Surface, rim, and shadow come from `.glass-thick` (styles/glass.css). */
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-dropdown);
   padding: var(--space-1);
   z-index: var(--z-dropdown);
 }
@@ -112,7 +113,7 @@
 }
 
 .option:hover {
-  background-color: var(--surface-secondary);
+  background-color: var(--glass-fill);
 }
 
 .option:focus-visible {
@@ -121,7 +122,7 @@
 }
 
 .optionSelected {
-  background-color: var(--surface-secondary);
+  background-color: var(--glass-fill);
 }
 
 .optionName {
@@ -140,7 +141,7 @@
 }
 
 .separator {
-  border-top: 1px solid var(--border-primary);
+  border-top: 1px solid var(--glass-rim);
   margin: var(--space-1) 0;
 }
 

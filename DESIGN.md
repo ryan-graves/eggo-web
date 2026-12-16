@@ -143,6 +143,7 @@ visually noisy listings).
 - Monochrome neutrals; saturated color is functional only (status signals).
 - One typeface, Radio Canada Big: semibold headings, regular body at 14px. Hierarchy from weight + size.
 - Flat at rest; depth comes from tonal layering, with shadow reserved for hover.
+- Glass only on chrome that floats over the collection (header, menus, banner); never on content.
 - Tactile, confident controls: solid fills, capsule buttons, clear hover response.
 - The set image is always the loudest element on screen.
 
@@ -259,14 +260,71 @@ but are an interaction response, not a resting style.
   Appears on a set card only on hover, and only on hover-capable devices.
 - **Dropdown** (`box-shadow: 0 10px 15px -3px rgb(0 0 0 / 40%), 0 4px 6px -4px rgb(0 0 0 / 40%)`):
   For menus and popovers that genuinely float above the page.
-- **Banner** (`box-shadow: 0 -4px 20px rgb(0 0 0 / 15%)`): The single upward shadow, for
-  the public-view banner anchored to the viewport edge.
+- **Glass** (`--shadow-glass`): A faint top highlight plus a soft, tight drop shadow,
+  carried by every glass surface (see Materials below).
 
 ### Named Rules
 
 **The Flat-At-Rest Rule.** Surfaces carry no shadow at rest. A shadow is feedback, it
 answers a hover or marks something that truly floats (menu, banner). A resting card with
 a drop shadow is wrong; raise it with a lighter tonal step instead.
+
+### Materials (Glass)
+
+Eggo has two layers. The **content layer** is the collection: cards, plates, carousels,
+detail pages, forms, filters. The **functional layer** is the small amount of chrome that
+floats above it: the header, the menus that drop from it, the public banner, toasts.
+Glass is the material of the functional layer, and only of that layer. It lets set
+photographs show through the chrome as soft color instead of being cut off by it, which
+is the Display Shelf idea applied to the one place the interface used to cover the sets.
+
+The rules follow Apple's Human Interface Guidelines for Liquid Glass, adapted to the web.
+
+**Where glass goes**
+
+- **Header** — regular glass. Content scrolls beneath it; a scroll-edge fade above the bar
+  softens content as it leaves the top of the viewport.
+- **Menus** (collection selector, status picker) and **toasts** — thick glass. These are
+  text-heavy, and the HIG asks for a more opaque material where there is a lot of text.
+- **Public banner** — regular glass, a floating bar that mirrors the header at the bottom.
+- **View toggle (Home / All Sets)** — a flat pill at rest. While the selection is changing,
+  the pill travels as a clear glass lens. This is the HIG's exception for content-layer
+  controls: a segmented control may take on glass while it is being operated.
+
+**Where glass never goes**
+
+- **The content layer.** Set cards, plates, carousels, detail pages, the filter bar, forms,
+  badges, and chips stay opaque. Glass there competes with the photographs.
+- **On glass.** A control sitting on a glass surface uses a flat translucent fill
+  (`--glass-fill`), never a second blurred layer.
+- **Sheets and drawers.** They sit over a dimmed page and hold forms; glass adds nothing
+  there and costs legibility.
+- **Clear glass as a resting surface.** The HIG reserves the clear variant for media-rich
+  backgrounds with a dimming layer. Eggo has no full-bleed media, so clear glass appears
+  only in the moving lens.
+
+**Color.** Glass is untinted. The Monochrome Rule holds: the only color in a glass surface
+is what the set photographs put there.
+
+**Legibility and accessibility**
+
+- Text placed directly on regular glass uses `--text-primary`. Secondary and tertiary text
+  belongs on thick glass or on a `--glass-fill` control.
+- In dark mode the backdrop is dimmed as well as blurred, so a white set photo behind the
+  header can't wash out light text.
+- With `prefers-reduced-transparency: reduce`, `prefers-contrast: more`, or no
+  `backdrop-filter` support, every glass token collapses to the plain opaque surface and
+  the lens is turned off. `prefers-reduced-motion` makes the lens jump instead of travel.
+
+**Implementation.** The material is a set of themed tokens (`--glass-regular`,
+`--glass-thick`, `--glass-rim`, `--glass-fill`, `--glass-backdrop`, `--shadow-glass` in
+`theme.css`) applied through three utility classes in `src/styles/glass.css`:
+`.glass-regular`, `.glass-thick`, and `.glass-host` (for a surface that has another glass
+element hanging off it, like the header and its menu). It is CSS `backdrop-filter`, which
+the browser composites off the main thread. Only the travelling lens uses the vendored
+Liquid Glass engine (`src/components/liquid-glass`, WebGL2); that engine is too costly for
+anything pinned over scrolling content. Before adding glass to a new surface, check it
+against the lists above; if it isn't floating chrome, it isn't glass.
 
 ## 5. Components
 
@@ -315,12 +373,13 @@ response to hover and focus. They feel clickable without resorting to decoration
 ### Navigation (Header)
 
 - A floating, fully-contained bar: it sticks a small margin below the viewport top,
-  sits on a neutral surface with a 1px border, and is heavily rounded (`radius 2xl`,
-  20px) so it reads as a discrete object, not an edge-to-edge chrome strip.
+  is made of regular glass with a 1px rim (see Materials), and is heavily rounded
+  (`radius 2xl`, 20px) so it reads as a discrete object, not an edge-to-edge chrome strip.
 - The "Eggo" wordmark and page title both render in Radio Canada Big at the semibold
   heading weight (the system default). The page title is sized one step down from
   Display scale to fit the header bar, and truncates with an ellipsis when too long.
-- The back button and right-side actions are 40px neutral icon buttons.
+- The back button and right-side actions are 40px neutral icon buttons with a flat
+  translucent fill; controls on glass are never glass themselves.
 
 ### Modals (Drawer)
 
@@ -337,6 +396,7 @@ response to hover and focus. They feel clickable without resorting to decoration
 - **Do** set every heading in Radio Canada Big at semibold (600); let the body stay at
   regular (400) so the weight step does the ranking.
 - **Do** keep surfaces flat at rest and convey depth with a lighter tonal step.
+- **Do** use glass for chrome that floats over the collection, so the sets show through it.
 - **Do** make buttons fully capsule-shaped (`border-radius: 9999px`).
 - **Do** keep all borders at 1px hairlines.
 - **Do** reserve the four status colors for status badges and validation only.
@@ -355,6 +415,8 @@ response to hover and focus. They feel clickable without resorting to decoration
   listings competing for attention.
 - **Don't** put a drop shadow on a resting surface. A shadow is hover feedback or it
   marks something that truly floats.
+- **Don't** put glass in the content layer, stack glass on glass, or tint it. Glass is for
+  floating chrome, and its only color is the collection showing through.
 - **Don't** use a colored side-stripe (`border-left`/`border-right` > 1px) on cards,
   list items, or alerts.
 - **Don't** flatten headings to regular weight or reach past semibold for emphasis. The

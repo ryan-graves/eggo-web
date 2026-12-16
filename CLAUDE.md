@@ -37,6 +37,7 @@ src/
 │       ├── Component.module.css
 │       ├── Component.test.tsx
 │       └── Component.stories.tsx
+│   └── liquid-glass/      # Vendored Liquid Glass engine (lens only) — don't edit; see its README
 ├── hooks/                 # Custom React hooks
 ├── lib/
 │   ├── supabase/          # Supabase client, auth, data access, admin
@@ -45,7 +46,8 @@ src/
 │   └── providers/         # External data providers (Brickset/Rebrickable)
 ├── styles/
 │   ├── tokens.css         # Design tokens — Layer 1 primitives + Layer 2 aliases
-│   └── theme.css          # Themed semantic variables (Layer 2)
+│   ├── theme.css          # Themed semantic variables (Layer 2)
+│   └── glass.css          # Glass material utilities for floating chrome
 └── types/                 # TypeScript type definitions
 
 supabase/
@@ -143,6 +145,8 @@ line of defense.
   - Motion: use `--duration-*`, `--transition-*`, `--ease-*` tokens
   - Sizing: use `--size-*`, `--layout-*`, `--max-width-*`, `--min-width-*` tokens
 - **Stylelint**: `npm run lint:css` enforces the token rules above plus CSS error-checking (duplicate properties, empty blocks, etc.). Config in `.stylelintrc.json`. Token-definition files (`tokens.css`, `theme.css`) are exempted from token-discipline rules. Use `/* stylelint-disable-next-line <rule> -- reason */` for legitimate exceptions.
+- **Glass**: the header, the menus that drop from it, the public banner, and toasts are glass (`.glass-host`, `.glass-thick`, `.glass-regular` in `src/styles/glass.css`, themed by the `--glass-*` tokens in `theme.css`). It is for chrome that floats over content only: never cards, forms, or anything else in the content layer, never glass on glass (controls on a glass surface use `--glass-fill`), and text directly on regular glass uses `--text-primary`. The tokens fall back to opaque surfaces for `prefers-reduced-transparency`, `prefers-contrast: more`, and browsers without `backdrop-filter`, so components don't add their own fallbacks. An element with `backdrop-filter` stops its descendants from blurring the page behind it, which is why the header uses `.glass-host` (material on a pseudo-element) and its menu can still blur. Full rules: DESIGN.md › Materials.
+- **Liquid Glass (vendored)**: `src/components/liquid-glass/` holds four unmodified files from [Liquid Glass UI](https://liquidglass.onemorethink.dev/docs), used only for the travelling lens in `ViewToggle` (lazy-loaded, WebGL2, falls back to a plain pill). The folder is excluded from ESLint and Prettier. Don't use the engine for surfaces pinned over scrolling content (it redraws the DOM in JS and wrecks scroll performance), and don't pull in the kit's packaged components without discussion: they need Tailwind v4 and the beta `@ui-sdk/*` packages.
 - **Stylelint blind spot — string-encoded values**: stylelint parses CSS declarations and can't see colors embedded inside string-encoded data URIs (e.g., `stroke='%23737373'` inside `background-image: url("data:image/svg+xml,...")`). For SVG icons that need to follow theme, use `mask-image` plus `background-color: var(--text-*)` so the color comes from a theme-aware token instead of being baked into the SVG.
 
 ### Components

@@ -44,39 +44,45 @@ export function Header({
     const isNavigating = pendingHref !== null;
 
     return (
-      <header className={`${styles.header} content-column`}>
-        <div className={styles.leftSection}>
-          <button
-            type="button"
-            onClick={handleBack}
-            className={`${styles.backButton} ${isNavigating ? styles.backButtonLoading : ''}`}
-            aria-label="Go back"
-            disabled={isNavigating}
-          >
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path
-                d="M12.5 15L7.5 10L12.5 5"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-          <h1 className={styles.title}>{title}</h1>
-        </div>
-        {rightContent && <div className={styles.rightContent}>{rightContent}</div>}
-      </header>
+      <>
+        <div className={styles.scrollEdge} aria-hidden="true" />
+        <header className={`${styles.header} glass-host content-column`}>
+          <div className={styles.leftSection}>
+            <button
+              type="button"
+              onClick={handleBack}
+              className={`${styles.backButton} ${isNavigating ? styles.backButtonLoading : ''}`}
+              aria-label="Go back"
+              disabled={isNavigating}
+            >
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path
+                  d="M12.5 15L7.5 10L12.5 5"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+            <h1 className={styles.title}>{title}</h1>
+          </div>
+          {rightContent && <div className={styles.rightContent}>{rightContent}</div>}
+        </header>
+      </>
     );
   }
 
   return (
-    <header className={`${styles.header} content-column`}>
-      <div className={styles.leftSection}>
-        <h1 className={styles.logo}>Eggo</h1>
-        {leftContent}
-      </div>
-      {rightContent && <div className={styles.rightContent}>{rightContent}</div>}
-    </header>
+    <>
+      <div className={styles.scrollEdge} aria-hidden="true" />
+      <header className={`${styles.header} glass-host content-column`}>
+        <div className={styles.leftSection}>
+          <h1 className={styles.logo}>Eggo</h1>
+          {leftContent}
+        </div>
+        {rightContent && <div className={styles.rightContent}>{rightContent}</div>}
+      </header>
+    </>
   );
 }

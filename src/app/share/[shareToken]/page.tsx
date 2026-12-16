@@ -9,14 +9,13 @@ import { SetList } from '@/components/SetList';
 import { CollectionHome } from '@/components/CollectionHome';
 import { PublicBanner } from '@/components/PublicBanner';
 import { Header } from '@/components/Header';
+import { ViewToggle, type BrowseView } from '@/components/ViewToggle';
 import styles from './page.module.css';
-
-type PublicView = 'home' | 'all';
 
 /** SessionStorage key prefix for the public page's remembered view, per share token. */
 const PUBLIC_VIEW_PREFIX = 'eggo_share_view:';
 
-function readRememberedView(shareToken: string): PublicView {
+function readRememberedView(shareToken: string): BrowseView {
   try {
     return sessionStorage.getItem(`${PUBLIC_VIEW_PREFIX}${shareToken}`) === 'all' ? 'all' : 'home';
   } catch {
@@ -29,7 +28,7 @@ function PublicCollectionContent(): React.JSX.Element {
   const pathname = usePathname();
   // The view is remembered per tab so coming back from a set (this page
   // remounts) lands on the same view, with its own scroll position.
-  const [activeView, setActiveView] = useState<PublicView>(() => readRememberedView(shareToken));
+  const [activeView, setActiveView] = useState<BrowseView>(() => readRememberedView(shareToken));
   useEffect(() => {
     try {
       sessionStorage.setItem(`${PUBLIC_VIEW_PREFIX}${shareToken}`, activeView);
@@ -39,7 +38,7 @@ function PublicCollectionContent(): React.JSX.Element {
   }, [shareToken, activeView]);
 
   const showHomeView = collection?.publicViewSettings?.showHomeView ?? false;
-  const currentView: PublicView = showHomeView && activeView === 'home' ? 'home' : 'all';
+  const currentView: BrowseView = showHomeView && activeView === 'home' ? 'home' : 'all';
   useScrollMemory(pathname, {
     paused: false,
     ready: !isLoading && !!collection,
@@ -91,32 +90,7 @@ function PublicCollectionContent(): React.JSX.Element {
       <main className={`${styles.main} content-column`}>
         {showHomeView && (
           <div className={styles.toolbar}>
-            <div className={styles.viewToggle}>
-              <button
-                type="button"
-                onClick={() => setActiveView('home')}
-                className={`${styles.viewToggleButton} ${activeView === 'home' ? styles.active : ''}`}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                  <polyline points="9 22 9 12 15 12 15 22" />
-                </svg>
-                Home
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveView('all')}
-                className={`${styles.viewToggleButton} ${activeView === 'all' ? styles.active : ''}`}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="3" width="7" height="7" />
-                  <rect x="14" y="3" width="7" height="7" />
-                  <rect x="14" y="14" width="7" height="7" />
-                  <rect x="3" y="14" width="7" height="7" />
-                </svg>
-                All Sets
-              </button>
-            </div>
+            <ViewToggle value={activeView} onChange={setActiveView} />
           </div>
         )}
 

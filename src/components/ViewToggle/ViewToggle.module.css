@@ -1,0 +1,74 @@
+/* `position` and `isolation` are what the lens canvas (GlassLens) needs from
+   its container; the library's own injected rule for them sits in a cascade
+   layer, so they're stated here. */
+.toggle {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  background-color: var(--surface-secondary);
+  border-radius: var(--radius-full);
+  padding: var(--space-1);
+}
+
+.option {
+  position: relative;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  background: none;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.option:hover,
+.option[aria-checked='true'] {
+  color: var(--text-primary);
+}
+
+/* The selected pill. GlassLens reads its color and corners for the lens. */
+.pill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--surface-primary);
+  border-radius: var(--radius-full);
+}
+
+.label {
+  position: relative;
+  z-index: var(--z-above);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.label svg {
+  flex-shrink: 0;
+}
+
+/* While the lens is on screen it stands in for the pill, and the selected
+   label reads as unselected so it stays legible under clear glass. */
+.toggle[data-glass-moving] .pill {
+  opacity: 0;
+}
+
+.toggle[data-glass-moving] .option {
+  transition: none;
+}
+
+.toggle[data-glass-traveling] .option[aria-checked='true'] {
+  color: var(--text-secondary);
+}
+
+@media (max-width: 480px) {
+  .option {
+    padding: var(--space-2);
+    font-size: var(--font-size-xs);
+  }
+
+  .label svg {
+    width: var(--size-icon-xs);
+    height: var(--size-icon-xs);
+  }
+}

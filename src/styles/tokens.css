@@ -148,6 +148,7 @@
   /* ---- Z-Index Scale ---- */
   --z-above: 1;
   --z-dropdown: 50;
+  --z-scroll-edge: 90;
   --z-header: 100;
   --z-overlay: 200;
   --z-modal: 201;
@@ -202,6 +203,7 @@
   --max-width-form: 520px;
   --max-width-settings: 600px;
   --max-width-image-mobile: 400px;
+  --max-width-banner: 560px;
   --min-width-login-box: 320px;
   --min-width-dropdown: 200px;
   --max-width-dropdown: 300px;
@@ -238,7 +240,10 @@
   --layout-header-button-size: var(--size-button-icon);
   --layout-header-radius: var(--radius-2xl);
   --layout-header-height: 60px;
-  --layout-banner-height: 56px;
+
+  /* Space a page reserves at its foot for the floating public banner: the
+     bar itself plus its offset from the viewport edge and a gap above it. */
+  --layout-banner-height: 76px;
 
   /* ---- Layout: Toolbar ---- */
   --layout-toolbar-gap: var(--space-4);
@@ -267,7 +272,10 @@
 
   /* ---- Shadow: Component-specific ---- */
   --shadow-toggle-knob: 0 1px 3px rgb(0 0 0 / 20%);
-  --shadow-banner: 0 -4px 20px rgb(0 0 0 / 15%);
+
+  /* ---- Scroll edge ----
+     Height of the fade under the floating header (see Header.module.css). */
+  --size-scroll-edge: var(--space-12);
 
   /* ---- Overlay ---- */
   --overlay-dark: rgb(0 0 0 / 40%);
