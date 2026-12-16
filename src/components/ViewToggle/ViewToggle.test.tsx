@@ -71,6 +71,33 @@ describe('ViewToggle', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it('ends the press the lens follows as soon as it starts', () => {
+    // jsdom has no PointerEvent; this carries the one field the lens reads.
+    class PointerEventStub extends MouseEvent {
+      readonly pointerId: number;
+
+      constructor(type: string, init: PointerEventInit = {}) {
+        super(type, init);
+        this.pointerId = init.pointerId ?? 0;
+      }
+    }
+    const original = window.PointerEvent;
+    window.PointerEvent = PointerEventStub as unknown as typeof PointerEvent;
+    const onPointerUp = jest.fn();
+    window.addEventListener('pointerup', onPointerUp);
+
+    try {
+      render(<ViewToggle value="home" onChange={jest.fn()} />);
+      fireEvent.pointerDown(screen.getByRole('radio', { name: 'All Sets' }), { pointerId: 7 });
+
+      expect(onPointerUp).toHaveBeenCalledTimes(1);
+      expect((onPointerUp.mock.calls[0][0] as PointerEvent).pointerId).toBe(7);
+    } finally {
+      window.removeEventListener('pointerup', onPointerUp);
+      window.PointerEvent = original;
+    }
+  });
+
   it('marks the selected pill for the lens to pick up', () => {
     const { container } = render(<ViewToggle value="all" onChange={jest.fn()} />);
 

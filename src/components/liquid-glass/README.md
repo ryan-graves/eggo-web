@@ -42,8 +42,13 @@ See DESIGN.md › Materials for why.
   `.prettierignore`), and they are why `tsconfig.json` targets ES2018.
 - To update, re-copy the same four files from
   `https://liquidglass.onemorethink.dev/r/liquid-glass.json` (or the GitHub
-  repo), then check the view toggle in both color modes: click, drag, arrow
-  keys, and with reduced motion on.
+  repo), then check the view toggle in both color modes: a quick click, a slow
+  click (press, wait, release), arrow keys, and with reduced motion on.
+- `GlassLens` also opens glass under a held press and lets the lens be dragged.
+  `ViewToggle` turns that off by ending the press as it starts (a `pointerup`
+  on `window`, which is where the lens listens for the release). If an update
+  changes how the lens tracks a press, a slow click will start growing glass
+  out of the pointer again instead of travelling.
 - Before adding another file from the kit, check its imports: anything pulling
   in `@ui-sdk/*` or relying on Tailwind class names needs a dependency
   discussion first.

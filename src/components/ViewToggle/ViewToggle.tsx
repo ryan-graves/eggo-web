@@ -86,6 +86,16 @@ export function ViewToggle({ value, onChange }: ViewToggleProps): React.JSX.Elem
     event.currentTarget.querySelector<HTMLElement>(`[data-view="${next.value}"]`)?.focus();
   };
 
+  // GlassLens also opens glass under a held press and lets the lens be
+  // dragged. Its hold threshold is about as long as a mouse click, so the same
+  // click played one of three animations depending on its length. It ends a
+  // press on the window's `pointerup`; sending one as the press starts (React
+  // runs this after the lens's own listener on the track) leaves the lens one
+  // behaviour: it travels when the selection changes.
+  const endLensPress = (event: React.PointerEvent<HTMLDivElement>): void => {
+    window.dispatchEvent(new PointerEvent('pointerup', { pointerId: event.pointerId }));
+  };
+
   return (
     <div
       role="radiogroup"
@@ -93,6 +103,7 @@ export function ViewToggle({ value, onChange }: ViewToggleProps): React.JSX.Elem
       data-glass-host=""
       className={styles.toggle}
       onKeyDown={handleKeyDown}
+      onPointerDown={endLensPress}
     >
       <GlassLens value={value} orientation="horizontal" disabled={prefersPlain} />
       {OPTIONS.map((option) => {
@@ -108,7 +119,9 @@ export function ViewToggle({ value, onChange }: ViewToggleProps): React.JSX.Elem
             onClick={() => onChange(option.value)}
             className={styles.option}
           >
-            {isSelected && <span aria-hidden="true" data-glass-highlight="" className={styles.pill} />}
+            {isSelected && (
+              <span aria-hidden="true" data-glass-highlight="" className={styles.pill} />
+            )}
             <span className={styles.label}>
               <svg
                 width="16"
