@@ -33,8 +33,12 @@
 /* Width cap / centering comes from the shared `.content-column` utility
    (globals.css); only the browse-specific padding lives here. */
 .main {
+  /* How far the content sits inside the header's edges. The All Sets filter
+     bar reads it to reach back out and line up with the header (SetList). */
+  --content-inset: var(--space-1);
+
   flex: 1;
-  padding: var(--space-3) var(--space-1);
+  padding: var(--space-3) var(--content-inset);
 }
 
 .toolbar {
@@ -123,6 +127,8 @@
   }
 
   .main {
+    --content-inset: 0px;
+
     padding: var(--space-2) 0;
   }
 }

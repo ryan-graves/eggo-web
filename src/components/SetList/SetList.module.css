@@ -18,6 +18,10 @@
   gap: var(--space-2);
   padding: var(--space-2);
   border-radius: var(--radius-3xl);
+
+  /* The same width as the header above it, wherever the page insets its
+     content from the header's edges (`--content-inset`, the browse layout). */
+  margin-inline: calc(-1 * var(--content-inset, 0px));
 }
 
 .mobileFilters {
