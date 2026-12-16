@@ -86,7 +86,7 @@
 }
 
 /* ==========================================================================
- * Variant: Primary (orange, call-to-action)
+ * Variant: Primary (tonal inversion, call-to-action)
  * ========================================================================== */
 
 .btn-primary {
@@ -94,22 +94,27 @@
   color: var(--text-inverse);
 }
 
+/* Hover rules restate the text color: a button can be a link, and the global
+   `a:hover` color would otherwise replace it (white on white for primary). */
 .btn-primary:hover:not(:disabled) {
   background-color: var(--interactive-primary-hover);
+  color: var(--text-inverse);
 }
 
 /* ==========================================================================
- * Variant: Secondary (bordered, alternative action)
+ * Variant: Secondary (translucent fill with a lit rim, alternative action)
  * ========================================================================== */
 
 .btn-secondary {
-  background-color: var(--surface-primary);
+  background-color: var(--control-fill);
   color: var(--text-primary);
-  border: 1px solid var(--border-secondary);
+  border: 1px solid var(--control-rim);
+  box-shadow: var(--shadow-control);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background-color: var(--surface-secondary);
+  background-color: var(--control-fill-hover);
+  color: var(--text-primary);
 }
 
 /* ==========================================================================
@@ -122,7 +127,8 @@
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background-color: var(--surface-secondary);
+  background-color: var(--control-fill);
+  color: var(--text-primary);
 }
 
 /* ==========================================================================

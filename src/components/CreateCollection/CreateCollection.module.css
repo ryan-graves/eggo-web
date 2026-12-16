@@ -53,17 +53,20 @@
 
 .input {
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border-secondary);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--control-rim);
+  border-radius: var(--radius-lg);
   font-size: var(--font-size-base);
   color: var(--text-primary);
-  background-color: var(--surface-primary);
-  transition: border-color var(--transition-fast);
+  background-color: var(--control-fill);
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
 .input:focus {
   outline: none;
   border-color: var(--border-focus);
+  background-color: var(--control-fill-hover);
 }
 
 .input::placeholder {

@@ -104,6 +104,7 @@
   --radius-lg: 0.75rem;   /* 12px */
   --radius-xl: 1rem;      /* 16px */
   --radius-2xl: 1.25rem;  /* 20px */
+  --radius-3xl: 1.75rem;  /* 28px */
   --radius-full: 9999px;
 
   /* ---- Shadows ---- */
@@ -148,6 +149,7 @@
   /* ---- Z-Index Scale ---- */
   --z-above: 1;
   --z-dropdown: 50;
+  --z-toolbar: 80;
   --z-scroll-edge: 90;
   --z-header: 100;
   --z-overlay: 200;
@@ -272,6 +274,18 @@
 
   /* ---- Shadow: Component-specific ---- */
   --shadow-toggle-knob: 0 1px 3px rgb(0 0 0 / 20%);
+
+  /* ---- Filter bar ----
+     The All Sets filter bar pins under the floating header: the header's own
+     offset and height, plus a gap. */
+  --layout-filter-bar-top: calc(var(--space-3) + var(--layout-header-height) + var(--space-4));
+  --layout-filter-bar-top-mobile: calc(var(--space-2) + var(--layout-header-height) + var(--space-3));
+
+  /* ---- Icons ----
+     Used as `mask-image` with a themed `background-color`, so the stroke
+     color in the SVG is irrelevant and the icon follows the theme. */
+  --icon-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  --icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
 
   /* ---- Scroll edge ----
      Height of the fade under the floating header (see Header.module.css). */

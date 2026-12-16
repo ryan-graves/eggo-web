@@ -40,8 +40,10 @@
   white-space: nowrap;
 }
 
+/* The color is restated so the global link hover color can't replace it. */
 .button:hover {
   background-color: var(--interactive-primary-hover);
+  color: var(--text-inverse);
 }
 
 .link {

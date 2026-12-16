@@ -86,6 +86,14 @@
   --glass-backdrop-edge: blur(8px);
   --shadow-glass: inset 0 1px 0 rgb(255 255 255 / 6%), 0 8px 24px -12px rgb(0 0 0 / 60%);
 
+  /* Controls — buttons, fields, and pickers in the content layer. They share
+     glass's shape and its translucent fill with a lit top edge, but not the
+     blur: nothing scrolls behind them. See DESIGN.md › Materials. */
+  --control-fill: rgb(255 255 255 / 7%);
+  --control-fill-hover: rgb(255 255 255 / 12%);
+  --control-rim: rgb(255 255 255 / 9%);
+  --shadow-control: inset 0 1px 0 rgb(255 255 255 / 7%);
+
   /* Heading font — same family as body (Radio Canada Big via next/font);
      headings differ from body by weight, not family. */
   --font-heading: var(--font-radio-canada-big), system-ui, sans-serif;
@@ -155,6 +163,12 @@
   --glass-backdrop: blur(20px) saturate(180%);
   --glass-backdrop-edge: blur(8px);
   --shadow-glass: inset 0 1px 0 rgb(255 255 255 / 70%), 0 8px 24px -12px rgb(0 0 0 / 18%);
+
+  /* Controls */
+  --control-fill: rgb(0 0 0 / 4%);
+  --control-fill-hover: rgb(0 0 0 / 8%);
+  --control-rim: rgb(0 0 0 / 9%);
+  --shadow-control: inset 0 1px 0 rgb(255 255 255 / 75%);
 }
 
 /* System preference light mode (when data-theme is unset or "system") */
@@ -198,6 +212,10 @@
     --glass-fill-hover: rgb(0 0 0 / 9%);
     --glass-backdrop: blur(20px) saturate(180%);
     --shadow-glass: inset 0 1px 0 rgb(255 255 255 / 70%), 0 8px 24px -12px rgb(0 0 0 / 18%);
+    --control-fill: rgb(0 0 0 / 4%);
+    --control-fill-hover: rgb(0 0 0 / 8%);
+    --control-rim: rgb(0 0 0 / 9%);
+    --shadow-control: inset 0 1px 0 rgb(255 255 255 / 75%);
   }
 }
 
@@ -236,6 +254,10 @@
 @media (prefers-contrast: more) {
   :root:root {
     --glass-rim: var(--border-secondary);
+    --control-fill: var(--surface-primary);
+    --control-fill-hover: var(--surface-secondary);
+    --control-rim: var(--border-focus);
+    --shadow-control: none;
   }
 }
 

@@ -254,8 +254,9 @@
 .cancelButton {
   flex: 1;
   padding: var(--space-3) var(--space-4);
-  background-color: transparent;
-  border: 1px solid var(--border-secondary);
+  background-color: var(--control-fill);
+  border: 1px solid var(--control-rim);
+  box-shadow: var(--shadow-control);
   border-radius: var(--radius-md);
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-medium);
@@ -268,7 +269,7 @@
 
 @media (hover: hover) {
   .cancelButton:hover {
-    background-color: var(--surface-secondary);
+    background-color: var(--control-fill-hover);
     color: var(--text-primary);
   }
 }

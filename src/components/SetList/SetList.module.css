@@ -4,24 +4,225 @@
   gap: var(--space-4);
 }
 
-/* Mobile Filters */
+/* Filter bar — a glass toolbar pinned under the header, so the filters stay in
+   reach while the list scrolls beneath them. Surface comes from the shared
+   `.glass-regular` utility; the controls on it are flat `--glass-fill` capsules
+   (never glass on glass). See DESIGN.md › Materials. */
+.filterBar {
+  position: sticky;
+  top: calc(var(--layout-filter-bar-top) + env(safe-area-inset-top));
+  z-index: var(--z-toolbar);
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-3xl);
+}
+
 .mobileFilters {
   display: none;
-  gap: var(--space-3);
-  padding: var(--layout-content-padding);
-  background-color: var(--surface-primary);
-  border: 1px solid var(--border-primary);
-  border-radius: var(--radius-lg);
-  margin: 0 var(--layout-content-padding);
 }
 
 .mobileFilterTags {
   display: none;
 }
 
-/* Extends btn-default btn-secondary - just adds icon color */
-.filterButton svg {
+.desktopFilters {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+/* Search field: the magnifier is a themed mask on the wrapper. */
+.search {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: var(--min-width-search);
+}
+
+.search::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: var(--space-3);
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  translate: 0 -50%;
+  background-color: var(--text-secondary);
+  -webkit-mask-image: var(--icon-search);
+  mask-image: var(--icon-search);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  pointer-events: none;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  height: var(--form-input-height);
+  padding: 0 var(--space-4) 0 var(--space-10);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+  background-color: var(--glass-fill);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.searchInput:hover {
+  background-color: var(--glass-fill-hover);
+}
+
+.searchInput:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  background-color: var(--glass-fill-hover);
+}
+
+.searchInput::placeholder {
   color: var(--text-secondary);
+}
+
+/* Picker: a native select dressed as a capsule. The wrapper carries the fill
+   and the chevron; the select inside is transparent. An applied filter inverts
+   the capsule so it reads at a glance. */
+.picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: var(--form-input-height);
+  border-radius: var(--radius-full);
+  background-color: var(--glass-fill);
+  color: var(--text-primary);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.picker:hover {
+  background-color: var(--glass-fill-hover);
+}
+
+.picker:has(:focus-visible) {
+  outline: var(--outline-width) solid var(--border-focus);
+  outline-offset: var(--outline-offset);
+}
+
+.picker::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  width: var(--size-icon-xs);
+  height: var(--size-icon-xs);
+  translate: 0 -50%;
+  background-color: var(--text-secondary);
+  -webkit-mask-image: var(--icon-chevron-down);
+  mask-image: var(--icon-chevron-down);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  pointer-events: none;
+}
+
+.picker[data-active] {
+  background-color: var(--interactive-primary);
+  color: var(--text-inverse);
+}
+
+.picker[data-active]::after {
+  background-color: var(--text-inverse);
+}
+
+.picker[data-active]:hover {
+  background-color: var(--interactive-primary-hover);
+}
+
+.pickerLabel {
+  padding-left: var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.select {
+  height: 100%;
+  padding: 0 var(--space-8) 0 var(--space-4);
+  border: none;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: inherit;
+  background-color: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.select:focus {
+  outline: none;
+}
+
+/* The open list is drawn by the browser; keep it readable whatever the
+   capsule's own colors are. */
+.select option {
+  color: var(--text-primary);
+  background-color: var(--surface-primary);
+}
+
+.pickerLabel + .select {
+  padding-left: var(--space-2);
+}
+
+.sortGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* At wide viewports where filters won't wrap, sort sits apart on the right */
+@media (min-width: 1024px) {
+  .sortGroup {
+    margin-left: var(--space-4);
+  }
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--form-input-height);
+  height: var(--form-input-height);
+  padding: 0;
+  border: none;
+  background-color: var(--glass-fill);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.sortButton:hover {
+  background-color: var(--glass-fill-hover);
+}
+
+.sortButton svg {
+  transition: rotate var(--transition-normal);
+}
+
+.sortIconAsc {
+  rotate: 180deg;
+}
+
+.filterButton {
+  height: var(--size-touch-target);
+  background-color: var(--glass-fill);
+  color: var(--text-primary);
+}
+
+.filterButton:hover {
+  background-color: var(--glass-fill-hover);
 }
 
 .filterBadge {
@@ -36,94 +237,6 @@
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   border-radius: var(--radius-full);
-}
-
-/* Desktop Filters */
-.desktopFilters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  padding: var(--layout-content-padding);
-  background-color: var(--surface-primary);
-  border: 1px solid var(--border-primary);
-  border-radius: var(--radius-lg);
-}
-
-.searchInput {
-  flex: 1;
-  min-width: var(--min-width-search);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border-secondary);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
-  color: var(--text-primary);
-  background-color: var(--surface-primary);
-}
-
-.searchInput:focus {
-  outline: none;
-  border-color: var(--border-focus);
-}
-
-.searchInput::placeholder {
-  color: var(--text-tertiary);
-}
-
-.select {
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border-secondary);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
-  color: var(--text-primary);
-  background-color: var(--surface-primary);
-  cursor: pointer;
-  min-width: var(--min-width-select);
-}
-
-.select:focus {
-  outline: none;
-  border-color: var(--border-focus);
-}
-
-.sortGroup {
-  display: flex;
-  align-items: stretch;
-  gap: var(--space-2);
-}
-
-/* At wide viewports where filters won't wrap, push sort right with a divider */
-@media (min-width: 1024px) {
-  .sortGroup {
-    margin-left: auto;
-    padding-left: var(--space-3);
-    border-left: 1px solid var(--border-secondary);
-  }
-}
-
-.sortLabel {
-  align-self: center;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-tertiary);
-  text-transform: uppercase;
-  letter-spacing: var(--letter-spacing-wide);
-  white-space: nowrap;
-}
-
-.sortButton {
-  padding: var(--space-2);
-  border: 1px solid var(--border-secondary);
-  border-radius: var(--radius-md);
-  background-color: var(--surface-primary);
-  color: var(--text-primary);
-  cursor: pointer;
-  font-size: var(--font-size-sm);
-  min-width: var(--size-button-icon-md);
-  transition: background-color var(--transition-fast);
-}
-
-.sortButton:hover {
-  background-color: var(--surface-secondary);
 }
 
 .stats {
@@ -152,15 +265,16 @@
   color: var(--text-secondary);
 }
 
-/* Mobile layout (< 640px) */
-@media (max-width: 640px) {
+/* Below this width the full row of pickers would wrap onto a second line,
+   which is too much chrome to pin. Switch to search plus a Filters button
+   that opens the sheet. */
+@media (max-width: 900px) {
   .mobileFilters {
     display: flex;
   }
 
   .mobileFilterTags {
     display: block;
-    padding: 0 var(--layout-content-padding);
   }
 
   .mobileFilterTags:empty {
@@ -171,9 +285,26 @@
     display: none;
   }
 
-  .searchInput {
-    flex: 1;
+  .search {
     min-width: 0;
+  }
+
+  .searchInput {
+    height: var(--size-touch-target);
+  }
+}
+
+/* The header moves closer to the viewport edge here; follow it. */
+@media (max-width: 768px) {
+  .filterBar {
+    top: calc(var(--layout-filter-bar-top-mobile) + env(safe-area-inset-top));
+  }
+}
+
+/* Mobile layout (< 640px) */
+@media (max-width: 640px) {
+  .mobileFilterTags {
+    padding: 0 var(--layout-content-padding);
   }
 
   .stats {

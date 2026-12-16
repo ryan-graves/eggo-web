@@ -84,6 +84,13 @@ button {
   touch-action: manipulation;
 }
 
+/* Fields use the page typeface; browsers default them to the system font. */
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 /* Active state for touch feedback - opacity not in transition list so this is instant */
 button:active:not(:disabled) {
   opacity: var(--opacity-active);

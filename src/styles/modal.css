@@ -223,7 +223,7 @@
   align-items: center;
   justify-content: center;
   border: none;
-  background-color: var(--surface-secondary);
+  background-color: var(--control-fill);
   color: var(--text-secondary);
   cursor: pointer;
   border-radius: var(--radius-md);
@@ -236,7 +236,7 @@
 }
 
 .modal-icon-button:hover {
-  background-color: var(--surface-tertiary);
+  background-color: var(--control-fill-hover);
   color: var(--text-primary);
 }
 

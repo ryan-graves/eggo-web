@@ -290,18 +290,20 @@ function EditSetContent(): React.JSX.Element {
           {canMove && (
             <div className="form-field">
               <label htmlFor="collection" className="form-label">Collection</label>
-              <select
-                id="collection"
-                value={targetCollectionId ?? ''}
-                onChange={(e) => setTargetCollectionId(e.target.value)}
-                className="form-select"
-              >
-                {collections.map((collection) => (
-                  <option key={collection.id} value={collection.id}>
-                    {collection.name}
-                  </option>
-                ))}
-              </select>
+              <span className="form-select-wrap">
+                <select
+                  id="collection"
+                  value={targetCollectionId ?? ''}
+                  onChange={(e) => setTargetCollectionId(e.target.value)}
+                  className="form-select"
+                >
+                  {collections.map((collection) => (
+                    <option key={collection.id} value={collection.id}>
+                      {collection.name}
+                    </option>
+                  ))}
+                </select>
+              </span>
               {ownersToAdd.length > 0 && targetCollection && (
                 <p className={styles.fieldHint}>
                   {OWNER_LIST_FORMAT.format(ownersToAdd)} will be added to {targetCollection.name}

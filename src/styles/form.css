@@ -4,7 +4,7 @@
  * Shared styles for form elements used across modals and pages.
  * Use these classes alongside CSS modules for component-specific overrides.
  *
- * Fields: .form-field, .form-label, .form-input, .form-select, .form-textarea, .form-date-input
+ * Fields: .form-field, .form-label, .form-input, .form-select (in .form-select-wrap), .form-textarea, .form-date-input
  * Chips: .form-chip-row, .form-chip, .form-chip-selected
  * Layout: .form-row-split, .form-fields
  */
@@ -39,14 +39,21 @@
 .form-select,
 .form-textarea {
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border-secondary);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--control-rim);
+  border-radius: var(--radius-lg);
   font-size: var(--font-size-sm);
   color: var(--text-primary);
-  background-color: var(--surface-primary);
+  background-color: var(--control-fill);
   height: var(--form-input-height);
   box-sizing: border-box;
-  transition: border-color var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: var(--text-tertiary);
 }
 
 .form-input:focus,
@@ -54,6 +61,41 @@
 .form-textarea:focus {
   outline: none;
   border-color: var(--interactive-primary);
+  background-color: var(--control-fill-hover);
+}
+
+/* Native select with the system arrow replaced by a themed chevron. The
+   chevron needs a pseudo-element, so the select sits in a wrapper:
+     <span class="form-select-wrap"><select class="form-select">…</select></span> */
+.form-select-wrap {
+  position: relative;
+  display: flex;
+}
+
+.form-select-wrap::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  width: var(--size-icon-xs);
+  height: var(--size-icon-xs);
+  translate: 0 -50%;
+  background-color: var(--text-secondary);
+  -webkit-mask-image: var(--icon-chevron-down);
+  mask-image: var(--icon-chevron-down);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  pointer-events: none;
+}
+
+.form-select-wrap > select {
+  flex: 1;
+  min-width: 0;
+  padding-right: var(--space-8);
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
 }
 
 .form-textarea {
@@ -65,17 +107,19 @@
 
 .form-date-input {
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border-secondary);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--control-rim);
+  border-radius: var(--radius-lg);
   font-size: var(--font-size-sm);
   font-family: inherit;
   color: var(--text-primary);
-  background-color: var(--surface-primary);
+  background-color: var(--control-fill);
   height: var(--form-input-height);
   box-sizing: border-box;
   -webkit-appearance: none;
   appearance: none;
-  transition: border-color var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
 .form-date-input::-webkit-date-and-time-value {
@@ -85,6 +129,7 @@
 .form-date-input:focus {
   outline: none;
   border-color: var(--interactive-primary);
+  background-color: var(--control-fill-hover);
 }
 
 /* ==========================================================================
@@ -124,7 +169,7 @@
   align-items: center;
   gap: var(--space-1);
   padding: var(--space-1) var(--space-3);
-  background-color: var(--surface-secondary);
+  background-color: var(--control-fill);
   border: 1px solid transparent;
   border-radius: var(--radius-full);
   font-size: var(--font-size-sm);
@@ -134,7 +179,7 @@
 }
 
 .form-chip:hover {
-  background-color: var(--surface-tertiary);
+  background-color: var(--control-fill-hover);
 }
 
 .form-chip-selected {

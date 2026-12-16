@@ -344,19 +344,22 @@ export function SetList({
 
   return (
     <div className={styles.container}>
-      {/* Mobile filter UI */}
-      <div className={styles.mobileFilters}>
-        <input
-          type="search"
-          placeholder="Search sets..."
-          value={searchQuery}
-          onChange={(e) => setFilter('query', e.target.value)}
-          className={styles.searchInput}
-        />
+      {/* Mobile filter bar */}
+      <div className={`${styles.filterBar} ${styles.mobileFilters} glass-regular`}>
+        <div className={styles.search}>
+          <input
+            type="search"
+            placeholder="Search sets..."
+            aria-label="Search sets"
+            value={searchQuery}
+            onChange={(e) => setFilter('query', e.target.value)}
+            className={styles.searchInput}
+          />
+        </div>
         <button
           type="button"
           onClick={() => setIsFilterSheetOpen(true)}
-          className={`btn-default btn-secondary ${styles.filterButton}`}
+          className={`btn-default ${styles.filterButton}`}
         >
           <svg
             width="18"
@@ -367,8 +370,9 @@ export function SetList({
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
+            aria-hidden="true"
           >
-            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+            <path d="M4 7h16M7 12h10M10 17h4" />
           </svg>
           Filters
           {activeFilterCount > 0 && (
@@ -382,79 +386,108 @@ export function SetList({
         <FilterTags tags={filterTags} />
       </div>
 
-      {/* Desktop filter UI */}
-      <div className={styles.desktopFilters}>
-        <input
-          type="search"
-          placeholder="Search sets..."
-          value={searchQuery}
-          onChange={(e) => setFilter('query', e.target.value)}
-          className={styles.searchInput}
-        />
+      {/* Desktop filter bar */}
+      <div className={`${styles.filterBar} ${styles.desktopFilters} glass-regular`}>
+        <div className={styles.search}>
+          <input
+            type="search"
+            placeholder="Search sets..."
+            aria-label="Search sets"
+            value={searchQuery}
+            onChange={(e) => setFilter('query', e.target.value)}
+            className={styles.searchInput}
+          />
+        </div>
 
         {!hideStatus && (
-          <select
-            value={statusFilter}
-            onChange={(e) => setFilter('status', e.target.value as SetStatus | 'all')}
-            className={styles.select}
-          >
-            {STATUS_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+          <span className={styles.picker} data-active={statusFilter !== 'all' || undefined}>
+            <select
+              aria-label="Status"
+              value={statusFilter}
+              onChange={(e) => setFilter('status', e.target.value as SetStatus | 'all')}
+              className={styles.select}
+            >
+              {STATUS_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </span>
         )}
 
         {!hideOwner && (
-          <select
-            value={ownerFilter}
-            onChange={(e) => setFilter('owner', e.target.value)}
-            className={styles.select}
-          >
-            <option value="all">All Owners</option>
-            {availableOwners.map((owner) => (
-              <option key={owner} value={owner}>
-                {owner}
-              </option>
-            ))}
-          </select>
+          <span className={styles.picker} data-active={ownerFilter !== 'all' || undefined}>
+            <select
+              aria-label="Owner"
+              value={ownerFilter}
+              onChange={(e) => setFilter('owner', e.target.value)}
+              className={styles.select}
+            >
+              <option value="all">All Owners</option>
+              {availableOwners.map((owner) => (
+                <option key={owner} value={owner}>
+                  {owner}
+                </option>
+              ))}
+            </select>
+          </span>
         )}
 
-        <select
-          value={themeFilter}
-          onChange={(e) => setFilter('theme', e.target.value)}
-          className={styles.select}
-        >
-          <option value="all">All Themes</option>
-          {themes.map((theme) => (
-            <option key={theme} value={theme}>
-              {theme}
-            </option>
-          ))}
-        </select>
-
-        <div className={styles.sortGroup}>
-          <label className={styles.sortLabel} htmlFor="sort-field-select">Sort</label>
+        <span className={styles.picker} data-active={themeFilter !== 'all' || undefined}>
           <select
-            id="sort-field-select"
-            value={sortField}
-            onChange={(e) => handleSortChange(e.target.value as SortField)}
+            aria-label="Theme"
+            value={themeFilter}
+            onChange={(e) => setFilter('theme', e.target.value)}
             className={styles.select}
           >
-            {SORT_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
+            <option value="all">All Themes</option>
+            {themes.map((theme) => (
+              <option key={theme} value={theme}>
+                {theme}
               </option>
             ))}
           </select>
+        </span>
+
+        <div className={styles.sortGroup}>
+          <span className={styles.picker}>
+            <label className={styles.pickerLabel} htmlFor="sort-field-select">
+              Sort
+            </label>
+            <select
+              id="sort-field-select"
+              value={sortField}
+              onChange={(e) => handleSortChange(e.target.value as SortField)}
+              className={styles.select}
+            >
+              {SORT_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </span>
           <button
             type="button"
             onClick={toggleSortDirection}
             className={styles.sortButton}
             aria-label={`Sort ${sortDirection === 'asc' ? 'descending' : 'ascending'}`}
           >
-            {sortDirection === 'asc' ? '↑' : '↓'}
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.25"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className={sortDirection === 'asc' ? styles.sortIconAsc : undefined}
+            >
+              <path d="M12 5v14M6 13l6 6 6-6" />
+            </svg>
           </button>
         </div>
       </div>

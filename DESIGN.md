@@ -143,7 +143,7 @@ visually noisy listings).
 - Monochrome neutrals; saturated color is functional only (status signals).
 - One typeface, Radio Canada Big: semibold headings, regular body at 14px. Hierarchy from weight + size.
 - Flat at rest; depth comes from tonal layering, with shadow reserved for hover.
-- Glass only on chrome that floats over the collection (header, menus, banner); never on content.
+- Glass only on chrome that floats over the collection (header, filter bar, menus, banner); never on content.
 - Tactile, confident controls: solid fills, capsule buttons, clear hover response.
 - The set image is always the loudest element on screen.
 
@@ -272,8 +272,9 @@ a drop shadow is wrong; raise it with a lighter tonal step instead.
 ### Materials (Glass)
 
 Eggo has two layers. The **content layer** is the collection: cards, plates, carousels,
-detail pages, forms, filters. The **functional layer** is the small amount of chrome that
-floats above it: the header, the menus that drop from it, the public banner, toasts.
+detail pages, forms. The **functional layer** is the small amount of chrome that floats
+above it: the header, the menus that drop from it, the All Sets filter bar, the public
+banner, toasts.
 Glass is the material of the functional layer, and only of that layer. It lets set
 photographs show through the chrome as soft color instead of being cut off by it, which
 is the Display Shelf idea applied to the one place the interface used to cover the sets.
@@ -284,6 +285,11 @@ The rules follow Apple's Human Interface Guidelines for Liquid Glass, adapted to
 
 - **Header** — regular glass. Content scrolls beneath it; a scroll-edge fade above the bar
   softens content as it leaves the top of the viewport.
+- **Filter bar (All Sets)** — regular glass, pinned under the header so search, filters,
+  and sort stay in reach while the list scrolls beneath. Its controls are `--glass-fill`
+  capsules; a picker with a filter applied inverts (the primary fill) so it reads at a
+  glance. Below 900px the row of pickers collapses to search plus a Filters button that
+  opens the sheet, so the pinned bar never wraps to a second line.
 - **Menus** (collection selector, status picker) and **toasts** — thick glass. These are
   text-heavy, and the HIG asks for a more opaque material where there is a lot of text.
 - **Public banner** — regular glass, a floating bar that mirrors the header at the bottom.
@@ -293,8 +299,8 @@ The rules follow Apple's Human Interface Guidelines for Liquid Glass, adapted to
 
 **Where glass never goes**
 
-- **The content layer.** Set cards, plates, carousels, detail pages, the filter bar, forms,
-  badges, and chips stay opaque. Glass there competes with the photographs.
+- **The content layer.** Set cards, plates, carousels, detail pages, forms, badges, and
+  chips are never blurred glass. Glass there competes with the photographs.
 - **On glass.** A control sitting on a glass surface uses a flat translucent fill
   (`--glass-fill`), never a second blurred layer.
 - **Sheets and drawers.** They sit over a dimmed page and hold forms; glass adds nothing
@@ -302,6 +308,13 @@ The rules follow Apple's Human Interface Guidelines for Liquid Glass, adapted to
 - **Clear glass as a resting surface.** The HIG reserves the clear variant for media-rich
   backgrounds with a dimming layer. Eggo has no full-bleed media, so clear glass appears
   only in the moving lens.
+
+**Controls in the content layer.** Buttons, fields, and pickers that sit in content share
+glass's shape language without its blur, because nothing scrolls behind them: a
+translucent fill (`--control-fill`, `--control-fill-hover`), a hairline rim
+(`--control-rim`), and a lit top edge (`--shadow-control`). The same control therefore
+looks at home on the page, on a card, and in a sheet. `prefers-contrast: more` swaps the
+fill for an opaque surface with a full-strength border.
 
 **Color.** Glass is untinted. The Monochrome Rule holds: the only color in a glass surface
 is what the set photographs put there.
@@ -337,8 +350,9 @@ response to hover and focus. They feel clickable without resorting to decoration
   (`border-radius: 9999px`). This is the system's most distinctive component signature.
 - **Primary:** Tonal-inversion fill, near-white on dark, near-black on light, with
   inverse text. Padding `8px 16px` (default) or `8px 12px` (small).
-- **Secondary:** Neutral surface fill with a 1px border and primary text.
-- **Ghost:** Transparent; on hover it fills with the secondary surface tone.
+- **Secondary:** Translucent control fill with a hairline rim, a lit top edge, and primary
+  text (`--control-*` tokens; see Materials).
+- **Ghost:** Transparent; on hover it takes the control fill.
 - **Danger:** Tinted error background with error-colored text; on hover the fill becomes
   solid error and the text flips to inverse.
 - **Hover / Focus:** Fast (150ms) color transition. Focus shows a 2px outline in the
@@ -364,10 +378,13 @@ response to hover and focus. They feel clickable without resorting to decoration
 
 ### Inputs / Fields
 
-- **Style:** 1px border in the secondary-border tone, neutral surface fill, `radius md`,
-  `40px` tall. On mobile, font-size is forced to 16px to prevent iOS zoom.
-- **Focus:** Border color shifts to the interactive tone. No glow, no ring beyond the
-  global focus outline.
+- **Style:** Translucent control fill with a hairline rim, `radius lg` (12px), `40px`
+  tall, in the page typeface. On mobile, font-size is forced to 16px to prevent iOS zoom.
+- **Selects:** Native `<select>` with the system arrow replaced by a themed chevron
+  (`.form-select-wrap`). The open list stays the platform's own picker.
+- **Search (filter bar):** A capsule with a leading magnifier.
+- **Focus:** Border color shifts to the interactive tone and the fill brightens one step.
+  No glow, no ring beyond the global focus outline.
 - **Error:** Error-colored helper text on a tinted error background block.
 
 ### Navigation (Header)

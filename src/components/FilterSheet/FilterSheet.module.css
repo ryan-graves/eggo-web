@@ -10,19 +10,43 @@
   color: var(--text-primary);
 }
 
+.selectWrap {
+  position: relative;
+  display: flex;
+  flex: 1;
+}
+
+.selectWrap::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: var(--space-4);
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  translate: 0 -50%;
+  background-color: var(--text-secondary);
+  -webkit-mask-image: var(--icon-chevron-down);
+  mask-image: var(--icon-chevron-down);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  pointer-events: none;
+}
+
 .select {
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border-secondary);
-  border-radius: var(--radius-md);
+  flex: 1;
+  min-width: 0;
+  height: var(--size-avatar-lg);
+  padding: 0 var(--space-10) 0 var(--space-4);
+  border: 1px solid var(--control-rim);
+  border-radius: var(--radius-full);
   font-size: var(--font-size-base);
   color: var(--text-primary);
-  background-color: var(--surface-primary);
+  background-color: var(--control-fill);
+  box-shadow: var(--shadow-control);
   cursor: pointer;
+  -webkit-appearance: none;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right var(--space-3) center;
-  padding-right: var(--space-10);
 }
 
 .select:focus {
@@ -41,15 +65,15 @@
   gap: var(--space-2);
 }
 
-.sortRow .select {
-  flex: 1;
-}
-
 .sortButton {
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border-secondary);
-  border-radius: var(--radius-md);
-  background-color: var(--surface-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--size-avatar-lg);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--control-rim);
+  background-color: var(--control-fill);
+  box-shadow: var(--shadow-control);
   color: var(--text-primary);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
@@ -58,18 +82,26 @@
   transition: background-color var(--transition-fast);
 }
 
+.sortButton svg {
+  transition: rotate var(--transition-normal);
+}
+
+.sortIconAsc {
+  rotate: 180deg;
+}
+
 @media (hover: hover) {
   .sortButton:hover {
-    background-color: var(--surface-secondary);
+    background-color: var(--control-fill-hover);
   }
 }
 
 .clearButton {
   flex: 1;
   padding: var(--space-3) var(--space-4);
-  background-color: transparent;
-  border: 1px solid var(--border-secondary);
-  border-radius: var(--radius-md);
+  background-color: var(--control-fill);
+  border: 1px solid var(--control-rim);
+  box-shadow: var(--shadow-control);
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-medium);
   color: var(--text-secondary);
@@ -81,7 +113,7 @@
 
 @media (hover: hover) {
   .clearButton:hover {
-    background-color: var(--surface-secondary);
+    background-color: var(--control-fill-hover);
     color: var(--text-primary);
   }
 }
@@ -91,7 +123,6 @@
   padding: var(--space-3) var(--space-4);
   background-color: var(--interactive-primary);
   border: none;
-  border-radius: var(--radius-md);
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-medium);
   color: var(--text-inverse);

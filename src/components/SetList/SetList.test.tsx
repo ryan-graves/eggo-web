@@ -113,6 +113,18 @@ describe('SetList stats line', () => {
     expect(screen.getByText('500 of 600 pieces')).toBeInTheDocument();
   });
 
+  it('marks a picker as active only while its filter is applied', () => {
+    renderList();
+
+    const owner = screen.getByLabelText('Owner');
+    expect(owner.parentElement).not.toHaveAttribute('data-active');
+
+    fireEvent.change(owner, { target: { value: 'Ryan' } });
+
+    expect(owner.parentElement).toHaveAttribute('data-active');
+    expect(screen.getByLabelText('Theme').parentElement).not.toHaveAttribute('data-active');
+  });
+
   it('treats a search as a selection too', () => {
     renderList();
 

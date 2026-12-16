@@ -21,9 +21,10 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--border-secondary);
+  border: 1px solid var(--control-rim);
   border-radius: var(--button-radius);
-  background: none;
+  background-color: var(--control-fill);
+  box-shadow: var(--shadow-control);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   color: var(--text-secondary);
@@ -37,8 +38,7 @@
 @media (hover: hover) {
   .customizeButton:hover {
     color: var(--text-primary);
-    border-color: var(--border-primary);
-    background-color: var(--surface-secondary);
+    background-color: var(--control-fill-hover);
   }
 }
 
