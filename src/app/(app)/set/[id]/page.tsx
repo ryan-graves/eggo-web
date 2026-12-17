@@ -12,7 +12,6 @@ import { formatUsd, getMarketValue } from '@/lib/pricing';
 import { ANALYTICS_EXCLUDE_CLASS } from '@/lib/analytics';
 import { normalizeSetNumber } from '@/lib/providers/bricksetMapping';
 import { LAST_BROWSE_PATH_KEY, useNavigation } from '@/hooks/useNavigation';
-import { SET_IMAGE_VT_NAME, SET_NAME_VT_NAME } from '@/lib/viewTransitions';
 import styles from './page.module.css';
 import { ButtonGlass } from '@/components/ButtonGlass';
 import { usePageTitle } from '@/hooks/usePageTitle';
@@ -165,10 +164,7 @@ function SetDetailContent(): React.JSX.Element {
 
       <main className={styles.main}>
         <div className={styles.content}>
-          <div
-            className={styles.imageSection}
-            style={{ viewTransitionName: SET_IMAGE_VT_NAME }}
-          >
+          <div className={styles.imageSection}>
             <div className={styles.imageContainer}>
               <SetHeroImage setId={set.id} src={imageUrl} alt={set.name} />
             </div>
@@ -182,12 +178,7 @@ function SetDetailContent(): React.JSX.Element {
               >
                 #{set.setNumber}
               </p>
-              <h1
-                className={styles.name}
-                style={{ viewTransitionName: SET_NAME_VT_NAME }}
-              >
-                {set.name}
-              </h1>
+              <h1 className={styles.name}>{set.name}</h1>
               <p className={styles.metadata}>
                 {metadataParts.map((node, idx) => (
                   <span key={idx} className={styles.metadataItem}>

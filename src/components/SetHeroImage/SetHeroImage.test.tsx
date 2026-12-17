@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { SetHeroImage } from './SetHeroImage';
-import { morphPictureFor } from '@/lib/viewTransitions';
+import { cardPictureFor } from '@/lib/viewTransitions';
 
 jest.mock('next/image', () => ({
   __esModule: true,
@@ -19,14 +19,14 @@ jest.mock('next/image', () => ({
 }));
 
 jest.mock('@/lib/viewTransitions', () => ({
-  morphPictureFor: jest.fn(),
+  cardPictureFor: jest.fn(),
 }));
 
-const mockMorphPictureFor = morphPictureFor as jest.MockedFunction<typeof morphPictureFor>;
+const mockCardPictureFor = cardPictureFor as jest.MockedFunction<typeof cardPictureFor>;
 
 describe('SetHeroImage', () => {
   beforeEach(() => {
-    mockMorphPictureFor.mockReturnValue(null);
+    mockCardPictureFor.mockReturnValue(null);
   });
 
   it('holds the space with a shimmer until the picture loads', () => {
@@ -41,13 +41,13 @@ describe('SetHeroImage', () => {
   });
 
   it("shows the card's picture at once when arriving from that card", () => {
-    mockMorphPictureFor.mockReturnValue('https://example.com/bonsai-256.png');
+    mockCardPictureFor.mockReturnValue('https://example.com/bonsai-256.png');
 
     const { container } = render(
       <SetHeroImage setId="set-1" src="https://example.com/bonsai.png" alt="Bonsai Tree" />
     );
 
-    expect(mockMorphPictureFor).toHaveBeenCalledWith('set-1');
+    expect(mockCardPictureFor).toHaveBeenCalledWith('set-1');
     expect(container.querySelector('img[aria-hidden="true"]')).toHaveAttribute(
       'src',
       'https://example.com/bonsai-256.png'

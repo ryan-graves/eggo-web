@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { morphPictureFor } from '@/lib/viewTransitions';
+import { cardPictureFor } from '@/lib/viewTransitions';
 import styles from './SetHeroImage.module.css';
 
 interface SetHeroImageProps {
@@ -16,12 +16,12 @@ interface SetHeroImageProps {
  * The large picture on a set's detail page; fills its positioned, square
  * parent. Arriving from the set's card, the card's own picture (already in
  * memory) stands in at once and the full-size one fades in over it, so the
- * card-to-page morph lands on the set rather than on a loading block. Arriving
- * any other way, a shimmer holds the space until the picture loads.
+ * page fades in with the set already showing rather than a loading block.
+ * Arriving any other way, a shimmer holds the space until the picture loads.
  */
 export function SetHeroImage({ setId, src, alt }: SetHeroImageProps): React.JSX.Element {
   const [loaded, setLoaded] = useState(false);
-  const [preview] = useState(() => morphPictureFor(setId));
+  const [preview] = useState(() => cardPictureFor(setId));
 
   if (!src) {
     return <div className={styles.placeholder}>No Image</div>;

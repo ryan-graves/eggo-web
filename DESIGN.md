@@ -480,10 +480,10 @@ response to hover and focus. They feel clickable without resorting to decoration
 
 - Moving between pages is a quick fade-through: the old page fades out as the new one
   fades in, with no slide. Pinned chrome is part of the page, so it appears to stay put.
-- Opening a set carries its photo and name from the card to the set page, and back to
-  the card on return. Only a card whose photo is fully visible and clear of the header
-  and filter bar does this; otherwise the page just fades, because a travelling photo
-  is drawn above everything and would cross the glass.
+- Nothing travels between pages. Opening a set does not fly its photo or name from the
+  card to the set page: several things moving on different paths over a cross-fade reads
+  as noise. The set page simply fades in with the photo already showing (the one the
+  card had loaded), which is what makes the two feel connected.
 - A transition never makes a navigation wait: if the next page isn't ready in a moment,
   it swaps without one. `prefers-reduced-motion` swaps without one always.
 

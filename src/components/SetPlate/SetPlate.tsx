@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import type { LegoSet } from '@/types';
 import { SetImage } from '@/components/SetImage';
 import { useNavigationLoading } from '@/hooks/useNavigationLoading';
-import { navigateWithSetMorph } from '@/lib/viewTransitions';
+import { navigateToSetFromCard } from '@/lib/viewTransitions';
 import styles from './SetPlate.module.css';
 
 interface SetPlateProps {
@@ -43,20 +43,20 @@ export function SetPlate({
   const router = useRouter();
   const linkRef = useRef<HTMLAnchorElement>(null);
 
-  // Intercept primary-button click to morph the image + name into the
-  // detail-page hero via View Transitions. Modifier-key / non-primary clicks
-  // fall through to the default Link behavior (open in new tab, etc.).
+  // A plain click navigates inside the page transition. Modifier-key and
+  // non-primary clicks fall through to the link's own behaviour (new tab, etc.).
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     if (!linkRef.current) return;
     e.preventDefault();
-    navigateWithSetMorph(linkRef.current, () => router.push(href));
+    navigateToSetFromCard(linkRef.current, () => router.push(href));
   };
 
   // Fetch the whole set page as soon as a pointer or focus lands on the card.
   // The route is rendered per request, and the default prefetch stops at its
-  // shell, so without this every click waits on the server and the morph
-  // (which only plays for a page that is ready at once) is down to luck.
+  // shell, so without this every click waits on the server and the page
+  // transition (which only plays for a page that is ready at once) is down
+  // to luck.
   const warmRoute = (): void => {
     router.prefetch(href, { kind: 'full' });
   };
@@ -78,7 +78,7 @@ export function SetPlate({
       onFocus={warmRoute}
       className={`${styles.plate} ${isLoading ? styles.plateLoading : ''}`.trim()}
     >
-      <div className={styles.imageWrap} data-vt-image>
+      <div className={styles.imageWrap}>
         <div className={styles.imageInner}>
           <SetImage src={imageUrl} alt={set.name} sizes="280px" />
         </div>
@@ -88,7 +88,7 @@ export function SetPlate({
       </div>
 
       <div className={styles.info}>
-        <h3 className={styles.name} data-vt-name>
+        <h3 className={styles.name}>
           {set.name}
         </h3>
         <p className={styles.setNumber}>#{set.setNumber}</p>

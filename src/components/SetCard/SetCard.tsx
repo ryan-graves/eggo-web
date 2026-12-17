@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import type { LegoSet } from '@/types';
 import { SetImage } from '@/components/SetImage';
 import { useNavigationLoading } from '@/hooks/useNavigationLoading';
-import { navigateWithSetMorph } from '@/lib/viewTransitions';
+import { navigateToSetFromCard } from '@/lib/viewTransitions';
 import styles from './SetCard.module.css';
 
 interface SetCardProps {
@@ -38,19 +38,20 @@ export function SetCard({ set, compact = false, detail, linkPrefix, hideOwner = 
   const router = useRouter();
   const linkRef = useRef<HTMLAnchorElement>(null);
 
-  // Same morph hook as SetPlate: only the clicked card's image + name get a
-  // view-transition-name (assigned on click) to morph into the detail hero.
+  // Same as SetPlate: a plain click navigates inside the page transition;
+  // modifier-key and non-primary clicks keep the link's own behaviour.
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     if (!linkRef.current) return;
     e.preventDefault();
-    navigateWithSetMorph(linkRef.current, () => router.push(href));
+    navigateToSetFromCard(linkRef.current, () => router.push(href));
   };
 
   // Fetch the whole set page as soon as a pointer or focus lands on the card.
   // The route is rendered per request, and the default prefetch stops at its
-  // shell, so without this every click waits on the server and the morph
-  // (which only plays for a page that is ready at once) is down to luck.
+  // shell, so without this every click waits on the server and the page
+  // transition (which only plays for a page that is ready at once) is down
+  // to luck.
   const warmRoute = (): void => {
     router.prefetch(href, { kind: 'full' });
   };
@@ -64,7 +65,7 @@ export function SetCard({ set, compact = false, detail, linkPrefix, hideOwner = 
       onFocus={warmRoute}
       className={cardClassName}
     >
-      <div className={styles.imageContainer} data-vt-image>
+      <div className={styles.imageContainer}>
         <div className={styles.imageInner}>
           <SetImage
             src={imageUrl}
@@ -78,7 +79,7 @@ export function SetCard({ set, compact = false, detail, linkPrefix, hideOwner = 
       </div>
 
       <div className={styles.content}>
-        <h3 className={styles.name} data-vt-name>
+        <h3 className={styles.name}>
           {set.name}
         </h3>
         <p className={styles.setNumber}>#{set.setNumber}</p>

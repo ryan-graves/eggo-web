@@ -8,11 +8,7 @@ import { Header } from '@/components/Header';
 import { SetHeroImage } from '@/components/SetHeroImage';
 import { STATUS_LABELS } from '@/components/StatusPicker';
 import { formatDateForDisplay } from '@/lib/date';
-import {
-  SET_IMAGE_VT_NAME,
-  SET_NAME_VT_NAME,
-  navigateWithTransition,
-} from '@/lib/viewTransitions';
+import { navigateWithTransition } from '@/lib/viewTransitions';
 import styles from './page.module.css';
 import { ButtonGlass } from '@/components/ButtonGlass';
 
@@ -122,10 +118,7 @@ function PublicSetDetailContent(): React.JSX.Element {
 
       <main className={styles.main}>
         <div className={styles.content}>
-          <div
-            className={styles.imageSection}
-            style={{ viewTransitionName: SET_IMAGE_VT_NAME }}
-          >
+          <div className={styles.imageSection}>
             <div className={styles.imageContainer}>
               <SetHeroImage setId={set.id} src={imageUrl} alt={set.name} />
             </div>
@@ -136,12 +129,7 @@ function PublicSetDetailContent(): React.JSX.Element {
               <p className={styles.setNumber} aria-label={`Set number ${set.setNumber}`}>
                 #{set.setNumber}
               </p>
-              <h1
-                className={styles.name}
-                style={{ viewTransitionName: SET_NAME_VT_NAME }}
-              >
-                {set.name}
-              </h1>
+              <h1 className={styles.name}>{set.name}</h1>
               {metadataParts.length > 0 && (
                 <p className={styles.metadata}>
                   {metadataParts.map((part, idx) => (

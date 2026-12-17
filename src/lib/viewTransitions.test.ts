@@ -1,8 +1,6 @@
 import {
-  SET_IMAGE_VT_NAME,
-  SET_NAME_VT_NAME,
-  morphPictureFor,
-  navigateWithSetMorph,
+  cardPictureFor,
+  navigateToSetFromCard,
   navigateWithTransition,
   notifyRouteCommitted,
 } from './viewTransitions';
@@ -32,17 +30,10 @@ function installViewTransitions(): { transitions: FakeTransition[] } {
 function addCard(setId: string): HTMLAnchorElement {
   const card = document.createElement('a');
   card.setAttribute('href', `/set/${setId}`);
-  card.innerHTML = '<div data-vt-image><img alt="" /></div><h3 data-vt-name>Bonsai Tree</h3>';
+  card.innerHTML = '<div><img alt="" /></div><h3>Bonsai Tree</h3>';
   document.body.append(card);
-  const picture = card.querySelector<HTMLElement>('[data-vt-image]');
-  if (!picture) throw new Error('card has no picture');
-  // jsdom has no layout; give the picture a box inside the window.
-  picture.getBoundingClientRect = () => new DOMRect(100, 200, 160, 160);
   return card;
 }
-
-const nameOf = (card: HTMLElement, part: string): string =>
-  card.querySelector<HTMLElement>(`[data-vt-${part}]`)?.style.viewTransitionName ?? '';
 
 describe('route transitions', () => {
   afterEach(() => {
@@ -103,58 +94,54 @@ describe('route transitions', () => {
     expect(transitions[0].skipTransition).toHaveBeenCalledTimes(1);
   });
 
-  it('names only the opened card, and remembers its picture for the detail page', async () => {
+  it('opens a set inside a forward transition and remembers the card picture', async () => {
     const { transitions } = installViewTransitions();
     const opened = addCard('set-1');
-    const other = addCard('set-2');
+    const navigate = jest.fn();
     const picture = opened.querySelector('img');
     if (!picture) throw new Error('card has no img');
     Object.defineProperty(picture, 'complete', { value: true });
     Object.defineProperty(picture, 'currentSrc', { value: 'https://example.com/bonsai-256.png' });
 
-    navigateWithSetMorph(opened, jest.fn());
+    navigateToSetFromCard(opened, navigate);
 
-    expect(nameOf(opened, 'image')).toBe(SET_IMAGE_VT_NAME);
-    expect(nameOf(opened, 'name')).toBe(SET_NAME_VT_NAME);
-    expect(nameOf(other, 'image')).toBe('');
-    expect(morphPictureFor('set-1')).toBe('https://example.com/bonsai-256.png');
-    expect(morphPictureFor('set-2')).toBeNull();
+    expect(document.documentElement.dataset.vtNav).toBe('forward');
+    expect(cardPictureFor('set-1')).toBe('https://example.com/bonsai-256.png');
+    expect(cardPictureFor('set-2')).toBeNull();
 
     await Promise.resolve();
+    expect(navigate).toHaveBeenCalledTimes(1);
     notifyRouteCommitted();
     await transitions[0].finished;
-    await Promise.resolve();
-
-    expect(nameOf(opened, 'image')).toBe('');
   });
 
-  it('leaves a card unnamed when its picture sits under floating chrome', () => {
+  it('forgets the last card picture when a card with no loaded picture is opened', () => {
     installViewTransitions();
-    const card = addCard('set-1');
-    const bar = document.createElement('div');
-    bar.className = 'glass-host';
-    bar.getBoundingClientRect = () => new DOMRect(0, 0, 1280, 220);
-    document.body.append(bar);
+    const loaded = addCard('set-1');
+    const picture = loaded.querySelector('img');
+    if (!picture) throw new Error('card has no img');
+    Object.defineProperty(picture, 'complete', { value: true });
+    Object.defineProperty(picture, 'currentSrc', { value: 'https://example.com/bonsai-256.png' });
+    navigateToSetFromCard(loaded, jest.fn());
 
-    navigateWithSetMorph(card, jest.fn());
+    navigateToSetFromCard(addCard('set-2'), jest.fn());
 
-    expect(nameOf(card, 'image')).toBe('');
+    expect(cardPictureFor('set-1')).toBeNull();
+    expect(cardPictureFor('set-2')).toBeNull();
   });
 
-  it('names the card of the set being left when going back', async () => {
+  it('gives no element a transition name of its own', async () => {
     const { transitions } = installViewTransitions();
-    window.history.replaceState(null, '', '/set/set-1');
     const card = addCard('set-1');
 
-    navigateWithTransition('back', () => window.history.replaceState(null, '', '/all'), '/all');
+    navigateToSetFromCard(card, jest.fn());
     await Promise.resolve();
     notifyRouteCommitted();
     await transitions[0].updateCallbackDone;
 
-    expect(nameOf(card, 'image')).toBe(SET_IMAGE_VT_NAME);
-
-    await transitions[0].finished;
-    await Promise.resolve();
-    expect(nameOf(card, 'image')).toBe('');
+    const named = Array.from(document.querySelectorAll<HTMLElement>('*')).filter(
+      (element) => element.style.viewTransitionName !== ''
+    );
+    expect(named).toHaveLength(0);
   });
 });

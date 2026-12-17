@@ -199,27 +199,6 @@ html[data-vt-nav="back"]::view-transition-new(root) {
   animation-delay: 40ms;
 }
 
-/* A set's picture and name travel between its card and its detail page. */
-::view-transition-group(active-set-image),
-::view-transition-group(active-set-name) {
-  animation-duration: 380ms;
-  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-html[data-vt-nav="back"]::view-transition-group(active-set-image),
-html[data-vt-nav="back"]::view-transition-group(active-set-name) {
-  animation-duration: 320ms;
-}
-
-/* The name is set at different sizes on the card and the page. Keep each
-   snapshot's own proportions while the box between them resizes, instead of
-   stretching the text to fit it. */
-::view-transition-old(active-set-name),
-::view-transition-new(active-set-name) {
-  width: auto;
-  height: 100%;
-}
-
 /* ======================================
    Add Set form: step view transitions
    ====================================== */
