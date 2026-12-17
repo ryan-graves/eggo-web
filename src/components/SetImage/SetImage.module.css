@@ -1,0 +1,23 @@
+.image {
+  object-fit: contain;
+}
+
+.image[data-pending] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .image {
+    transition: opacity var(--transition-slow);
+  }
+}
+
+/* No picture: a brick outline, drawn as a mask so it follows the theme. */
+.placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--text-tertiary);
+  opacity: var(--opacity-disabled);
+  mask: var(--icon-brick) center / var(--size-button-icon) no-repeat;
+}

@@ -132,6 +132,10 @@
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-vaul: cubic-bezier(0.32, 0.72, 0, 1);
 
+  /* Scale steps for press and hover feedback on cards */
+  --scale-press: 0.98;
+  --scale-hover: 1.04;
+
   /* ==========================================================================
    * LAYER 2 — Semantic Aliases (non-themed)
    *
@@ -291,6 +295,7 @@
   --icon-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
   --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
   --icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+  --icon-brick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='9' width='18' height='11' rx='1.5'/%3E%3Cpath d='M6.5 9V6.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V9M13.5 9V6.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V9'/%3E%3C/svg%3E");
 
   /* ---- Scroll edge ----
      Height of the fade under the floating header (see Header.module.css). */

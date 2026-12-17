@@ -82,7 +82,7 @@ describe('SetPlate', () => {
   it('renders placeholder when no image', () => {
     render(<SetPlate set={{ ...mockSet, imageUrl: null }} />);
 
-    expect(screen.getByText('No Image')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'No image' })).toBeInTheDocument();
   });
 
   it('prefers custom image over default image', () => {

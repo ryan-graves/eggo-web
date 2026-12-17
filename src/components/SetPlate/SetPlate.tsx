@@ -1,10 +1,10 @@
 'use client';
 
 import { useRef } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { LegoSet } from '@/types';
+import { SetImage } from '@/components/SetImage';
 import { useNavigationLoading } from '@/hooks/useNavigationLoading';
 import { navigateWithSetMorph } from '@/lib/viewTransitions';
 import styles from './SetPlate.module.css';
@@ -70,17 +70,7 @@ export function SetPlate({
     >
       <div className={styles.imageWrap} data-vt-image>
         <div className={styles.imageInner}>
-          {imageUrl ? (
-            <Image
-              src={imageUrl}
-              alt={set.name}
-              fill
-              sizes="280px"
-              className={styles.image}
-            />
-          ) : (
-            <div className={styles.placeholder}>No Image</div>
-          )}
+          <SetImage src={imageUrl} alt={set.name} sizes="280px" />
         </div>
         {needsProcessedImage && (
           <span className={styles.imageDot} role="img" aria-label="Missing processed image" />

@@ -75,7 +75,7 @@ describe('SetCard', () => {
     const setWithoutImage = { ...mockSet, imageUrl: null };
     render(<SetCard set={setWithoutImage} />);
 
-    expect(screen.getByText('No Image')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'No image' })).toBeInTheDocument();
   });
 
   it('prefers custom image over default image', () => {

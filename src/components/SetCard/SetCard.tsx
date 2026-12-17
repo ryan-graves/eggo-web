@@ -1,10 +1,10 @@
 'use client';
 
 import { useRef } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { LegoSet } from '@/types';
+import { SetImage } from '@/components/SetImage';
 import { useNavigationLoading } from '@/hooks/useNavigationLoading';
 import { navigateWithSetMorph } from '@/lib/viewTransitions';
 import styles from './SetCard.module.css';
@@ -51,17 +51,11 @@ export function SetCard({ set, compact = false, detail, linkPrefix, hideOwner = 
     <Link ref={linkRef} href={href} onClick={handleClick} className={cardClassName}>
       <div className={styles.imageContainer} data-vt-image>
         <div className={styles.imageInner}>
-          {imageUrl ? (
-            <Image
-              src={imageUrl}
-              alt={set.name}
-              fill
-              sizes={compact ? '160px' : '(max-width: 768px) 50vw, 200px'}
-              className={styles.image}
-            />
-          ) : (
-            <div className={styles.placeholder}>No Image</div>
-          )}
+          <SetImage
+            src={imageUrl}
+            alt={set.name}
+            sizes={compact ? '160px' : '(max-width: 768px) 50vw, 200px'}
+          />
         </div>
         {needsProcessedImage && (
           <span className={styles.imageDot} role="img" aria-label="Missing processed image" />
