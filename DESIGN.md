@@ -405,6 +405,13 @@ response to hover and focus. They feel clickable without resorting to decoration
 - **Background:** Neutral surface (`surface-primary`) with a 1px primary border.
 - **Shadow Strategy:** None at rest. On hover (hover-capable devices only) the border
   brightens one step and the card hover shadow fades in.
+- **Hover and press:** On hover the set photo also grows slightly inside its well
+  (`--scale-hover`); the card itself never moves, so a grid of cards stays still under
+  the pointer. Pressed, the whole card dips (`--scale-press`). Under
+  `prefers-reduced-motion` neither scales.
+- **Picture:** A photo that isn't loaded yet fades in; one that is already cached shows
+  at once. A set with no photo shows the brick mark (`--icon-brick`), never the words
+  "No Image" in a card.
 - **Structure:** A square (1:1) image well with `12px` inset padding so the set photo
   floats, then a content block: **name** (rendered as `<h3>`, so it picks up the
   Title scale — Radio Canada Big at 18px, semibold, 2-line clamp), set number,
@@ -460,6 +467,25 @@ response to hover and focus. They feel clickable without resorting to decoration
   use skeletons that match the loaded layout box for box, so nothing shifts when content
   arrives. Skeleton blocks use `.skeleton-shimmer`, which holds still under
   `prefers-reduced-motion`.
+
+### Page States
+
+- A page that has only a message (not found, something went wrong) uses `.page-message`:
+  the Eggo mark, a title, one sentence, and at most two buttons, centered. The primary
+  button is the way forward ("Go to Eggo", "Try again").
+- Never leave a framework default page in place; it is the one screen guaranteed to be
+  off-system.
+
+### Page Transitions
+
+- Moving between pages is a quick fade-through: the old page fades out as the new one
+  fades in, with no slide. Pinned chrome is part of the page, so it appears to stay put.
+- Opening a set carries its photo and name from the card to the set page, and back to
+  the card on return. Only a card whose photo is fully visible and clear of the header
+  and filter bar does this; otherwise the page just fades, because a travelling photo
+  is drawn above everything and would cross the glass.
+- A transition never makes a navigation wait: if the next page isn't ready in a moment,
+  it swaps without one. `prefers-reduced-motion` swaps without one always.
 
 ### Navigation (Header)
 
