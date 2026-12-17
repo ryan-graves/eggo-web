@@ -6,9 +6,22 @@
   border-radius: var(--radius-lg);
 }
 
+/* Its own compositing group, so the full-size picture's blend mode below adds
+   it to the card's picture only and never to the page behind them. */
+.frame {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+
+/* `plus-lighter` makes the handover from the card's picture a true dissolve:
+   the two are added, so together they stay as opaque as either one alone.
+   Blended normally, two half-faded copies of a cutout let the page show
+   through and the set dips to about three-quarters opacity mid-fade. */
 .image {
   object-fit: contain;
   opacity: 0;
+  mix-blend-mode: plus-lighter;
   transition: opacity var(--transition-normal);
 }
 

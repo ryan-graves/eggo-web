@@ -28,7 +28,7 @@ export function SetHeroImage({ setId, src, alt }: SetHeroImageProps): React.JSX.
   }
 
   return (
-    <>
+    <div className={styles.frame}>
       {preview ? (
         // eslint-disable-next-line @next/next/no-img-element -- the exact file the card already loaded; next/image would pick another size and fetch it
         <img
@@ -49,6 +49,6 @@ export function SetHeroImage({ setId, src, alt }: SetHeroImageProps): React.JSX.
         priority
         onLoad={() => setLoaded(true)}
       />
-    </>
+    </div>
   );
 }
