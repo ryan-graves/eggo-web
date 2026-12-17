@@ -114,13 +114,15 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
     router.prefetch('/collection-settings');
   }, [router]);
 
-  // Prefetch all set detail routes and preload images for instant navigation
+  // Prefetch all set detail routes and preload images for instant navigation.
+  // `kind: 'full'` because the route is rendered per request: the default
+  // prefetch stops at its shell and the click would still wait on the server.
   useEffect(() => {
     if (sets.length === 0) return;
 
     const prefetchSets = () => {
       for (const set of sets) {
-        router.prefetch(`/set/${set.id}`);
+        router.prefetch(`/set/${set.id}`, { kind: 'full' });
 
         // Preload the set image into the browser cache
         const imageUrl = set.customImageUrl || set.imageUrl;

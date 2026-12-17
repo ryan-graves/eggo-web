@@ -156,7 +156,7 @@ describe('SetCard', () => {
 
     fireEvent.pointerEnter(screen.getByRole('link'));
 
-    expect(mockPrefetch).toHaveBeenCalledWith('/share/token/set/set-1');
+    expect(mockPrefetch).toHaveBeenCalledWith('/share/token/set/set-1', { kind: 'full' });
   });
 
   it('renders different status labels correctly', () => {

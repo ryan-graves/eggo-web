@@ -53,11 +53,12 @@ export function SetPlate({
     navigateWithSetMorph(linkRef.current, () => router.push(href));
   };
 
-  // Fetch the set page as soon as a pointer or focus lands on the card: the
-  // morph only plays when the page is ready within a few frames of the click,
-  // and a share page's set route is rendered per request.
+  // Fetch the whole set page as soon as a pointer or focus lands on the card.
+  // The route is rendered per request, and the default prefetch stops at its
+  // shell, so without this every click waits on the server and the morph
+  // (which only plays for a page that is ready at once) is down to luck.
   const warmRoute = (): void => {
-    router.prefetch(href);
+    router.prefetch(href, { kind: 'full' });
   };
 
   const spec = [
