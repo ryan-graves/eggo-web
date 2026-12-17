@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { SetCard } from './SetCard';
 import type { LegoSet } from '@/types';
 
@@ -22,18 +22,22 @@ jest.mock('next/link', () => ({
       href: string;
       className?: string;
       onClick?: (e: React.MouseEvent) => void;
+      onPointerEnter?: () => void;
+      onFocus?: () => void;
     }
-  >(function MockLink({ children, href, onClick }, ref) {
+  >(function MockLink({ children, href, onClick, onPointerEnter, onFocus }, ref) {
     return (
-      <a ref={ref} href={href} onClick={onClick}>
+      <a ref={ref} href={href} onClick={onClick} onPointerEnter={onPointerEnter} onFocus={onFocus}>
         {children}
       </a>
     );
   }),
 }));
 
+const mockPrefetch = jest.fn();
+
 jest.mock('next/navigation', () => ({
-  useRouter: () => ({ push: jest.fn(), prefetch: jest.fn() }),
+  useRouter: () => ({ push: jest.fn(), prefetch: mockPrefetch }),
 }));
 
 const mockSet: LegoSet = {
@@ -144,6 +148,15 @@ describe('SetCard', () => {
 
     const link = screen.getByRole('link');
     expect(link).toHaveAttribute('href', '/set/set-1');
+  });
+
+  it('fetches the set page when the pointer reaches the card', () => {
+    mockPrefetch.mockClear();
+    render(<SetCard set={mockSet} linkPrefix="/share/token/set" />);
+
+    fireEvent.pointerEnter(screen.getByRole('link'));
+
+    expect(mockPrefetch).toHaveBeenCalledWith('/share/token/set/set-1');
   });
 
   it('renders different status labels correctly', () => {

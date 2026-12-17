@@ -53,6 +53,13 @@ export function SetPlate({
     navigateWithSetMorph(linkRef.current, () => router.push(href));
   };
 
+  // Fetch the set page as soon as a pointer or focus lands on the card: the
+  // morph only plays when the page is ready within a few frames of the click,
+  // and a share page's set route is rendered per request.
+  const warmRoute = (): void => {
+    router.prefetch(href);
+  };
+
   const spec = [
     set.pieceCount ? `${set.pieceCount.toLocaleString()} pieces` : null,
     set.year ? String(set.year) : null,
@@ -66,6 +73,8 @@ export function SetPlate({
       ref={linkRef}
       href={href}
       onClick={handleClick}
+      onPointerEnter={warmRoute}
+      onFocus={warmRoute}
       className={`${styles.plate} ${isLoading ? styles.plateLoading : ''}`.trim()}
     >
       <div className={styles.imageWrap} data-vt-image>

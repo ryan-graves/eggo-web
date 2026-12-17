@@ -47,8 +47,22 @@ export function SetCard({ set, compact = false, detail, linkPrefix, hideOwner = 
     navigateWithSetMorph(linkRef.current, () => router.push(href));
   };
 
+  // Fetch the set page as soon as a pointer or focus lands on the card: the
+  // morph only plays when the page is ready within a few frames of the click,
+  // and a share page's set route is rendered per request.
+  const warmRoute = (): void => {
+    router.prefetch(href);
+  };
+
   return (
-    <Link ref={linkRef} href={href} onClick={handleClick} className={cardClassName}>
+    <Link
+      ref={linkRef}
+      href={href}
+      onClick={handleClick}
+      onPointerEnter={warmRoute}
+      onFocus={warmRoute}
+      className={cardClassName}
+    >
       <div className={styles.imageContainer} data-vt-image>
         <div className={styles.imageInner}>
           <SetImage
