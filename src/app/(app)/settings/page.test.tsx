@@ -31,13 +31,14 @@ describe('SettingsPage color mode', () => {
     const group = screen.getByRole('radiogroup', { name: 'Color Mode' });
     const radios = within(group).getAllByRole('radio');
     expect(radios).toHaveLength(3);
-    expect(within(group).getByRole('radio', { name: /system/i })).toBeChecked();
+    expect(within(group).getByRole('radio', { name: 'System' })).toBeChecked();
+    expect(screen.getByText('Follows your device settings.')).toBeInTheDocument();
   });
 
   it('applies the picked mode', async () => {
     render(<SettingsPage />);
 
-    await userEvent.click(screen.getByRole('radio', { name: /always use dark mode/i }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Dark' }));
 
     expect(mockSetTheme).toHaveBeenCalledWith('dark');
   });
