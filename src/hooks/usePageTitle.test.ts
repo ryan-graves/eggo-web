@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { usePageTitle } from './usePageTitle';
 
 describe('usePageTitle', () => {
@@ -24,6 +24,26 @@ describe('usePageTitle', () => {
     rerender({ title: 'Titanic' });
 
     expect(document.title).toBe('Titanic · Eggo');
+
+    unmount();
+
+    expect(document.title).toBe('Eggo - Lego Collection Manager');
+  });
+
+  it('takes the title back when the framework rewrites it', async () => {
+    const { unmount } = renderHook(() => usePageTitle('Bonsai Tree'));
+
+    // Next.js replaces the <title> element on a navigation.
+    await act(async () => {
+      document.querySelector('title')?.remove();
+      const fresh = document.createElement('title');
+      fresh.textContent = 'Eggo - Lego Collection Manager';
+      document.head.append(fresh);
+      await Promise.resolve();
+    });
+
+    expect(document.title).toBe('Bonsai Tree · Eggo');
+    expect(document.querySelectorAll('title')).toHaveLength(1);
 
     unmount();
 
