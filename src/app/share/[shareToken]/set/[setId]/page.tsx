@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { PublicCollectionProvider, usePublicCollection } from '@/hooks/usePublicCollection';
+import { usePublicCollection } from '@/hooks/usePublicCollection';
 import { PublicBanner } from '@/components/PublicBanner';
 import { Header } from '@/components/Header';
 import { STATUS_LABELS } from '@/components/StatusPicker';
@@ -204,12 +204,5 @@ function PublicSetDetailContent(): React.JSX.Element {
 }
 
 export default function PublicSetDetailPage(): React.JSX.Element {
-  const params = useParams();
-  const shareToken = params.shareToken as string;
-
-  return (
-    <PublicCollectionProvider shareToken={shareToken}>
-      <PublicSetDetailContent />
-    </PublicCollectionProvider>
-  );
+  return <PublicSetDetailContent />;
 }

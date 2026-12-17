@@ -26,6 +26,17 @@ function getPostHogProjectToken(): string {
   return process.env.POSTHOG_PROJECT_TOKEN ?? '';
 }
 
+/**
+ * The origin this build is served from, for absolute URLs in page metadata
+ * (link-preview images). Netlify sets `URL` to the site's main address and
+ * `DEPLOY_PRIME_URL` to the address of a deploy preview or branch deploy.
+ */
+function getSiteUrl(): string {
+  const netlifyUrl =
+    process.env.CONTEXT === 'production' ? process.env.URL : process.env.DEPLOY_PRIME_URL;
+  return netlifyUrl ?? process.env.URL ?? 'http://localhost:3000';
+}
+
 function getSupabaseHost(): string | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (!url) return null;
@@ -56,6 +67,7 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_APP_VERSION: getAppVersion(),
     NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: getPostHogProjectToken(),
+    NEXT_PUBLIC_SITE_URL: getSiteUrl(),
   },
   /**
    * `/sign-in` used to be the standalone auth surface, but the landing

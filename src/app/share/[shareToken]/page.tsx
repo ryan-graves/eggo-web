@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { useParams, usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { PublicCollectionProvider, usePublicCollection } from '@/hooks/usePublicCollection';
+import { usePublicCollection } from '@/hooks/usePublicCollection';
 import { resetScrollPosition, useScrollMemory } from '@/hooks/useScrollMemory';
 import { SetList } from '@/components/SetList';
 import { CollectionHome } from '@/components/CollectionHome';
@@ -197,12 +197,5 @@ function PublicCollectionContent(): React.JSX.Element {
 }
 
 export default function PublicCollectionPage(): React.JSX.Element {
-  const params = useParams();
-  const shareToken = params.shareToken as string;
-
-  return (
-    <PublicCollectionProvider shareToken={shareToken}>
-      <PublicCollectionContent />
-    </PublicCollectionProvider>
-  );
+  return <PublicCollectionContent />;
 }

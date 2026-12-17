@@ -30,6 +30,7 @@ import {
 import type { BricksetLinkStatus } from '@/types';
 import styles from './page.module.css';
 import { ButtonGlass } from '@/components/ButtonGlass';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 type Step = 'connect' | 'review' | 'importing' | 'done';
 
@@ -136,6 +137,7 @@ function ImportBricksetContent(): React.JSX.Element {
   const { navigateTo, navigateBack } = useNavigation();
   const { user } = useAuth();
   const { activeCollection, isInitializing } = useCollection();
+  usePageTitle('Import from Brickset');
 
   const collectionId = activeCollection?.id ?? '';
   const collectionName = activeCollection?.name ?? '';

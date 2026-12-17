@@ -15,6 +15,7 @@ import { LAST_BROWSE_PATH_KEY, useNavigation } from '@/hooks/useNavigation';
 import { SET_IMAGE_VT_NAME, SET_NAME_VT_NAME } from '@/lib/viewTransitions';
 import styles from './page.module.css';
 import { ButtonGlass } from '@/components/ButtonGlass';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 function SetDetailLoading(): React.JSX.Element {
   return (
@@ -36,6 +37,7 @@ function SetDetailContent(): React.JSX.Element {
 
   const setId = params.id as string;
   const set = sets.find((s) => s.id === setId);
+  usePageTitle(set?.name);
 
   // Prefetch the back navigation target for instant return
   useEffect(() => {

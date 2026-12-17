@@ -15,6 +15,7 @@ import { removeImageBackground } from '@/lib/image';
 import type { SetStatus, SetLookupResult, LegoSet } from '@/types';
 import styles from './page.module.css';
 import { ButtonGlass } from '@/components/ButtonGlass';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 type Step = 'lookup' | 'details';
 
@@ -40,6 +41,7 @@ function AddSetContent(): React.JSX.Element {
   const { router } = useNavigation();
   const { user } = useAuth();
   const { activeCollection, isInitializing } = useCollection();
+  usePageTitle('Add a set');
 
   const collectionId = activeCollection?.id ?? '';
   const availableOwners = useMemo(() => activeCollection?.owners ?? [], [activeCollection?.owners]);

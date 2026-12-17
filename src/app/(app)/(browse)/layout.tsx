@@ -15,6 +15,7 @@ import { LAST_BROWSE_PATH_KEY, useNavigation } from '@/hooks/useNavigation';
 import { resetScrollPosition, useScrollMemory } from '@/hooks/useScrollMemory';
 import styles from './page.module.css';
 import { ButtonGlass } from '@/components/ButtonGlass';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 interface CollectionLayoutProps {
   children: React.ReactNode;
@@ -80,6 +81,7 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
   const { navigateTo } = useNavigation();
   const { user } = useAuth();
   const { collections, activeCollection, setActiveCollection, sets, isInitializing, collectionsError, collectionsEverLoaded, setsError } = useCollection();
+  usePageTitle(activeCollection?.name);
   const [isPending, startTransition] = useTransition();
   const [pendingView, setPendingView] = useState<BrowseView | null>(null);
 

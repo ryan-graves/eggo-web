@@ -6,6 +6,7 @@ import { CreateCollection } from '@/components/CreateCollection';
 import { useCollection } from '@/hooks/useCollection';
 import { useNavigation } from '@/hooks/useNavigation';
 import styles from './page.module.css';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 /**
  * Creates an additional collection. The first-run flow renders
@@ -16,6 +17,7 @@ import styles from './page.module.css';
 export default function NewCollectionPage(): React.JSX.Element {
   const { navigateTo } = useNavigation();
   const { collections, isInitializing } = useCollection();
+  usePageTitle('New collection');
 
   const handleCreated = () => {
     toast.success('Collection created');

@@ -14,6 +14,7 @@ import { updateSet, deleteSet, refreshSetMetadata, updateCollection } from '@/li
 import type { LegoSet, SetStatus } from '@/types';
 import styles from './page.module.css';
 import { ButtonGlass } from '@/components/ButtonGlass';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 /** "Ryan", "Ryan and Alyssa", "Ryan, Alyssa, and Sam" */
 const OWNER_LIST_FORMAT = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
@@ -32,6 +33,7 @@ function EditSetContent(): React.JSX.Element {
 
   const setId = params.id as string;
   const set = sets.find((s) => s.id === setId);
+  usePageTitle(set ? `Edit ${set.name}` : undefined);
 
   const [currentSet, setCurrentSet] = useState<LegoSet | null>(set ?? null);
   const [name, setName] = useState(set?.name ?? '');

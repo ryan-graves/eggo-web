@@ -18,6 +18,7 @@ import type { BricksetLinkStatus, PublicViewSettings } from '@/types';
 import styles from './page.module.css';
 import { ButtonGlass } from '@/components/ButtonGlass';
 import { Switch } from '@/components/Switch';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 const DEFAULT_VIEW_SETTINGS: PublicViewSettings = {
   showOwner: true,
@@ -180,6 +181,7 @@ function InlineEditField({
 function CollectionSettingsContent(): React.JSX.Element {
   const { navigateBack, navigateTo } = useNavigation();
   const { activeCollection, isInitializing } = useCollection();
+  usePageTitle('Collection settings');
 
   // Sharing state, synced from the active collection.
   const [isPublicEnabled, setIsPublicEnabled] = useState(false);

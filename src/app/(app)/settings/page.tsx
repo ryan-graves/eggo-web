@@ -9,6 +9,7 @@ import { SegmentedControl, type SegmentedOption } from '@/components/SegmentedCo
 import { ANALYTICS_EXCLUDE_CLASS } from '@/lib/analytics';
 import type { ThemePreference } from '@/types';
 import styles from './page.module.css';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 const THEME_OPTIONS: readonly SegmentedOption<ThemePreference>[] = [
   {
@@ -47,6 +48,7 @@ const THEME_DESCRIPTIONS: Record<ThemePreference, string> = {
 function SettingsContent(): React.JSX.Element {
   const { user, signOut } = useAuth();
   const { theme, setTheme } = useTheme();
+  usePageTitle('Settings');
 
   const [isSigningOut, setIsSigningOut] = useState(false);
 
