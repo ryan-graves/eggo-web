@@ -202,6 +202,7 @@ function CollectionSettingsContent(): React.JSX.Element {
 
   useEffect(() => {
     if (!activeCollection) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Syncing the form from the collection when it loads or changes is intentional
     setIsPublicEnabled(activeCollection.isPublic ?? false);
     setViewSettings(activeCollection.publicViewSettings ?? DEFAULT_VIEW_SETTINGS);
     if (activeCollection.isPublic && activeCollection.publicShareToken) {

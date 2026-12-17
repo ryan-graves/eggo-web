@@ -318,7 +318,6 @@ export function HomeSectionsSheet({
   const prevIsOpen = useRef(false);
   useEffect(() => {
     if (isOpen && !prevIsOpen.current) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- Syncing draft from props when sheet opens is intentional
       setDraft(sections);
       setView('list');
     }

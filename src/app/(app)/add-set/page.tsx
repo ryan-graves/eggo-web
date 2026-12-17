@@ -86,6 +86,7 @@ function AddSetContent(): React.JSX.Element {
   // Initialize default owners when collection loads
   useEffect(() => {
     if (availableOwners.length > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Seeding the default owner once the collection arrives is intentional
       setSelectedOwners((prev) => (prev.length === 0 ? [availableOwners[0]] : prev));
     }
   }, [availableOwners]);
