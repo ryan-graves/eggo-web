@@ -1,7 +1,8 @@
 /*
- * Loading Utilities
+ * Page States
  *
  * .page-loading — a centered block for a page that has nothing to show yet.
+ * .page-message — a whole page that is only a message: not found, or an error.
  * .spinner      — the one indeterminate spinner.
  * Skeleton blocks use `.skeleton-shimmer` (globals.css).
  */
@@ -17,6 +18,54 @@
   font-size: var(--font-size-sm);
   color: var(--text-secondary);
   text-align: center;
+}
+
+.page-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--space-6);
+  text-align: center;
+}
+
+.page-message-mark {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-tight);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.page-message-title {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.page-message-text {
+  max-width: var(--max-width-form);
+  margin: 0;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.page-message-detail {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-tertiary);
+}
+
+.page-message-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
 }
 
 .spinner {
