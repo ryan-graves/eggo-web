@@ -1,4 +1,4 @@
-import sharp from 'sharp';
+import sharp, { type Sharp } from 'sharp';
 
 /**
  * Crop a background-removed image to the pixels that are actually there.
@@ -81,7 +81,7 @@ function cutoutFormat(detected: string | undefined): CutoutFormat {
   return detected === 'webp' ? 'webp' : 'png';
 }
 
-function encode(pipeline: sharp.Sharp, format: CutoutFormat): Promise<Buffer> {
+function encode(pipeline: Sharp, format: CutoutFormat): Promise<Buffer> {
   return format === 'webp'
     ? pipeline.webp({ quality: WEBP_QUALITY, alphaQuality: 100 }).toBuffer()
     : pipeline.png({ compressionLevel: 9, adaptiveFiltering: true }).toBuffer();
