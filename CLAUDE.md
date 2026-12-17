@@ -195,6 +195,10 @@ refactor: simplify auth flow         # refactoring → no bump
 
 ## AI Development Guidelines
 
+`AGENTS.md` is written by Next.js: `next dev` creates its marked blocks and rewrites them when the installed version changes their text, so it is committed as generated and never edited by hand (anything outside the markers is left alone). It is imported here so its guidance applies alongside this file:
+
+@AGENTS.md
+
 ### DO
 
 - Always run `npm run typecheck` after making changes
