@@ -21,6 +21,11 @@ export function resetScrollPosition(pathname: string): void {
   sessionStorage.setItem(`${SCROLL_POSITION_PREFIX}${pathname}`, '0');
 }
 
+function saveScrollPosition(pathname: string, key: string): void {
+  if (window.location.pathname !== pathname) return;
+  sessionStorage.setItem(`${SCROLL_POSITION_PREFIX}${key}`, String(window.scrollY));
+}
+
 /**
  * Remembers how far down each browse view is scrolled and restores it once per
  * mount, so returning from a set detail page (card click, header back, or the
@@ -30,11 +35,21 @@ export function resetScrollPosition(pathname: string): void {
  * router.push inside the morph transition and browser back never goes through
  * navigateTo. The pathname guard skips the scroll-to-top Next performs for
  * the page being navigated to, whose event can still reach this listener.
+ *
+ * A view can also take over a page that is already scrolled, with no scroll
+ * event to follow: the user scrolled while it was loading (the share page
+ * files those events under another key until its collection arrives), saving
+ * resumed after a pause, or the key changed and the page stayed put. Those
+ * moments record the current position themselves.
  */
 export function useScrollMemory(
   pathname: string,
   { paused, ready, key = pathname }: ScrollMemoryOptions
 ): void {
+  // Once per mount: switching between views while mounted (the Home/All Sets
+  // toggle) starts each view at the top instead.
+  const hasRestoredRef = useRef(false);
+
   useEffect(() => {
     if (paused) return;
     // This hook owns restoration for the history entry it is mounted on. Left
@@ -44,17 +59,15 @@ export function useScrollMemory(
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
     }
-    const saveScroll = (): void => {
-      if (window.location.pathname !== pathname) return;
-      sessionStorage.setItem(`${SCROLL_POSITION_PREFIX}${key}`, String(window.scrollY));
-    };
+    const saveScroll = (): void => saveScrollPosition(pathname, key);
+    // Only after the restore below has had its turn. Until then the stored
+    // value is the position to return to and the page is still at the top, so
+    // saving here would replace it with 0.
+    if (hasRestoredRef.current) saveScroll();
     window.addEventListener('scroll', saveScroll, { passive: true });
     return () => window.removeEventListener('scroll', saveScroll);
   }, [pathname, key, paused]);
 
-  // Once per mount: switching between views while mounted (the Home/All Sets
-  // toggle) starts each view at the top instead.
-  const hasRestoredRef = useRef(false);
   useEffect(() => {
     if (!ready || hasRestoredRef.current) return;
     hasRestoredRef.current = true;
@@ -62,6 +75,8 @@ export function useScrollMemory(
     const savedScroll = sessionStorage.getItem(`${SCROLL_POSITION_PREFIX}${key}`);
     if (savedScroll) {
       window.scrollTo({ top: parseInt(savedScroll, 10), behavior: 'instant' });
+    } else if (!paused && window.scrollY > 0) {
+      saveScrollPosition(pathname, key);
     }
-  }, [key, ready]);
+  }, [pathname, key, paused, ready]);
 }
