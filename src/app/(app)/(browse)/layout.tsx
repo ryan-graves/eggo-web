@@ -104,11 +104,14 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
   // skeleton shrinks the page and would record a clamped position.
   useScrollMemory(pathname, { paused: isPending, ready: !isInitializing });
 
-  // Prefetch sibling routes for instant navigation
+  // Prefetch the routes reachable from here, for instant navigation: a route
+  // transition only plays for a route that is ready within a few frames.
   useEffect(() => {
     router.prefetch('/home');
     router.prefetch('/all');
     router.prefetch('/settings');
+    router.prefetch('/add-set');
+    router.prefetch('/collection-settings');
   }, [router]);
 
   // Prefetch all set detail routes and preload images for instant navigation
@@ -157,7 +160,17 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
   };
 
   const avatarLink = user?.user_metadata?.avatar_url ? (
-    <Link href="/settings" className={styles.avatarLink}>
+    <Link
+      href="/settings"
+      className={styles.avatarLink}
+      onClick={(event) => {
+        // Plain clicks go through navigateTo for the route transition; a
+        // modified click (new tab, new window) is left to the link.
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        navigateTo('/settings');
+      }}
+    >
       <Image
         src={user.user_metadata?.avatar_url}
         alt=""

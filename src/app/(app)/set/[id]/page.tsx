@@ -1,11 +1,11 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect } from 'react';
 import { useParams } from 'next/navigation';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useCollection } from '@/hooks/useCollection';
 import { Header } from '@/components/Header';
+import { SetHeroImage } from '@/components/SetHeroImage';
 import { StatusControl } from '@/components/StatusControl';
 import { formatDateForDisplay } from '@/lib/date';
 import { formatUsd, getMarketValue } from '@/lib/pricing';
@@ -33,18 +33,19 @@ function SetDetailContent(): React.JSX.Element {
   const params = useParams();
   const { navigateTo, router } = useNavigation();
   const { sets, isInitializing, isSwitchingCollection } = useCollection();
-  const [imageLoaded, setImageLoaded] = useState(false);
 
   const setId = params.id as string;
   const set = sets.find((s) => s.id === setId);
   usePageTitle(set?.name);
 
-  // Prefetch the back navigation target for instant return
+  // Prefetch where this page leads (back to the list, on to the edit form)
+  // for instant navigation
   useEffect(() => {
     const lastBrowsePath =
       typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(LAST_BROWSE_PATH_KEY) : null;
     router.prefetch(lastBrowsePath || '/home');
-  }, [router]);
+    router.prefetch(`/set/${setId}/edit`);
+  }, [router, setId]);
 
   const openEdit = () => {
     navigateTo(`/set/${setId}/edit`);
@@ -169,24 +170,7 @@ function SetDetailContent(): React.JSX.Element {
             style={{ viewTransitionName: SET_IMAGE_VT_NAME }}
           >
             <div className={styles.imageContainer}>
-              {imageUrl ? (
-                <>
-                  {!imageLoaded && (
-                    <div className={`${styles.imageSkeleton} skeleton-shimmer`} />
-                  )}
-                  <Image
-                    src={imageUrl}
-                    alt={set.name}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 400px"
-                    className={`${styles.image} ${imageLoaded ? styles.imageLoaded : ''}`}
-                    priority
-                    onLoad={() => setImageLoaded(true)}
-                  />
-                </>
-              ) : (
-                <div className={styles.placeholder}>No Image</div>
-              )}
+              <SetHeroImage setId={set.id} src={imageUrl} alt={set.name} />
             </div>
           </div>
 

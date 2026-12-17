@@ -1,15 +1,18 @@
 'use client';
 
-import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import Image from 'next/image';
 import Link from 'next/link';
 import { usePublicCollection } from '@/hooks/usePublicCollection';
 import { PublicBanner } from '@/components/PublicBanner';
 import { Header } from '@/components/Header';
+import { SetHeroImage } from '@/components/SetHeroImage';
 import { STATUS_LABELS } from '@/components/StatusPicker';
 import { formatDateForDisplay } from '@/lib/date';
-import { SET_IMAGE_VT_NAME, SET_NAME_VT_NAME } from '@/lib/viewTransitions';
+import {
+  SET_IMAGE_VT_NAME,
+  SET_NAME_VT_NAME,
+  navigateWithTransition,
+} from '@/lib/viewTransitions';
 import styles from './page.module.css';
 import { ButtonGlass } from '@/components/ButtonGlass';
 
@@ -17,7 +20,7 @@ function PublicSetDetailContent(): React.JSX.Element {
   const params = useParams();
   const router = useRouter();
   const { collection, sets, isLoading, error, shareToken } = usePublicCollection();
-  const [imageLoaded, setImageLoaded] = useState(false);
+  const goBack = (): void => navigateWithTransition('back', () => router.back());
 
   const setId = params.setId as string;
   const set = sets.find((s) => s.id === setId);
@@ -25,7 +28,7 @@ function PublicSetDetailContent(): React.JSX.Element {
   if (isLoading) {
     return (
       <div className={styles.page}>
-        <Header variant="detail" onBack={() => router.back()} />
+        <Header variant="detail" onBack={goBack} />
         <div className="page-loading" role="status">
           <span className="spinner" aria-hidden="true" />
           Loading set…
@@ -52,7 +55,7 @@ function PublicSetDetailContent(): React.JSX.Element {
   if (!set) {
     return (
       <div className={styles.page}>
-        <Header variant="detail" onBack={() => router.push(`/share/${shareToken}`)} />
+        <Header variant="detail" onBack={() => navigateWithTransition('back', () => router.push(`/share/${shareToken}`))} />
         <div className={styles.notFound}>
           <h1>Set Not Found</h1>
           <p>The set you&apos;re looking for doesn&apos;t exist or has been removed.</p>
@@ -115,7 +118,7 @@ function PublicSetDetailContent(): React.JSX.Element {
 
   return (
     <div className={styles.page}>
-      <Header variant="detail" title={set.name} onBack={() => router.back()} />
+      <Header variant="detail" title={set.name} onBack={goBack} />
 
       <main className={styles.main}>
         <div className={styles.content}>
@@ -124,24 +127,7 @@ function PublicSetDetailContent(): React.JSX.Element {
             style={{ viewTransitionName: SET_IMAGE_VT_NAME }}
           >
             <div className={styles.imageContainer}>
-              {imageUrl ? (
-                <>
-                  {!imageLoaded && (
-                    <div className={`${styles.imageSkeleton} skeleton-shimmer`} />
-                  )}
-                  <Image
-                    src={imageUrl}
-                    alt={set.name}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 400px"
-                    className={`${styles.image} ${imageLoaded ? styles.imageLoaded : ''}`}
-                    priority
-                    onLoad={() => setImageLoaded(true)}
-                  />
-                </>
-              ) : (
-                <div className={styles.placeholder}>No Image</div>
-              )}
+              <SetHeroImage setId={set.id} src={imageUrl} alt={set.name} />
             </div>
           </div>
 

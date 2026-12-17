@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { SCROLL_POSITION_PREFIX } from '@/hooks/useNavigation';
 
 interface ScrollMemoryOptions {
@@ -53,9 +53,12 @@ export function useScrollMemory(
   }, [pathname, key, paused]);
 
   // Once per mount: switching between views while mounted (the Home/All Sets
-  // toggle) starts each view at the top instead.
+  // toggle) starts each view at the top instead. A layout effect, so the
+  // position is in place before the page is painted, and before a route
+  // transition captures it (a card has to be where it will rest for a set's
+  // picture to settle back into it).
   const hasRestoredRef = useRef(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!ready || hasRestoredRef.current) return;
     hasRestoredRef.current = true;
 

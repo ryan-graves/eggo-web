@@ -38,7 +38,7 @@ const STAGE_MIN_DURATION: Record<ImageProcessingStage, number> = {
 };
 
 function AddSetContent(): React.JSX.Element {
-  const { router } = useNavigation();
+  const { historyBack } = useNavigation();
   const { user } = useAuth();
   const { activeCollection, isInitializing } = useCollection();
   usePageTitle('Add a set');
@@ -136,7 +136,7 @@ function AddSetContent(): React.JSX.Element {
   };
 
   const handleClose = () => {
-    router.back();
+    historyBack();
   };
 
   const transitionStep = (callback: () => void, direction: 'forward' | 'back'): void => {
@@ -330,7 +330,7 @@ function AddSetContent(): React.JSX.Element {
         dataSourceId: lookupResult.sourceId,
       });
 
-      router.back();
+      historyBack();
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to add set';
       setSubmitError('Could not add the set. Please try again.');

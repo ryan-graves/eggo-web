@@ -176,6 +176,51 @@ img {
 }
 
 /* ======================================
+   Route transitions (lib/viewTransitions.ts)
+   ====================================== */
+
+/* The page fades through: the old one is gone before the new one is fully in,
+   so two layouts never sit on top of each other at full strength. Going back
+   is a little quicker than going in. The keyframes are defined below. */
+html[data-vt-nav]::view-transition-old(root) {
+  animation: vt-fade-out 120ms ease-out both;
+}
+
+html[data-vt-nav]::view-transition-new(root) {
+  animation: vt-fade-in 220ms ease-out 60ms both;
+}
+
+html[data-vt-nav="back"]::view-transition-old(root) {
+  animation-duration: 100ms;
+}
+
+html[data-vt-nav="back"]::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-delay: 40ms;
+}
+
+/* A set's picture and name travel between its card and its detail page. */
+::view-transition-group(active-set-image),
+::view-transition-group(active-set-name) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+html[data-vt-nav="back"]::view-transition-group(active-set-image),
+html[data-vt-nav="back"]::view-transition-group(active-set-name) {
+  animation-duration: 320ms;
+}
+
+/* The name is set at different sizes on the card and the page. Keep each
+   snapshot's own proportions while the box between them resizes, instead of
+   stretching the text to fit it. */
+::view-transition-old(active-set-name),
+::view-transition-new(active-set-name) {
+  width: auto;
+  height: 100%;
+}
+
+/* ======================================
    Add Set form: step view transitions
    ====================================== */
 

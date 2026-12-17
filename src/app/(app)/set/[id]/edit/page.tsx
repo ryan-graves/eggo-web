@@ -21,7 +21,7 @@ const OWNER_LIST_FORMAT = new Intl.ListFormat('en', { style: 'long', type: 'conj
 
 function EditSetContent(): React.JSX.Element {
   const params = useParams();
-  const { navigateBack, router } = useNavigation();
+  const { navigateBack, historyBack } = useNavigation();
   const {
     sets,
     collections,
@@ -188,7 +188,7 @@ function EditSetContent(): React.JSX.Element {
         toast.success(`Set moved to ${destination.name}`);
       }
 
-      router.back();
+      historyBack();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update set');
     } finally {
@@ -532,7 +532,7 @@ function EditSetContent(): React.JSX.Element {
             <div className={styles.footerRight}>
               <button
                 type="button"
-                onClick={() => router.back()}
+                onClick={historyBack}
                 className="btn-default btn-secondary"
                 disabled={isBusy}
               >

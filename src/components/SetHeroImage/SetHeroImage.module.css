@@ -1,0 +1,50 @@
+/* Fill and shimmer come from the global `.skeleton-shimmer`; the doubled
+   class holds the larger radius against that class's own. */
+.skeleton.skeleton {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+}
+
+.image {
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+}
+
+.imageLoaded {
+  opacity: 1;
+}
+
+/* The card's picture, standing in until the full-size one has loaded. */
+.preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity var(--transition-normal);
+}
+
+.previewDone {
+  opacity: 0;
+}
+
+/* The empty state keeps a soft frame of its own, since the picture itself has
+   none, so "No Image" reads as a deliberate placeholder, not stray text. */
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background-color: var(--control-fill);
+  border: 1px solid var(--control-rim);
+  border-radius: var(--radius-lg);
+
+  /* Match the empty-state tone of the rest of the catalog: a display-scale
+     headline rather than a plain-text label. */
+  font-family: var(--font-radio-canada-big), system-ui, sans-serif;
+  font-size: var(--font-size-xl);
+  color: var(--text-tertiary);
+}

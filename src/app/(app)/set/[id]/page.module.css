@@ -63,43 +63,6 @@
   aspect-ratio: 1 / 1;
 }
 
-/* Fill and shimmer come from the global `.skeleton-shimmer`; scoped under
-   the container so the larger radius holds against that class's own. */
-.imageContainer .imageSkeleton {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-lg);
-}
-
-.image {
-  object-fit: contain;
-  opacity: 0;
-  transition: opacity var(--transition-normal);
-}
-
-.imageLoaded {
-  opacity: 1;
-}
-
-/* The empty state keeps a soft frame of its own now that the image itself
-   has none, so "No Image" reads as a deliberate placeholder, not stray text. */
-.placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  background-color: var(--control-fill);
-  border: 1px solid var(--control-rim);
-  border-radius: var(--radius-lg);
-
-  /* Match the empty-state tone of the rest of the catalog: a display-scale
-     headline rather than a plain-text label. */
-  font-family: var(--font-radio-canada-big), system-ui, sans-serif;
-  font-size: var(--font-size-xl);
-  color: var(--text-tertiary);
-}
-
 /* ---- Details column -------------------------------------------------- */
 
 .details {
