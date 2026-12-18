@@ -70,29 +70,66 @@
 }
 
 .spinner {
+  --spinner-color: var(--interactive-primary);
+  --spinner-track: var(--control-fill-hover);
+  --spinner-stroke: var(--border-width-thick);
+
   flex-shrink: 0;
   width: var(--size-button-icon-sm);
   height: var(--size-button-icon-sm);
-  border: var(--border-width-thick) solid var(--control-fill-hover);
-  border-top-color: var(--interactive-primary);
   border-radius: var(--radius-full);
+
+  /* A comet on a faint track: an arc that fades out behind a rounded head.
+     The arc is a conic gradient ending at twelve o'clock, the head's round
+     end a dot centered on the stroke there. A spinner on a filled control
+     sets `--spinner-color` and `--spinner-track` for that fill. */
+  background:
+    radial-gradient(
+      circle at 50% calc(var(--spinner-stroke) / 2),
+      var(--spinner-color) calc(var(--spinner-stroke) / 2 - 0.5px),
+      transparent calc(var(--spinner-stroke) / 2)
+    ),
+    conic-gradient(transparent 0.2turn, var(--spinner-color) 1turn) var(--spinner-track);
+
+  /* Cut down to a ring. A mask only reads alpha: any opaque color does. */
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--spinner-stroke) - 0.5px),
+    var(--spinner-color) calc(100% - var(--spinner-stroke))
+  );
 }
 
 .spinner-sm {
+  --spinner-stroke: var(--border-width-medium);
+
   width: var(--size-icon-sm);
   height: var(--size-icon-sm);
-  border-width: var(--border-width-medium);
 }
 
+/* It turns with a little give (quicker through the middle of each turn than
+   at its ends) so it reads as something moving, not a clock hand. */
 @media (prefers-reduced-motion: no-preference) {
   .spinner {
-    animation: spinner-turn var(--duration-spin) linear infinite;
+    animation: spinner-turn var(--duration-spin) var(--ease-spin) infinite;
+  }
+}
+
+/* Reduced motion keeps what is not movement: it breathes instead of turning. */
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: spinner-breathe var(--duration-breathe) ease-in-out infinite alternate;
   }
 }
 
 @keyframes spinner-turn {
   to {
     rotate: 360deg;
+  }
+}
+
+@keyframes spinner-breathe {
+  to {
+    opacity: var(--opacity-disabled);
   }
 }
 

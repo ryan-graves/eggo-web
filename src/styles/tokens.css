@@ -117,7 +117,8 @@
   --duration-normal: 200ms;
   --duration-slow: 300ms;
   --duration-slower: 500ms;
-  --duration-spin: 800ms;
+  --duration-spin: 900ms;
+  --duration-breathe: 1.2s;
   --duration-sheen: 2.4s;
   --duration-progress: 2s;
 
@@ -131,6 +132,7 @@
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-vaul: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spin: cubic-bezier(0.5, 0.2, 0.5, 0.8);
 
   /* Scale steps for press and hover feedback on cards */
   --scale-press: 0.98;

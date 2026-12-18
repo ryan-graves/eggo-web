@@ -78,11 +78,12 @@
 /* Inverse tones: the shared spinner is drawn for the page, and this one sits
    on the primary fill. */
 .lookupButton .lookupButtonSpinner {
+  --spinner-color: var(--text-inverse);
+  --spinner-track: var(--interactive-primary-hover);
+
   position: absolute;
   inset: 0;
   margin: auto;
-  border-color: var(--interactive-primary-hover);
-  border-top-color: var(--text-inverse);
 }
 
 /* Duplicate warning */
