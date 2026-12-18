@@ -250,7 +250,7 @@ Groups of Lego sets (e.g., "The Graves Collection")
 - The active collection is remembered per user in localStorage (`eggo_active_collection:<userId>`, helpers in `src/lib/activeCollection.ts`). The remembered one wins on load; if it's gone, the newest collection is used.
 - A set is moved from the edit page's Collection field (shown with two or more collections). The set keeps its owners: any owner tag the destination lacks is appended to the destination's `owners` first (`updateCollection`), then one `updateSet` call writes `collection_id` with the other edits, and the app switches the active collection to the destination.
 - RLS requires membership of both collections for a move (`USING` on the old row, `WITH CHECK` on the new). `updateSet` throws when no row comes back, so an RLS-hidden update can't fail silently.
-- The source collection's realtime channel does not fire for a move (the `collection_id=eq.X` filter is evaluated against the new row), so the source list refreshes on the next switch to it.
+- The source collection's realtime channel does not fire for a move (the `collection_id=eq.X` filter is evaluated against the new row), so a move made on another device shows in the source list on the next switch to it. A move made in this browser leaves the source list at once (see [Schema, RLS, and Realtime](#schema-rls-and-realtime)).
 - The remembered Brickset account is per user, so "Sync from Brickset" imports into whichever collection is active.
 
 ### Sets
@@ -400,7 +400,10 @@ RLS policy summary:
 
 The browser uses the publishable key and is fully constrained by RLS. The server routes that need the secret key (`/api/collections` for member insert during create, `/api/remove-background` for Storage uploads, `/api/brickset/collection` to verify the caller before spending Brickset quota) use `getAdminClient()` with `SUPABASE_SECRET_KEY` and verify the caller's JWT explicitly.
 
-Realtime is wired via `postgres_changes` channels in the data hooks — subscriptions trigger a refetch rather than patching local state.
+Realtime is wired via `postgres_changes` channels in the data hooks — subscriptions trigger a refetch rather than patching local state. It is how changes made elsewhere (another device, another member) arrive, and nothing more: the app never waits on it to show the user's own change.
+
+- **Sets update locally first.** `createSet`, `updateSet`, `deleteSet`, and `refreshSetMetadata` (`src/lib/supabase/sets.ts`) report each successful write to every live `subscribeToSetsForCollection` list, which applies it at once (a new set at the front, an updated one in place, a deleted or moved-away one removed) and then refetches to confirm. Any new write to `sets` must go through these functions or report the same way, or the browse views stay stale until realtime catches up, which for a delete is never. A fetch that was in flight when a local change landed is discarded and repeated, since its snapshot may predate the change.
+- **Deletes made elsewhere aren't heard.** Supabase doesn't apply a row filter to DELETE events, and a deleted row's old record holds only its primary key, so the `collection_id=eq.X` listener never hears one. A listener with no filter would, but it is sent the id of every set deleted in any collection (RLS can't be checked against a row that is gone), so there isn't one. A set deleted on another device or by another member leaves the list at the next fetch: another change to the collection, a collection switch, or a reload.
 
 ### Analytics (PostHog)
 
