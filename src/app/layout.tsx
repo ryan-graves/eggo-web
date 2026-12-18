@@ -12,9 +12,19 @@ const radioCanadaBig = Radio_Canada_Big({
   variable: '--font-radio-canada-big',
 });
 
+const SITE_TITLE = 'Eggo - Lego Collection Manager';
+const SITE_DESCRIPTION = 'Track and manage your Lego set collection';
+
 export const metadata: Metadata = {
-  title: 'Eggo - Lego Collection Manager',
-  description: 'Track and manage your Lego set collection',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
+  title: { default: SITE_TITLE, template: '%s · Eggo' },
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: 'website',
+    siteName: 'Eggo',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export const viewport: Viewport = {

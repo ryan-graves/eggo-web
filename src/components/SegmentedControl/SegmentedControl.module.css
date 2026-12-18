@@ -1,0 +1,131 @@
+/* The track is a content-layer control: translucent fill, hairline rim, lit
+   top edge. `position` and `isolation` are what the lens canvas (GlassLens)
+   needs from its container; the library's own injected rule for them sits in
+   a cascade layer, so they're stated here. */
+.control {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  height: var(--button-height-default);
+
+  /* The rim is 1px inside the box (see ::after), so the pill keeps a
+     `--space-1` gap from it. */
+  padding: calc(var(--space-1) + 1px);
+  background-color: var(--control-fill);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-control);
+}
+
+/* The rim is a pseudo-element, not a border on the track. GlassLens measures
+   the options from the track's border edge but is positioned from its padding
+   edge, so any border width on the track draws the landed lens (pill and
+   labels) that far down and right of the real pill until it hands back. */
+.control::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--control-rim);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-3);
+  border: none;
+  background: none;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.option:hover,
+.option[aria-checked='true'] {
+  color: var(--text-primary);
+}
+
+/* The selected pill: one tonal step lighter than the track in both modes, so
+   it reads as raised. GlassLens reads its color and corners for the lens and
+   ignores alpha, so the fill has to be opaque (the translucent control fills
+   would travel as solid white): `--control-raised`. It has no rim or lit edge
+   of its own: the lens lands as a flat pill of this color and size, and
+   anything more here would pop in as it hands back (a border reads as the
+   pill shrinking). A control that sits on a filled surface (a row in a sheet)
+   sets `--segmented-pill` to `--control-raised-on-fill`, or the pill is
+   darker than its track in dark mode. */
+.pill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--segmented-pill, var(--control-raised));
+  border-radius: var(--radius-full);
+}
+
+.label {
+  position: relative;
+  z-index: var(--z-above);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.label svg {
+  flex-shrink: 0;
+}
+
+/* While the lens is on screen it stands in for the pill, and the selected
+   label reads as unselected so it stays legible under clear glass. */
+.control[data-glass-moving] .pill {
+  opacity: 0;
+}
+
+.control[data-glass-moving] .option {
+  transition: none;
+}
+
+.control[data-glass-traveling] .option[aria-checked='true'] {
+  color: var(--text-secondary);
+}
+
+/* Small: a 32px segment for use inside a row. */
+.small {
+  height: auto;
+  padding: calc(var(--space-0-5) + 1px);
+}
+
+.small .option {
+  min-height: var(--button-height-small);
+  padding: 0 var(--space-2);
+}
+
+.equalWidth .option {
+  flex: 1;
+  min-width: 0;
+  justify-content: center;
+}
+
+/* Phones: the default size is the same 44px as the buttons beside it
+   (`.btn-default`); the small size keeps its look and reaches the 44px
+   touch target with an invisible hit area. */
+@media (max-width: 640px) {
+  .control:not(.small) {
+    height: var(--size-touch-target);
+  }
+
+  .small .option::after {
+    content: '';
+    position: absolute;
+    inset: calc((100% - var(--size-touch-target)) / 2) 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .control:not(.small) .option {
+    padding: 0 var(--space-2);
+  }
+}

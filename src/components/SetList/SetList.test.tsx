@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { SetList } from './SetList';
+import { resolveSection } from '@/components/CollectionHome/sectionRegistry';
 import { ALL_SETS_QUERY_KEY } from '@/hooks/useNavigation';
 import type { LegoSet } from '@/types';
 
@@ -75,6 +76,12 @@ const sets: LegoSet[] = [
 
 const OWNERS = ['Ryan', 'Alyssa'];
 
+/** Picks an option from one of the filter bar's menus, the way a click would. */
+function choose(picker: string, option: string): void {
+  fireEvent.click(screen.getByRole('combobox', { name: picker }));
+  fireEvent.click(screen.getByRole('option', { name: option }));
+}
+
 function renderedNames(): string[] {
   return screen.getAllByRole('article').map((el) => el.textContent);
 }
@@ -107,10 +114,22 @@ describe('SetList stats line', () => {
   it('shows the selection against the collection when a filter is active', () => {
     renderList();
 
-    fireEvent.change(screen.getByDisplayValue('All Owners'), { target: { value: 'Ryan' } });
+    choose('Owner', 'Ryan');
 
     expect(screen.getByText('2 of 3 sets')).toBeInTheDocument();
     expect(screen.getByText('500 of 600 pieces')).toBeInTheDocument();
+  });
+
+  it('marks a picker as active only while its filter is applied', () => {
+    renderList();
+
+    const owner = screen.getByRole('combobox', { name: 'Owner' });
+    expect(owner).not.toHaveAttribute('data-active');
+
+    choose('Owner', 'Ryan');
+
+    expect(owner).toHaveAttribute('data-active');
+    expect(screen.getByRole('combobox', { name: 'Theme' })).not.toHaveAttribute('data-active');
   });
 
   it('treats a search as a selection too', () => {
@@ -161,7 +180,7 @@ describe('SetList collection value', () => {
   it('totals only the visible sets when a filter is active', () => {
     renderList({ sets: pricedSets, showValue: true });
 
-    fireEvent.change(screen.getByDisplayValue('All Owners'), { target: { value: 'Ryan' } });
+    choose('Owner', 'Ryan');
 
     expect(screen.getByText('$180 of $229 est. market value')).toBeInTheDocument();
   });
@@ -205,8 +224,8 @@ describe('SetList URL state', () => {
     renderList();
 
     expect(renderedNames()).toEqual(['Castle Keep', 'Apple Orchard']);
-    expect(screen.getByDisplayValue('Ryan')).toBeInTheDocument();
-    expect(screen.getByDisplayValue('Piece Count')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Owner' })).toHaveTextContent('Ryan');
+    expect(screen.getByRole('combobox', { name: 'Sort' })).toHaveTextContent('Piece Count');
   });
 
   it('reads the search query from the URL', () => {
@@ -290,8 +309,8 @@ describe('SetList URL state', () => {
     const pushState = jest.spyOn(window.history, 'pushState');
     renderList();
 
-    fireEvent.change(screen.getByDisplayValue('All Owners'), { target: { value: 'Ryan' } });
-    fireEvent.change(screen.getByLabelText('Sort'), { target: { value: 'name' } });
+    choose('Owner', 'Ryan');
+    choose('Sort', 'Name');
     fireEvent.click(screen.getByLabelText('Sort ascending'));
     fireEvent.change(screen.getAllByPlaceholderText('Search sets...')[1], {
       target: { value: 'ap' },
@@ -307,15 +326,15 @@ describe('SetList URL state', () => {
     window.history.replaceState(null, '', `/all?${mockSearch}`);
     renderList();
 
-    fireEvent.change(screen.getByDisplayValue('Unopened'), { target: { value: 'all' } });
+    choose('Status', 'All Status');
 
     expect(currentUrl()).toBe('/all?theme=City');
   });
 
   it('remembers the last query so a bare /all restores it', () => {
     const { unmount } = renderList();
-    fireEvent.change(screen.getByLabelText('Sort'), { target: { value: 'name' } });
-    fireEvent.change(screen.getByDisplayValue('All Owners'), { target: { value: 'Alyssa' } });
+    choose('Sort', 'Name');
+    choose('Owner', 'Alyssa');
     expect(sessionStorage.getItem(ALL_SETS_QUERY_KEY)).toBe('owner=Alyssa&sort=name');
     unmount();
 
@@ -344,7 +363,7 @@ describe('SetList URL state', () => {
     renderList();
     expect(renderedNames()).toEqual(['Boat House']);
 
-    fireEvent.change(screen.getByDisplayValue('Alyssa'), { target: { value: 'all' } });
+    choose('Owner', 'All Owners');
 
     expect(currentUrl()).toBe('/all');
     expect(sessionStorage.getItem(ALL_SETS_QUERY_KEY)).toBe('');
@@ -356,10 +375,98 @@ describe('SetList URL state', () => {
     sessionStorage.setItem(ALL_SETS_QUERY_KEY, 'owner=Alyssa');
 
     render(<SetList sets={sets} availableOwners={OWNERS} linkPrefix="/share/abc123/set" />);
-    fireEvent.change(screen.getByDisplayValue('All Owners'), { target: { value: 'Ryan' } });
+    choose('Owner', 'Ryan');
 
     expect(renderedNames()).toEqual(['Castle Keep', 'Apple Orchard']);
     expect(currentUrl()).toBe('/share/abc123');
     expect(sessionStorage.getItem(ALL_SETS_QUERY_KEY)).toBe('owner=Alyssa');
+  });
+});
+
+describe('SetList initialQuery', () => {
+  beforeEach(() => {
+    mockPathname = '/share/abc123';
+    mockSearch = '';
+    sessionStorage.clear();
+    window.history.replaceState(null, '', '/share/abc123');
+  });
+
+  it('starts from the given query without touching the URL or session', () => {
+    render(
+      <SetList sets={sets} availableOwners={OWNERS} initialQuery="status=assembled&sort=name&dir=asc" />
+    );
+
+    expect(renderedNames()).toEqual(['Apple Orchard']);
+    expect(screen.getByRole('combobox', { name: 'Status' })).toHaveTextContent('Assembled');
+    expect(currentUrl()).toBe('/share/abc123');
+    expect(sessionStorage.getItem(ALL_SETS_QUERY_KEY)).toBeNull();
+  });
+
+  it('is only a starting point: the filters stay the reader\u2019s to change', () => {
+    render(<SetList sets={sets} availableOwners={OWNERS} initialQuery="status=assembled" />);
+
+    choose('Status', 'All Status');
+
+    expect(renderedNames()).toEqual(['Castle Keep', 'Boat House', 'Apple Orchard']);
+  });
+
+  it('yields to the URL on /all', () => {
+    mockPathname = '/all';
+    mockSearch = 'owner=Alyssa';
+    window.history.replaceState(null, '', '/all?owner=Alyssa');
+
+    renderList({ initialQuery: 'status=assembled' });
+
+    expect(renderedNames()).toEqual(['Boat House']);
+  });
+
+  // A home section's "View All" promises the same sets in the same order.
+  it.each(['recently_added', 'largest', 'smallest'] as const)(
+    'lists the %s home section in the section\u2019s own order',
+    (type) => {
+      const section = resolveSection({ type })!;
+      // Ties and an out-of-order input, so the order is the sort's doing.
+      const mixed = [
+        ...sets,
+        makeSet({ id: 'd', name: 'Dune Buggy', pieceCount: 200, dateReceived: '2022-01-01' }),
+        makeSet({ id: 'e', name: 'Eagle Nest', pieceCount: 50, dateReceived: '2024-06-01' }),
+      ];
+
+      render(<SetList sets={mixed} availableOwners={OWNERS} initialQuery={section.viewAllFilter} />);
+
+      expect(renderedNames()).toEqual(section.getSets(mixed).map((set) => set.name));
+    }
+  );
+
+  it.each(['asc', 'desc'] as const)(
+    'lists sets with no piece count last when sorting by piece count %s',
+    (dir) => {
+      const mixed = [makeSet({ id: 'n', name: 'No Count', pieceCount: null }), ...sets];
+
+      render(
+        <SetList sets={mixed} availableOwners={OWNERS} initialQuery={`sort=pieceCount&dir=${dir}`} />
+      );
+
+      expect(renderedNames().at(-1)).toBe('No Count');
+    }
+  );
+});
+
+describe('SetList row memory', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    window.history.replaceState(null, '', '/all');
+  });
+
+  it('remembers where its rows sit when the page is left', () => {
+    renderList();
+
+    window.dispatchEvent(new Event('pagehide'));
+
+    const stored = sessionStorage.getItem(`eggo_grid_rows:${window.location.pathname}`);
+    expect(JSON.parse(stored ?? 'null')).toMatchObject({
+      scrollY: window.scrollY,
+      width: window.innerWidth,
+    });
   });
 });

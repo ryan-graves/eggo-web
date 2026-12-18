@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { SetCard } from './SetCard';
 import type { LegoSet } from '@/types';
 
@@ -22,18 +22,22 @@ jest.mock('next/link', () => ({
       href: string;
       className?: string;
       onClick?: (e: React.MouseEvent) => void;
+      onPointerEnter?: () => void;
+      onFocus?: () => void;
     }
-  >(function MockLink({ children, href, onClick }, ref) {
+  >(function MockLink({ children, href, onClick, onPointerEnter, onFocus }, ref) {
     return (
-      <a ref={ref} href={href} onClick={onClick}>
+      <a ref={ref} href={href} onClick={onClick} onPointerEnter={onPointerEnter} onFocus={onFocus}>
         {children}
       </a>
     );
   }),
 }));
 
+const mockPrefetch = jest.fn();
+
 jest.mock('next/navigation', () => ({
-  useRouter: () => ({ push: jest.fn(), prefetch: jest.fn() }),
+  useRouter: () => ({ push: jest.fn(), prefetch: mockPrefetch }),
 }));
 
 const mockSet: LegoSet = {
@@ -67,16 +71,15 @@ describe('SetCard', () => {
   it('renders set image when available', () => {
     render(<SetCard set={mockSet} />);
 
-    const image = screen.getByRole('img');
+    const image = screen.getByRole('img', { name: 'Millennium Falcon' });
     expect(image).toHaveAttribute('src', 'https://example.com/falcon.jpg');
-    expect(image).toHaveAttribute('alt', 'Millennium Falcon');
   });
 
   it('renders placeholder when no image', () => {
     const setWithoutImage = { ...mockSet, imageUrl: null };
     render(<SetCard set={setWithoutImage} />);
 
-    expect(screen.getByText('No Image')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'No image' })).toBeInTheDocument();
   });
 
   it('prefers custom image over default image', () => {
@@ -88,6 +91,25 @@ describe('SetCard', () => {
 
     const image = screen.getByRole('img');
     expect(image).toHaveAttribute('src', 'https://example.com/custom.jpg');
+  });
+
+  it('flags a set whose image has not been processed, for the owner', () => {
+    render(<SetCard set={mockSet} />);
+
+    expect(screen.getByRole('img', { name: 'Missing processed image' })).toBeInTheDocument();
+  });
+
+  it('does not flag a set that has a processed image', () => {
+    render(<SetCard set={{ ...mockSet, customImageUrl: 'https://example.com/custom.jpg' }} />);
+
+    expect(screen.queryByRole('img', { name: 'Missing processed image' })).not.toBeInTheDocument();
+  });
+
+  it('never shows the missing-image flag on a public page', () => {
+    render(<SetCard set={mockSet} linkPrefix="/share/abc123/set" />);
+
+    expect(screen.queryByRole('img', { name: 'Missing processed image' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/share/abc123/set/set-1');
   });
 
   it('renders status label', () => {
@@ -126,6 +148,15 @@ describe('SetCard', () => {
 
     const link = screen.getByRole('link');
     expect(link).toHaveAttribute('href', '/set/set-1');
+  });
+
+  it('fetches the set page when the pointer reaches the card', () => {
+    mockPrefetch.mockClear();
+    render(<SetCard set={mockSet} linkPrefix="/share/token/set" />);
+
+    fireEvent.pointerEnter(screen.getByRole('link'));
+
+    expect(mockPrefetch).toHaveBeenCalledWith('/share/token/set/set-1', { kind: 'full' });
   });
 
   it('renders different status labels correctly', () => {

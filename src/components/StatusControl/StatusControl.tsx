@@ -25,6 +25,7 @@ export function StatusControl({ setId, currentStatus }: StatusControlProps): Rea
   // realtime echo). A successful local save arrives as a matching value
   // and is a no-op.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Following the saved status over the optimistic one is intentional
     setOptimisticStatus(currentStatus);
   }, [currentStatus]);
 

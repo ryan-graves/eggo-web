@@ -1,8 +1,11 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useAuth } from './useAuth';
 import { subscribeToUserPreferences, setUserPreferences } from '@/lib/supabase';
+import { isSweeping, sweepPageFrom } from '@/lib/pageSweep';
+import { dissolveInPlace } from '@/lib/viewTransitions';
 import type { ThemePreference } from '@/types';
 
 const THEME_STORAGE_KEY = 'eggo-theme';
@@ -16,19 +19,65 @@ function getStoredTheme(): ThemePreference {
   return 'system';
 }
 
+/**
+ * Puts `theme` on the page. Element transitions are held off for the two
+ * frames around the change (`data-theme-switching`, globals.css): left on,
+ * every control would slide between the two themes' colors at its own pace,
+ * and anything that reads a color meanwhile (the segmented control's lens)
+ * gets one that belongs to neither.
+ */
 function applyTheme(theme: ThemePreference): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
+  root.dataset.themeSwitching = '';
   if (theme === 'system') {
     root.removeAttribute('data-theme');
   } else {
     root.setAttribute('data-theme', theme);
   }
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      delete root.dataset.themeSwitching;
+    });
+  });
+}
+
+/** Light or dark, as the page would show `theme` right now. */
+function lookOf(theme: ThemePreference): 'light' | 'dark' {
+  if (theme !== 'system') return theme;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function appliedTheme(): ThemePreference {
+  const forced = document.documentElement.dataset.theme;
+  return forced === 'light' || forced === 'dark' ? forced : 'system';
+}
+
+/**
+ * Changes the theme on a page that is already showing, without a cut when the
+ * page's look changes with it. Chosen on a control (`origin`), the page turns
+ * behind a sweep that opens from it (lib/pageSweep). Where that can't play,
+ * or there is no control (the change came from another device), the two
+ * themes cross-fade (a view transition of kind `theme`, globals.css).
+ *
+ * @param commit  Applies the change (state and `applyTheme`).
+ */
+function changeTheme(theme: ThemePreference, commit: () => void, origin?: Element | null): void {
+  // No change to see, or a sweep still crossing the screen: a second
+  // transition would cut the first off, and the page behind it is live anyway.
+  if (lookOf(appliedTheme()) === lookOf(theme) || isSweeping()) {
+    commit();
+    return;
+  }
+  const commitNow = (): void => flushSync(commit);
+  if (origin && sweepPageFrom(origin, commitNow)) return;
+  if (!dissolveInPlace(commitNow, 'theme')) commit();
 }
 
 interface UserPreferencesContextValue {
   theme: ThemePreference;
-  setTheme: (theme: ThemePreference) => void;
+  /** `origin` is the option that was chosen: the page turns from its control. */
+  setTheme: (theme: ThemePreference, origin?: Element | null) => void;
   resolvedTheme: 'light' | 'dark';
 }
 
@@ -38,6 +87,10 @@ export function useUserPreferencesProvider(): UserPreferencesContextValue {
   const { user } = useAuth();
   const [theme, setThemeState] = useState<ThemePreference>('system');
   const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('light');
+  // Writes of ours the server hasn't answered. What the server reports
+  // meanwhile is an earlier choice coming back: applied, it turned the page to
+  // a theme the user had already left, and back again a moment later.
+  const pendingWrites = useRef(0);
 
   // Initialize from localStorage on mount (hydration pattern for SSR)
   useEffect(() => {
@@ -51,11 +104,14 @@ export function useUserPreferencesProvider(): UserPreferencesContextValue {
     if (!user?.id) return;
 
     const unsubscribe = subscribeToUserPreferences(user.id, (prefs) => {
-      if (prefs) {
+      if (prefs && pendingWrites.current === 0) {
         if (prefs.theme) {
-          setThemeState(prefs.theme);
-          localStorage.setItem(THEME_STORAGE_KEY, prefs.theme);
-          applyTheme(prefs.theme);
+          const stored = prefs.theme;
+          localStorage.setItem(THEME_STORAGE_KEY, stored);
+          changeTheme(stored, () => {
+            setThemeState(stored);
+            applyTheme(stored);
+          });
         }
       }
     });
@@ -84,13 +140,24 @@ export function useUserPreferencesProvider(): UserPreferencesContextValue {
   }, [theme]);
 
   const setTheme = useCallback(
-    (newTheme: ThemePreference) => {
-      setThemeState(newTheme);
+    (newTheme: ThemePreference, origin?: Element | null) => {
       localStorage.setItem(THEME_STORAGE_KEY, newTheme);
-      applyTheme(newTheme);
+      changeTheme(
+        newTheme,
+        () => {
+          setThemeState(newTheme);
+          applyTheme(newTheme);
+        },
+        origin
+      );
 
       if (user?.id) {
-        setUserPreferences(user.id, { theme: newTheme }).catch(console.error);
+        pendingWrites.current++;
+        setUserPreferences(user.id, { theme: newTheme })
+          .catch(console.error)
+          .finally(() => {
+            pendingWrites.current--;
+          });
       }
     },
     [user]

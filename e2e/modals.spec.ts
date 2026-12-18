@@ -97,8 +97,8 @@ test.describe('Modals - Responsive Behavior', () => {
     const statusSelect = page.locator('select').first();
     await expect(statusSelect).toBeVisible();
 
-    // Verify "Apply" button
-    await expect(page.getByRole('button', { name: /apply/i })).toBeVisible();
+    // Verify "Done" button
+    await expect(page.getByRole('button', { name: /done/i })).toBeVisible();
 
     // Close modal
     await closeModal(page);

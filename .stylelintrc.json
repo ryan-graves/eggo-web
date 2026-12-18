@@ -17,7 +17,7 @@
     "media-feature-range-notation": null,
     "property-no-vendor-prefix": [
       true,
-      { "ignoreProperties": ["-webkit-text-size-adjust", "-webkit-appearance"] }
+      { "ignoreProperties": ["-webkit-text-size-adjust", "-webkit-appearance", "-webkit-backdrop-filter", "-webkit-mask-image"] }
     ],
     "value-keyword-case": [
       "lower",

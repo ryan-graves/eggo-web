@@ -4,8 +4,9 @@
  * Shared styles for form elements used across modals and pages.
  * Use these classes alongside CSS modules for component-specific overrides.
  *
- * Fields: .form-field, .form-label, .form-input, .form-select, .form-textarea, .form-date-input
+ * Fields: .form-field, .form-label, .form-input, .form-select (in .form-select-wrap), .form-textarea, .form-date-input
  * Chips: .form-chip-row, .form-chip, .form-chip-selected
+ * Choices: .form-check-row, .form-check, .form-radio (the switch is the `Switch` component)
  * Layout: .form-row-split, .form-fields
  */
 
@@ -35,56 +36,101 @@
  * Inputs
  * ========================================================================== */
 
+/* Fields are lighter wells than the buttons beside them: a bright fill, a
+   hairline rim and a soft drop shadow. Single-line fields are capsules like
+   every other control; a textarea is a rounded rectangle. */
 .form-input,
 .form-select,
-.form-textarea {
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border-secondary);
-  border-radius: var(--radius-md);
+.form-textarea,
+.form-date-input {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--control-rim);
+  border-radius: var(--radius-full);
   font-size: var(--font-size-sm);
+  font-family: inherit;
   color: var(--text-primary);
-  background-color: var(--surface-primary);
+  background-color: var(--field-fill);
+  box-shadow: var(--shadow-field);
   height: var(--form-input-height);
   box-sizing: border-box;
-  transition: border-color var(--transition-fast);
+  transition: background-color var(--transition-fast);
 }
 
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: var(--text-tertiary);
+}
+
+/* Focus is the app's 2px focus ring drawn over the rim. A 1px rim that only
+   changes color looks uneven around the corners on 1x and fractionally
+   scaled displays, where the browser snaps the straight edges to whole
+   pixels but not the curves. */
 .form-input:focus,
 .form-select:focus,
-.form-textarea:focus {
-  outline: none;
-  border-color: var(--interactive-primary);
+.form-textarea:focus,
+.form-date-input:focus {
+  outline: var(--outline-width) solid var(--border-focus);
+  outline-offset: -1px;
+  background-color: var(--field-fill-focus);
+}
+
+.form-input:disabled,
+.form-select:disabled,
+.form-textarea:disabled,
+.form-date-input:disabled {
+  opacity: var(--opacity-muted);
+  cursor: not-allowed;
+}
+
+/* Native select with the system arrow replaced by a themed chevron. The
+   chevron needs a pseudo-element, so the select sits in a wrapper:
+     <span class="form-select-wrap"><select class="form-select">…</select></span> */
+.form-select-wrap {
+  position: relative;
+  display: flex;
+}
+
+.form-select-wrap::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  width: var(--size-icon-xs);
+  height: var(--size-icon-xs);
+  translate: 0 -50%;
+  background-color: var(--text-secondary);
+  -webkit-mask-image: var(--icon-chevron-down);
+  mask-image: var(--icon-chevron-down);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  pointer-events: none;
+}
+
+.form-select-wrap > select {
+  flex: 1;
+  min-width: 0;
+  padding-right: var(--space-8);
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
 }
 
 .form-textarea {
   resize: vertical;
-  font-family: inherit;
   height: auto;
   min-height: var(--form-textarea-min-height);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-xl);
 }
 
 .form-date-input {
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border-secondary);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
-  font-family: inherit;
-  color: var(--text-primary);
-  background-color: var(--surface-primary);
-  height: var(--form-input-height);
-  box-sizing: border-box;
   -webkit-appearance: none;
   appearance: none;
-  transition: border-color var(--transition-fast);
 }
 
 .form-date-input::-webkit-date-and-time-value {
   text-align: left;
-}
-
-.form-date-input:focus {
-  outline: none;
-  border-color: var(--interactive-primary);
 }
 
 /* ==========================================================================
@@ -124,7 +170,7 @@
   align-items: center;
   gap: var(--space-1);
   padding: var(--space-1) var(--space-3);
-  background-color: var(--surface-secondary);
+  background-color: var(--control-fill);
   border: 1px solid transparent;
   border-radius: var(--radius-full);
   font-size: var(--font-size-sm);
@@ -134,13 +180,118 @@
 }
 
 .form-chip:hover {
-  background-color: var(--surface-tertiary);
+  background-color: var(--control-fill-hover);
 }
 
 .form-chip-selected {
   background-color: var(--interactive-primary-bg);
   border-color: var(--interactive-primary);
   color: var(--interactive-primary);
+}
+
+/* ==========================================================================
+ * Checkboxes, Radios
+ *
+ * Drawn from the control tokens instead of native `accent-color`, which
+ * leaks the OS hue and breaks the monochrome rule.
+ *   <label class="form-check-row"><input type="checkbox" class="form-check" /> Label</label>
+ *   <label class="form-check-row"><input type="radio" class="form-radio" /> Label</label>
+ * ========================================================================== */
+
+.form-check-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.form-check-row:hover {
+  background-color: var(--control-fill);
+}
+
+.form-check-row:has(:disabled) {
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
+}
+
+.form-check-row:has(:disabled):hover {
+  background-color: transparent;
+}
+
+.form-check,
+.form-radio {
+  -webkit-appearance: none;
+  appearance: none;
+  flex-shrink: 0;
+  display: grid;
+  place-content: center;
+  width: var(--size-checkbox);
+  height: var(--size-checkbox);
+  margin: 0;
+  border: 1px solid var(--control-rim);
+  border-radius: var(--radius-sm);
+  background-color: var(--control-fill-hover);
+  box-shadow: var(--shadow-control);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.form-radio {
+  border-radius: var(--radius-full);
+}
+
+.form-check:disabled,
+.form-radio:disabled {
+  cursor: not-allowed;
+}
+
+.form-check::before,
+.form-radio::before {
+  content: '';
+  scale: 0;
+  background-color: var(--text-inverse);
+  transition: scale var(--transition-fast);
+}
+
+.form-check::before {
+  width: var(--size-icon-xs);
+  height: var(--size-icon-xs);
+  -webkit-mask-image: var(--icon-check);
+  mask-image: var(--icon-check);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+
+.form-radio::before {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+}
+
+.form-check:checked,
+.form-radio:checked {
+  border-color: var(--interactive-primary);
+  background-color: var(--interactive-primary);
+  box-shadow: none;
+}
+
+.form-check:checked::before,
+.form-radio:checked::before {
+  scale: 1;
+}
+
+.form-check:focus-visible,
+.form-radio:focus-visible {
+  outline: var(--outline-width) solid var(--border-focus);
+  outline-offset: var(--outline-offset);
 }
 
 /* ==========================================================================
@@ -157,7 +308,8 @@
 
 /* Touch-target minimum on mobile so chips reach the recommended 44px hit box */
 @media (max-width: 640px) {
-  .form-chip {
+  .form-chip,
+  .form-check-row {
     min-height: var(--size-touch-target);
   }
 }

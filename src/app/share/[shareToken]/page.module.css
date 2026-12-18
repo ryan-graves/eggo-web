@@ -15,15 +15,28 @@
 .collectionPill {
   display: flex;
   align-items: center;
-  background-color: var(--surface-secondary);
-  border-radius: var(--radius-md);
+  min-width: 0;
+  height: var(--form-input-height);
+  padding: 0 var(--space-4);
+  background-color: var(--glass-fill);
+  border-radius: var(--radius-full);
 }
 
 .collectionName {
+  overflow: hidden;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   color: var(--text-primary);
-  padding: var(--space-1) var(--space-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The pill before the collection's name is known: same line box, no text. */
+.collectionNamePending {
+  display: block;
+  box-sizing: content-box;
+  width: var(--size-image-sm);
+  height: calc(var(--font-size-sm) * var(--line-height-normal));
 }
 
 /* Capped, centered gallery measure comes from the shared `.content-column`
@@ -32,58 +45,26 @@
   flex: 1;
 }
 
-/* View toggle - mirrors authenticated browse layout */
+/* Focused only from script, when "View All" swaps the view under it. */
+.main:focus {
+  outline: none;
+}
+
+/* Toolbar holding the view toggle - mirrors authenticated browse layout */
 .toolbar {
   display: flex;
   align-items: center;
   margin-bottom: var(--space-6);
 }
 
-.viewToggle {
-  display: flex;
-  background-color: var(--surface-secondary);
-  border-radius: var(--radius-full);
-  padding: var(--space-1);
-}
-
-.viewToggleButton {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border: none;
-  background: none;
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-secondary);
-  cursor: pointer;
-  text-decoration: none;
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast);
-}
-
-.viewToggleButton:hover {
-  color: var(--text-primary);
-}
-
-.viewToggleButton.active {
-  background-color: var(--surface-primary);
-  color: var(--text-primary);
-}
-
-.viewToggleButton svg {
-  flex-shrink: 0;
-}
-
-.loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 50vh;
-  color: var(--text-secondary);
-  font-size: var(--font-size-lg);
+/* Below the desktop grid, section titles, carousels, and the All Sets grid
+   are inset by the content padding (SetCarousel, CollectionHome, SetList).
+   The toolbar takes the same inset so the toggle starts on their line. The
+   signed-in browse layout's toolbar carries the identical rule. */
+@media (max-width: 767px) {
+  .toolbar {
+    padding-inline: var(--layout-content-padding);
+  }
 }
 
 .error {
@@ -115,27 +96,5 @@
       calc(var(--layout-banner-height) + env(safe-area-inset-bottom))
       calc(var(--space-2) + env(safe-area-inset-left));
     gap: var(--space-2);
-  }
-
-  .header {
-    top: calc(var(--space-2) + env(safe-area-inset-top));
-    padding: var(--space-2) var(--space-3);
-  }
-
-  .title {
-    font-size: var(--font-size-lg);
-  }
-
-  .collectionName {
-    font-size: var(--font-size-xs);
-  }
-
-  .viewToggleButton {
-    font-size: var(--font-size-xs);
-    padding: var(--space-1) var(--space-2);
-  }
-
-  .viewToggleButton svg {
-    display: none;
   }
 }

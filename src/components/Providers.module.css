@@ -1,0 +1,8 @@
+/* Sonner is never told the app's color mode, so it styles a toast's
+   description for its own light theme: dark grey, unreadable on dark glass.
+   Taking the color from a themed token keeps it legible in both modes. The
+   attribute selectors are there to outrank Sonner's own rule, whose
+   stylesheet is injected after this one. */
+[data-sonner-toast][data-styled='true'] .toastDescription[data-description] {
+  color: var(--text-secondary);
+}

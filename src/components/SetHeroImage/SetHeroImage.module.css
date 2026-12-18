@@ -1,0 +1,64 @@
+/* Fill and light come from the global `.skeleton-block` and `.skeleton-sheen`
+   (loading.css); the doubled class holds the position and larger radius
+   against those classes' own. */
+.skeleton.skeleton {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+}
+
+/* Its own compositing group, so the full-size picture's blend mode below adds
+   it to the card's picture only and never to the page behind them. */
+.frame {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+
+/* `plus-lighter` makes the handover from the card's picture a true dissolve:
+   the two are added, so together they stay as opaque as either one alone.
+   Blended normally, two half-faded copies of a cutout let the page show
+   through and the set dips to about three-quarters opacity mid-fade. */
+.image {
+  object-fit: contain;
+  opacity: 0;
+  mix-blend-mode: plus-lighter;
+  transition: opacity var(--transition-normal);
+}
+
+.imageLoaded {
+  opacity: 1;
+}
+
+/* The card's picture, standing in until the full-size one has loaded. */
+.preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity var(--transition-normal);
+}
+
+.previewDone {
+  opacity: 0;
+}
+
+/* The empty state keeps a soft frame of its own, since the picture itself has
+   none, so "No Image" reads as a deliberate placeholder, not stray text. */
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background-color: var(--control-fill);
+  border: 1px solid var(--control-rim);
+  border-radius: var(--radius-lg);
+
+  /* Match the empty-state tone of the rest of the catalog: a display-scale
+     headline rather than a plain-text label. */
+  font-family: var(--font-radio-canada-big), system-ui, sans-serif;
+  font-size: var(--font-size-xl);
+  color: var(--text-tertiary);
+}

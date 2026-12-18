@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     'coverage/**',
     'storybook-static/**',
     'next-env.d.ts',
+    // Vendored verbatim from Liquid Glass UI; see its README.md.
+    'src/components/liquid-glass/**',
   ]),
   ...storybook.configs['flat/recommended'],
   {

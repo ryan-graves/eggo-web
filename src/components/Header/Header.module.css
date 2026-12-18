@@ -1,3 +1,6 @@
+/* The floating bar is glass: content scrolls beneath it and shows through,
+   blurred. Surface, rim, and shadow come from the shared `.glass-host`
+   utility (styles/glass.css); see DESIGN.md › Materials. */
 .header {
   position: sticky;
   top: calc(var(--space-3) + env(safe-area-inset-top));
@@ -6,12 +9,28 @@
   align-items: center;
   justify-content: space-between;
   padding: var(--space-3) var(--space-4);
-  background-color: var(--surface-primary);
-  border: 1px solid var(--border-primary);
   border-radius: var(--radius-2xl);
 
   /* Width is bounded by the shared `.content-column` utility (globals.css) so
      the floating bar stays a discrete object aligned with page content. */
+}
+
+/* Scroll edge: content fades and softens as it passes under the bar and off
+   the top of the viewport, instead of being cut off in the gap above it.
+   Invisible at the top of the page, where only the page color is behind it. */
+.scrollEdge {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-scroll-edge);
+  height: calc(var(--size-scroll-edge) + env(safe-area-inset-top));
+  background: linear-gradient(to bottom, var(--surface-background), transparent);
+  -webkit-backdrop-filter: var(--glass-backdrop-edge);
+  backdrop-filter: var(--glass-backdrop-edge);
+  -webkit-mask-image: linear-gradient(to bottom, var(--surface-inverse) 25%, transparent);
+  mask-image: linear-gradient(to bottom, var(--surface-inverse) 25%, transparent);
+  pointer-events: none;
 }
 
 .leftSection {
@@ -45,17 +64,21 @@
   text-overflow: ellipsis;
 }
 
+/* A circle the same height as every other control in the bar. The shape
+   comes from the global capsule rule for buttons (theme.css). */
 .backButton {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: var(--size-button-icon);
-  height: var(--size-button-icon);
+  width: var(--layout-header-button-size);
+  height: var(--layout-header-button-size);
   padding: 0;
-  background-color: var(--surface-secondary);
+
+  /* A translucent fill, not a second glass surface: controls on glass stay flat. */
+  background-color: var(--glass-fill);
   border: none;
-  border-radius: var(--radius-md);
   color: var(--text-secondary);
   text-decoration: none;
   cursor: pointer;
@@ -67,7 +90,7 @@
 }
 
 .backButton:hover {
-  background-color: var(--surface-tertiary);
+  background-color: var(--glass-fill-hover);
   color: var(--text-primary);
 }
 
@@ -87,9 +110,32 @@
   flex-shrink: 0;
 }
 
+/* One control height across the bar: a text button a page puts in the right
+   slot is as tall as the icon buttons, the back button, and the collection
+   capsule, so the bar is the same height on every page. `[class~=…]` matches
+   the shared `.btn-*` classes (styles/button.css) from inside a CSS Module. */
+.rightContent > [class~='btn-default']:not([class~='btn-icon']) {
+  min-height: var(--layout-header-button-size);
+}
+
 @media (max-width: 768px) {
   .header {
     top: calc(var(--space-2) + env(safe-area-inset-top));
     padding: var(--space-2) var(--space-3);
+  }
+}
+
+/* Phones: controls keep the bar's 40px height and grow their hit area to
+   44px around it, instead of making the bar taller. */
+@media (max-width: 640px) {
+  .rightContent > [class~='btn-default'] {
+    position: relative;
+  }
+
+  .backButton::after,
+  .rightContent > [class~='btn-default']::after {
+    content: '';
+    position: absolute;
+    inset: calc((var(--layout-header-button-size) - var(--size-touch-target)) / 2);
   }
 }

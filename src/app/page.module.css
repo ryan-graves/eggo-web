@@ -164,10 +164,9 @@
   color: var(--text-secondary);
 }
 
-/* Capsule CTA — matches the system's primary-button signature (tonal
-   inversion + full pill radius). Spelled out here rather than reaching
-   for a shared Button so the landing page stays self-contained.
-   `gap` carries the space between the Google G and the label. */
+/* Capsule CTA, larger than the app's default button. The fill, the label
+   colour and the glass come from .btn-primary (styles/button.css). `gap`
+   carries the space between the Google G and the label. */
 .cta {
   display: inline-flex;
   align-items: center;
@@ -176,18 +175,11 @@
   margin-top: var(--space-1);
   padding: var(--space-3) var(--space-6);
   min-height: var(--size-touch-target);
-  background-color: var(--interactive-primary);
-  color: var(--text-inverse);
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-medium);
   border: none;
   border-radius: var(--radius-full);
   text-decoration: none;
-  transition: background-color var(--transition-fast);
-}
-
-.cta:hover:not(:disabled) {
-  background-color: var(--interactive-primary-hover);
 }
 
 .cta:focus-visible {

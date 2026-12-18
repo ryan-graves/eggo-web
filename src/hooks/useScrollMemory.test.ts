@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { resetScrollPosition, useScrollMemory } from './useScrollMemory';
+import { resetScrollPosition, useSavedScrollPosition, useScrollMemory } from './useScrollMemory';
 import { SCROLL_POSITION_PREFIX } from './useNavigation';
 
 function scrollWindowTo(y: number): void {
@@ -116,5 +116,27 @@ describe('useScrollMemory', () => {
     resetScrollPosition('/home');
 
     expect(sessionStorage.getItem(`${SCROLL_POSITION_PREFIX}/home`)).toBe('0');
+  });
+});
+
+describe('useSavedScrollPosition', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+  });
+
+  it('gives the position saved for a view', () => {
+    sessionStorage.setItem(`${SCROLL_POSITION_PREFIX}/all`, '1840');
+
+    expect(renderHook(() => useSavedScrollPosition('/all')).result.current).toBe(1840);
+  });
+
+  it('gives 0 when nothing usable is saved', () => {
+    expect(renderHook(() => useSavedScrollPosition('/all')).result.current).toBe(0);
+
+    sessionStorage.setItem(`${SCROLL_POSITION_PREFIX}/all`, 'abc');
+    expect(renderHook(() => useSavedScrollPosition('/all')).result.current).toBe(0);
+
+    resetScrollPosition('/all');
+    expect(renderHook(() => useSavedScrollPosition('/all')).result.current).toBe(0);
   });
 });

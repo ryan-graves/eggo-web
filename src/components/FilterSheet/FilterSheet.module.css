@@ -1,39 +1,15 @@
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
+/* Fields come from the shared form classes (form.css); this module only
+   holds what is particular to the sheet. */
 
-.label {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-primary);
-}
-
-.select {
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border-secondary);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-base);
-  color: var(--text-primary);
-  background-color: var(--surface-primary);
-  cursor: pointer;
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right var(--space-3) center;
-  padding-right: var(--space-10);
-}
-
-.select:focus {
-  outline: none;
-  border-color: var(--border-focus);
+@media (hover: hover) {
+  select.select:hover {
+    background-color: var(--control-fill-hover);
+  }
 }
 
 .divider {
   height: 1px;
   background-color: var(--border-primary);
-  margin: var(--space-2) 0;
 }
 
 .sortRow {
@@ -41,66 +17,33 @@
   gap: var(--space-2);
 }
 
-.sortRow .select {
+.sortSelect {
   flex: 1;
+  min-width: 0;
 }
 
+/* Same height as the select it sits beside. */
 .sortButton {
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border-secondary);
-  border-radius: var(--radius-md);
-  background-color: var(--surface-primary);
-  color: var(--text-primary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color var(--transition-fast);
+  height: var(--form-input-height);
 }
 
-@media (hover: hover) {
-  .sortButton:hover {
-    background-color: var(--surface-secondary);
-  }
+.sortButton svg {
+  transition: rotate var(--transition-normal);
 }
 
-.clearButton {
+.sortIconAsc {
+  rotate: 180deg;
+}
+
+.footerButton {
   flex: 1;
-  padding: var(--space-3) var(--space-4);
-  background-color: transparent;
-  border: 1px solid var(--border-secondary);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast);
+  min-height: var(--button-height-default);
 }
 
-@media (hover: hover) {
-  .clearButton:hover {
-    background-color: var(--surface-secondary);
-    color: var(--text-primary);
-  }
-}
-
-.applyButton {
-  flex: 1;
-  padding: var(--space-3) var(--space-4);
-  background-color: var(--interactive-primary);
-  border: none;
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-inverse);
-  cursor: pointer;
-  transition: background-color var(--transition-fast);
-}
-
-@media (hover: hover) {
-  .applyButton:hover {
-    background-color: var(--interactive-primary-hover);
+/* Phones: fields in a sheet are touch-target tall. */
+@media (max-width: 640px) {
+  select.select,
+  .sortButton {
+    height: var(--size-touch-target);
   }
 }

@@ -1,12 +1,12 @@
 'use client';
 
 import { useRef } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { LegoSet } from '@/types';
+import { SetImage } from '@/components/SetImage';
 import { useNavigationLoading } from '@/hooks/useNavigationLoading';
-import { navigateWithSetMorph } from '@/lib/viewTransitions';
+import { navigateToSetFromCard } from '@/lib/viewTransitions';
 import styles from './SetCard.module.css';
 
 interface SetCardProps {
@@ -30,44 +30,56 @@ const STATUS_LABELS: Record<LegoSet['status'], string> = {
 export function SetCard({ set, compact = false, detail, linkPrefix, hideOwner = false, hideStatus = false }: SetCardProps): React.JSX.Element {
   const imageUrl = set.customImageUrl || set.imageUrl;
   const href = linkPrefix ? `${linkPrefix}/${set.id}` : `/set/${set.id}`;
+  // An owner's to-do marker, so it stays off public pages (which pass a linkPrefix).
+  const needsProcessedImage = !linkPrefix && !!set.imageUrl && !set.customImageUrl;
   const { pendingHref } = useNavigationLoading();
   const isLoading = pendingHref === href;
   const cardClassName = `${styles.card} ${isLoading ? styles.cardLoading : ''}`;
   const router = useRouter();
   const linkRef = useRef<HTMLAnchorElement>(null);
 
-  // Same morph hook as SetPlate: only the clicked card's image + name get a
-  // view-transition-name (assigned on click) to morph into the detail hero.
+  // Same as SetPlate: a plain click navigates inside the page transition;
+  // modifier-key and non-primary clicks keep the link's own behaviour.
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     if (!linkRef.current) return;
     e.preventDefault();
-    navigateWithSetMorph(linkRef.current, () => router.push(href));
+    navigateToSetFromCard(linkRef.current, () => router.push(href));
+  };
+
+  // Fetch the whole set page as soon as a pointer or focus lands on the card.
+  // The route is rendered per request, and the default prefetch stops at its
+  // shell, so without this every click waits on the server and the page
+  // transition (which only plays for a page that is ready at once) is down
+  // to luck.
+  const warmRoute = (): void => {
+    router.prefetch(href, { kind: 'full' });
   };
 
   return (
-    <Link ref={linkRef} href={href} onClick={handleClick} className={cardClassName}>
-      <div className={styles.imageContainer} data-vt-image>
+    <Link
+      ref={linkRef}
+      href={href}
+      onClick={handleClick}
+      onPointerEnter={warmRoute}
+      onFocus={warmRoute}
+      className={cardClassName}
+    >
+      <div className={styles.imageContainer}>
         <div className={styles.imageInner}>
-          {imageUrl ? (
-            <Image
-              src={imageUrl}
-              alt={set.name}
-              fill
-              sizes={compact ? '160px' : '(max-width: 768px) 50vw, 200px'}
-              className={styles.image}
-            />
-          ) : (
-            <div className={styles.placeholder}>No Image</div>
-          )}
+          <SetImage
+            src={imageUrl}
+            alt={set.name}
+            sizes={compact ? '160px' : '(max-width: 768px) 50vw, 200px'}
+          />
         </div>
-        {set.imageUrl && !set.customImageUrl && (
-          <span className={styles.imageDot} aria-label="Missing processed image" />
+        {needsProcessedImage && (
+          <span className={styles.imageDot} role="img" aria-label="Missing processed image" />
         )}
       </div>
 
       <div className={styles.content}>
-        <h3 className={styles.name} data-vt-name>
+        <h3 className={styles.name}>
           {set.name}
         </h3>
         <p className={styles.setNumber}>#{set.setNumber}</p>
