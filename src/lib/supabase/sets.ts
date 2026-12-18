@@ -239,10 +239,11 @@ export async function getSetsForCollection(
  * list at once.)
  *
  * A DELETE never matches that filter either: Supabase can't filter delete
- * events, and the old record it reports holds only the primary key. So
- * deletions are heard through a second listener with no row filter, which
- * refetches when the deleted id is one of this list's. That listener is sent
- * the id of every set deleted in any collection, and nothing else about it.
+ * events, and the old record it reports holds only the primary key. Hearing
+ * them would take a listener with no row filter, which is sent the id of
+ * every set deleted in any collection, so there isn't one: a set deleted on
+ * another device leaves this list at the next fetch (another change, a
+ * collection switch, a reload).
  */
 export function subscribeToSetsForCollection(
   collectionId: string,
@@ -320,10 +321,6 @@ export function subscribeToSetsForCollection(
         void refetch();
       }
     )
-    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'sets' }, (payload) => {
-      const deletedId = (payload.old as { id?: string }).id;
-      if (!current || current.some((s) => s.id === deletedId)) void refetch();
-    })
     .subscribe();
 
   return () => {

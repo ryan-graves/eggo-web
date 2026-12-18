@@ -362,25 +362,6 @@ describe('subscribeToSetsForCollection', () => {
     expect(onSets.mock.calls.map(([sets]) => sets.map((s) => s.id))).toEqual([['b']]);
   });
 
-  it('refetches when realtime reports the deletion of a set in the list', async () => {
-    const { onSets } = await subscribe([row('a'), row('b')]);
-    // DELETE events can't be filtered by collection, so they come through a
-    // listener of their own with no row filter.
-    const deletions = mock.changeListeners.find((l) => l.filter.event === 'DELETE');
-    expect(deletions?.filter.filter).toBeUndefined();
-    const fetchesBefore = listFetchCount();
-
-    deletions?.listener({ eventType: 'DELETE', old: { id: 'someone-elses-set' } });
-    await flushPromises();
-    expect(listFetchCount()).toBe(fetchesBefore);
-
-    mock.__resolveSets({ data: [row('b')], error: null });
-    deletions?.listener({ eventType: 'DELETE', old: { id: 'a' } });
-    await flushPromises();
-
-    expect(lastIds(onSets)).toEqual(['b']);
-  });
-
   it('stops hearing local changes once unsubscribed', async () => {
     const { onSets, unsubscribe } = await subscribe([row('a'), row('b')]);
 
