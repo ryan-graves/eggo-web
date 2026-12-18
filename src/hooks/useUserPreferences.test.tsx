@@ -21,9 +21,9 @@ jest.mock('@/lib/supabase', () => ({
   setUserPreferences: (...args: unknown[]) => mockSetUserPreferences(...args),
 }));
 
-jest.mock('@/lib/themeSweep', () => ({
+jest.mock('@/lib/pageSweep', () => ({
   isSweeping: () => false,
-  sweepTheme: () => false,
+  sweepPageFrom: () => false,
 }));
 
 jest.mock('@/lib/viewTransitions', () => ({

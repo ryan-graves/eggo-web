@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { flushSync } from 'react-dom';
 import { useAuth } from './useAuth';
 import { subscribeToUserPreferences, setUserPreferences } from '@/lib/supabase';
-import { isSweeping, sweepTheme } from '@/lib/themeSweep';
+import { isSweeping, sweepPageFrom } from '@/lib/pageSweep';
 import { dissolveInPlace } from '@/lib/viewTransitions';
 import type { ThemePreference } from '@/types';
 
@@ -56,7 +56,7 @@ function appliedTheme(): ThemePreference {
 /**
  * Changes the theme on a page that is already showing, without a cut when the
  * page's look changes with it. Chosen on a control (`origin`), the page turns
- * behind a sweep that opens from it (lib/themeSweep). Where that can't play,
+ * behind a sweep that opens from it (lib/pageSweep). Where that can't play,
  * or there is no control (the change came from another device), the two
  * themes cross-fade (a view transition of kind `theme`, globals.css).
  *
@@ -70,7 +70,7 @@ function changeTheme(theme: ThemePreference, commit: () => void, origin?: Elemen
     return;
   }
   const commitNow = (): void => flushSync(commit);
-  if (origin && sweepTheme(origin, commitNow)) return;
+  if (origin && sweepPageFrom(origin, commitNow)) return;
   if (!dissolveInPlace(commitNow, 'theme')) commit();
 }
 

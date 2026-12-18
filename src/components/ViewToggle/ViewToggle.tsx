@@ -1,6 +1,9 @@
 'use client';
 
+import { useEffect } from 'react';
 import { SegmentedControl, type SegmentedOption } from '@/components/SegmentedControl';
+import { warmPageSweep } from '@/lib/pageSweep';
+import { VIEW_TOGGLE_CLASS } from '@/lib/viewTransitions';
 
 export type BrowseView = 'home' | 'all';
 
@@ -36,13 +39,18 @@ const OPTIONS: readonly SegmentedOption<BrowseView>[] = [
 
 /** The Home / All Sets switch in the browse toolbar. */
 export function ViewToggle({ value, onChange }: ViewToggleProps): React.JSX.Element {
+  // A switch turns the page behind a sweep that opens from this control
+  // (viewTransitions). Loaded and warmed in idle time, so the first switch
+  // doesn't build its shaders mid-gesture.
+  useEffect(() => warmPageSweep(), []);
+
   return (
     <SegmentedControl
       label="View"
       value={value}
       options={OPTIONS}
       onChange={onChange}
-      className="vt-view-toggle"
+      className={VIEW_TOGGLE_CLASS}
     />
   );
 }

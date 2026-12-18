@@ -1,4 +1,4 @@
-import { isSweeping, loadThemeSweep, sweepTheme, warmThemeSweep } from './themeSweep';
+import { isSweeping, loadPageSweep, sweepPageFrom, warmPageSweep } from './pageSweep';
 
 const mockSweepPage = jest.fn();
 const mockSweepFrom = jest.fn();
@@ -32,9 +32,17 @@ function control(): { group: HTMLElement; option: HTMLElement } {
   return { group, option };
 }
 
-describe('themeSweep', () => {
+const mockGetContext = jest.fn();
+
+describe('pageSweep', () => {
+  beforeAll(() => {
+    HTMLCanvasElement.prototype.getContext = mockGetContext;
+  });
+
   beforeEach(() => {
     jest.clearAllMocks();
+    // Asked once per page load whether WebGL2 is drawn by a GPU.
+    mockGetContext.mockReturnValue({ getExtension: () => null });
     document.body.replaceChildren();
     (document as unknown as DocumentWithTransitions).startViewTransition = jest.fn();
     setMedia([]);
@@ -44,28 +52,42 @@ describe('themeSweep', () => {
   });
 
   afterEach(() => {
+    // A sweep counts as playing until it has turned the page.
+    for (const [options] of mockSweepPage.mock.calls) options.change();
     delete (document as unknown as DocumentWithTransitions).startViewTransition;
     document.documentElement.removeAttribute('data-sweep');
   });
 
   it('opens the sweep from the control the chosen option is in', async () => {
-    await loadThemeSweep();
+    await loadPageSweep();
     const { group, option } = control();
-    const change = jest.fn();
+    const change = jest.fn(() => 'changed');
 
-    expect(sweepTheme(option, change)).toBe(true);
+    expect(sweepPageFrom(option, change)).toBe(true);
 
     expect(mockSweepFrom).toHaveBeenCalledWith(group, 'center');
-    expect(mockSweepPage).toHaveBeenCalledWith(
-      expect.objectContaining({ origin: { x: 10, y: 20 }, change })
-    );
+    const options = mockSweepPage.mock.calls[0][0];
+    expect(options.origin).toEqual({ x: 10, y: 20 });
+    expect(options.change()).toBe('changed');
+    expect(change).toHaveBeenCalledTimes(1);
+  });
+
+  it('counts as sweeping from the call until the page has turned', async () => {
+    await loadPageSweep();
+    const { group } = control();
+
+    sweepPageFrom(group, jest.fn());
+    expect(isSweeping()).toBe(true);
+
+    mockSweepPage.mock.calls[0][0].change();
+    expect(isSweeping()).toBe(false);
   });
 
   it('reports that nothing played when the sweep declines', async () => {
-    await loadThemeSweep();
+    await loadPageSweep();
     mockSweepPage.mockReturnValue(false);
 
-    expect(sweepTheme(control().option, jest.fn())).toBe(false);
+    expect(sweepPageFrom(control().option, jest.fn())).toBe(false);
   });
 
   it.each([
@@ -73,31 +95,30 @@ describe('themeSweep', () => {
     ['reduced transparency', 'prefers-reduced-transparency'],
     ['more contrast', 'prefers-contrast'],
   ])('leaves the change to the caller under %s', async (_name, query) => {
-    await loadThemeSweep();
+    await loadPageSweep();
     setMedia([query]);
 
-    expect(sweepTheme(control().option, jest.fn())).toBe(false);
+    expect(sweepPageFrom(control().option, jest.fn())).toBe(false);
     expect(mockSweepPage).not.toHaveBeenCalled();
   });
 
   it('leaves the change to the caller without view transitions', async () => {
-    await loadThemeSweep();
+    await loadPageSweep();
     delete (document as unknown as DocumentWithTransitions).startViewTransition;
 
-    expect(sweepTheme(control().option, jest.fn())).toBe(false);
+    expect(sweepPageFrom(control().option, jest.fn())).toBe(false);
     expect(mockSweepPage).not.toHaveBeenCalled();
   });
 
-  it('warms the sweep for the control and stops when asked', async () => {
+  it('warms the sweep and stops when asked', async () => {
     const stopWarming = jest.fn();
     mockWarmSweep.mockReturnValue(stopWarming);
-    const { group } = control();
 
-    const stop = warmThemeSweep(group);
-    await loadThemeSweep();
+    const stop = warmPageSweep();
+    await loadPageSweep();
     await Promise.resolve();
 
-    expect(mockWarmSweep).toHaveBeenCalledWith(group, 'center');
+    expect(mockWarmSweep).toHaveBeenCalledWith(undefined, 'center');
     stop();
     expect(stopWarming).toHaveBeenCalled();
   });
@@ -105,9 +126,32 @@ describe('themeSweep', () => {
   it('does not load the sweep for someone who would never see it', () => {
     setMedia(['prefers-reduced-motion']);
 
-    warmThemeSweep(control().group)();
+    warmPageSweep()();
 
     expect(mockWarmSweep).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['the browser says so', null],
+    [
+      'the renderer is a software one',
+      {
+        getExtension: (name: string) =>
+          name === 'WEBGL_debug_renderer_info' ? { UNMASKED_RENDERER_WEBGL: 1 } : null,
+        getParameter: () => 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device), SwiftShader driver)',
+      },
+    ],
+  ])('leaves the change to the caller where WebGL2 is drawn in software: %s', async (_how, gl) => {
+    mockGetContext.mockReturnValue(gl);
+
+    await jest.isolateModulesAsync(async () => {
+      const fresh = await import('./pageSweep');
+      await fresh.loadPageSweep();
+      expect(fresh.sweepPageFrom(control().option, jest.fn())).toBe(false);
+    });
+
+    expect(mockGetContext).toHaveBeenCalledWith('webgl2', { failIfMajorPerformanceCaveat: true });
+    expect(mockSweepPage).not.toHaveBeenCalled();
   });
 
   it('knows a sweep is playing from the mark it puts on the page', () => {

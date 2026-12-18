@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useTheme } from '@/hooks/useUserPreferences';
 import { Header } from '@/components/Header';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { SegmentedControl, type SegmentedOption } from '@/components/SegmentedControl';
 import { ANALYTICS_EXCLUDE_CLASS } from '@/lib/analytics';
-import { warmThemeSweep } from '@/lib/themeSweep';
+import { warmPageSweep } from '@/lib/pageSweep';
 import type { ThemePreference } from '@/types';
 import styles from './page.module.css';
 import { usePageTitle } from '@/hooks/usePageTitle';
@@ -64,14 +64,10 @@ function SettingsContent(): React.JSX.Element {
     if (value === chosenTheme) setTheme(value, option);
   };
 
-  // The page turns behind a sweep when the theme changes (lib/themeSweep).
+  // The page turns behind a sweep when the theme changes (lib/pageSweep).
   // Loaded and warmed here, in idle time, so the first change doesn't build
   // its shaders mid-gesture.
-  const themeCardRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const control = themeCardRef.current?.querySelector('[role="radiogroup"]');
-    if (control) return warmThemeSweep(control);
-  }, []);
+  useEffect(() => warmPageSweep(), []);
 
   const handleSignOut = async (): Promise<void> => {
     setIsSigningOut(true);
@@ -115,7 +111,7 @@ function SettingsContent(): React.JSX.Element {
 
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>Color Mode</h2>
-          <div ref={themeCardRef} className={`${styles.card} ${styles.themeCard}`}>
+          <div className={`${styles.card} ${styles.themeCard}`}>
             <SegmentedControl
               label="Color Mode"
               value={shownTheme}
