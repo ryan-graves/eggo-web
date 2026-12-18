@@ -46,7 +46,7 @@ export function Header({
     return (
       <>
         <div className={styles.scrollEdge} aria-hidden="true" />
-        <header className={`${styles.header} glass-host content-column`}>
+        <header className={`${styles.header} glass-host content-column vt-site-header`}>
           <div className={styles.leftSection}>
             <button
               type="button"
@@ -80,7 +80,7 @@ export function Header({
   return (
     <>
       <div className={styles.scrollEdge} aria-hidden="true" />
-      <header className={`${styles.header} glass-host content-column`}>
+      <header className={`${styles.header} glass-host content-column vt-site-header`}>
         <div className={styles.leftSection}>
           <h1 className={styles.logo}>Eggo</h1>
           {leftContent}

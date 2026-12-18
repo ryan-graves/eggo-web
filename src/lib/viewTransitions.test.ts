@@ -40,6 +40,8 @@ describe('route transitions', () => {
     jest.useRealTimers();
     document.body.innerHTML = '';
     delete document.documentElement.dataset.vtNav;
+    delete document.documentElement.dataset.vtEnter;
+    delete document.documentElement.dataset.vtExit;
     // @ts-expect-error -- removing the stand-in between tests
     delete document.startViewTransition;
   });
@@ -79,6 +81,38 @@ describe('route transitions', () => {
 
     expect(transitions[0].skipTransition).not.toHaveBeenCalled();
     expect(document.documentElement.dataset.vtNav).toBeUndefined();
+  });
+
+  it('lists the pinned glass a navigation took away and brought in', async () => {
+    const { transitions } = installViewTransitions();
+    // jsdom lays nothing out: an element has boxes here unless it is `hidden`.
+    const rects = jest
+      .spyOn(Element.prototype, 'getClientRects')
+      .mockImplementation(function (this: Element) {
+        return (this.hasAttribute('hidden') ? [] : [{}]) as unknown as DOMRectList;
+      });
+    document.body.innerHTML =
+      '<header class="vt-site-header"></header>' +
+      '<div class="vt-filter-bar" hidden></div><div class="vt-filter-bar"></div>';
+    const navigate = jest.fn(() => {
+      document.body.innerHTML =
+        '<header class="vt-site-header"></header>' +
+        '<div class="vt-filter-bar" hidden></div><footer class="action-bar"></footer>';
+    });
+
+    navigateWithTransition('forward', navigate, '/set/set-1/edit');
+    await Promise.resolve();
+    notifyRouteCommitted();
+    await transitions[0].updateCallbackDone;
+
+    expect(document.documentElement.dataset.vtExit).toBe('filter-bar');
+    expect(document.documentElement.dataset.vtEnter).toBe('action-bar');
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(document.documentElement.dataset.vtExit).toBeUndefined();
+    expect(document.documentElement.dataset.vtEnter).toBeUndefined();
+    rects.mockRestore();
   });
 
   it('drops the transition when the route does not arrive in time', async () => {

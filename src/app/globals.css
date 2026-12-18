@@ -157,22 +157,37 @@ img {
 
 /* The page fades through: the old one is gone before the new one is fully in,
    so two layouts never sit on top of each other at full strength. Going back
-   is a little quicker than going in. The keyframes are defined below. */
+   is a little quicker than going in. The timings are custom properties on
+   <html> (the transition's pseudo-elements inherit from it) because pinned
+   glass that comes or goes with the page uses the same ones, below. The
+   keyframes are defined further down. */
+html[data-vt-nav] {
+  --vt-out-duration: 120ms;
+  --vt-in-duration: 220ms;
+  --vt-in-delay: 60ms;
+  --vt-ease: ease-out;
+}
+
+html[data-vt-nav="back"] {
+  --vt-out-duration: 100ms;
+  --vt-in-duration: 180ms;
+  --vt-in-delay: 40ms;
+}
+
+html[data-vt-nav="dissolve"],
+html[data-vt-nav="switch"] {
+  --vt-out-duration: 260ms;
+  --vt-in-duration: 260ms;
+  --vt-in-delay: 0ms;
+  --vt-ease: ease-in-out;
+}
+
 html[data-vt-nav]::view-transition-old(root) {
-  animation: vt-fade-out 120ms ease-out both;
+  animation: vt-fade-out var(--vt-out-duration) var(--vt-ease) both;
 }
 
 html[data-vt-nav]::view-transition-new(root) {
-  animation: vt-fade-in 220ms ease-out 60ms both;
-}
-
-html[data-vt-nav="back"]::view-transition-old(root) {
-  animation-duration: 100ms;
-}
-
-html[data-vt-nav="back"]::view-transition-new(root) {
-  animation-duration: 180ms;
-  animation-delay: 40ms;
+  animation: vt-fade-in var(--vt-in-duration) var(--vt-ease) var(--vt-in-delay) both;
 }
 
 /* A change in place (a skeleton handing over to its content, the Home/All
@@ -184,22 +199,105 @@ html[data-vt-nav="back"]::view-transition-new(root) {
    with normal blending two half-faded snapshots only cover three quarters,
    so everything would dip towards the page behind mid-fade. */
 html[data-vt-nav="dissolve"]::view-transition-old(root),
-html[data-vt-nav="switch"]::view-transition-old(root) {
-  mix-blend-mode: plus-lighter;
-  animation: vt-fade-out 260ms ease-in-out both;
-}
-
+html[data-vt-nav="switch"]::view-transition-old(root),
 html[data-vt-nav="dissolve"]::view-transition-new(root),
 html[data-vt-nav="switch"]::view-transition-new(root) {
   mix-blend-mode: plus-lighter;
-  animation: vt-fade-in 260ms ease-in-out both;
 }
 
-/* The Home/All Sets toggle during its own switch (ViewToggle names it for
-   that transition only): the live control, not a picture of it, so its lens
-   travels as usual while the page dissolves around it. Its group still
-   follows it if the switch moved it (a page scrolled a little lands at the
-   top). */
+/* Pinned glass. A transition shows pictures of the page, and the picture of
+   the page has no blur behind its glass on every browser: the header and the
+   bars went clear for the length of the transition, set photos showing
+   through them, and the blur snapped back at its end. What a browser does
+   carry into a transition is the `backdrop-filter` of an element pictured on
+   its own (a named one), which it applies to that element's group, live,
+   over the pictures of the page. So each pinned glass surface is named while
+   one of our transitions runs, and its group draws the blur.
+
+   The names are given here through global `vt-*` classes, not in the
+   components' CSS Modules: a module renames a `view-transition-name` like
+   any other identifier it defines, and the renamed one matches no
+   `::view-transition-group()` rule. Only one element may hold a name at a
+   time (two would cancel the transition); of SetList's two filter bars one
+   is always `display: none`, which doesn't count.
+
+   `!important` because the header and the filter bar are `.glass-host`: the
+   material is on a pseudo-element, the browser finds no `backdrop-filter` on
+   the element and animates the group's from `none`, and only an important
+   declaration outranks an animation. The radius is ours too: a group is a
+   rectangle. A side effect worth having: the header holds steady through a
+   route's fade instead of fading with the page. */
+html[data-vt-nav] .vt-site-header {
+  view-transition-name: site-header;
+}
+
+html[data-vt-nav] .vt-filter-bar {
+  view-transition-name: filter-bar;
+}
+
+html[data-vt-nav] .vt-public-banner {
+  view-transition-name: public-banner;
+}
+
+html[data-vt-nav] .action-bar {
+  view-transition-name: action-bar;
+}
+
+::view-transition-group(site-header),
+::view-transition-group(filter-bar),
+::view-transition-group(public-banner),
+::view-transition-group(action-bar) {
+  border-radius: var(--radius-2xl);
+  -webkit-backdrop-filter: var(--glass-backdrop) !important;
+  backdrop-filter: var(--glass-backdrop) !important;
+}
+
+::view-transition-group(filter-bar) {
+  border-radius: var(--radius-3xl);
+}
+
+/* Glass on one side of the transition only (the filter bar when a set is
+   opened from All Sets, a form page's action bar): its group would hold the
+   blur at full strength over the other page from the first frame to the
+   last and then cut. viewTransitions.ts lists what came and went on <html>,
+   and the group fades as a whole, blur included, on the page's own timing;
+   the picture inside it stays put so the two fades don't multiply. */
+html[data-vt-exit~='site-header']::view-transition-group(site-header),
+html[data-vt-exit~='filter-bar']::view-transition-group(filter-bar),
+html[data-vt-exit~='public-banner']::view-transition-group(public-banner),
+html[data-vt-exit~='action-bar']::view-transition-group(action-bar) {
+  animation: vt-fade-out var(--vt-out-duration) var(--vt-ease) both;
+}
+
+html[data-vt-enter~='site-header']::view-transition-group(site-header),
+html[data-vt-enter~='filter-bar']::view-transition-group(filter-bar),
+html[data-vt-enter~='public-banner']::view-transition-group(public-banner),
+html[data-vt-enter~='action-bar']::view-transition-group(action-bar) {
+  animation: vt-fade-in var(--vt-in-duration) var(--vt-ease) var(--vt-in-delay) both;
+}
+
+html[data-vt-exit~='site-header']::view-transition-old(site-header),
+html[data-vt-exit~='filter-bar']::view-transition-old(filter-bar),
+html[data-vt-exit~='public-banner']::view-transition-old(public-banner),
+html[data-vt-exit~='action-bar']::view-transition-old(action-bar),
+html[data-vt-enter~='site-header']::view-transition-new(site-header),
+html[data-vt-enter~='filter-bar']::view-transition-new(filter-bar),
+html[data-vt-enter~='public-banner']::view-transition-new(public-banner),
+html[data-vt-enter~='action-bar']::view-transition-new(action-bar) {
+  animation: none;
+}
+
+/* The Home/All Sets toggle during its own switch: it is taken out of the
+   page's picture and shown as it is, not as a picture of how it was, so its
+   lens travels as usual while the page dissolves around it. Frozen into the
+   old page's picture, the lens left a ghost of the pill fading where it
+   started. Named for that transition only (and here, for the reason above).
+   Its group still follows it if the switch moved it (a page scrolled a
+   little lands at the top). */
+html[data-vt-nav='switch'] .vt-view-toggle {
+  view-transition-name: view-toggle;
+}
+
 ::view-transition-old(view-toggle) {
   display: none;
 }

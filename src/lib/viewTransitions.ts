@@ -46,6 +46,17 @@ let settleRouteCommit: (() => void) | null = null;
 /** Transitions started here that are still playing. */
 let running = 0;
 
+/**
+ * The pinned glass that is pictured on its own during a transition, by the
+ * global class that names it (globals.css › Pinned glass): class → name.
+ */
+const PINNED_GLASS: Record<string, string> = {
+  'vt-site-header': 'site-header',
+  'vt-filter-bar': 'filter-bar',
+  'vt-public-banner': 'public-banner',
+  'action-bar': 'action-bar',
+};
+
 /** The picture of the card last opened, as the browser has it loaded. */
 let cardPicture: { setId: string; src: string } | null = null;
 
@@ -85,6 +96,34 @@ function canTransition(): boolean {
   );
 }
 
+/** The names of the pinned glass on the page right now. */
+function pinnedGlassShown(): Set<string> {
+  const shown = new Set<string>();
+  for (const [className, name] of Object.entries(PINNED_GLASS)) {
+    for (const element of document.getElementsByClassName(className)) {
+      // `display: none` (SetList keeps two filter bars and shows one) has no boxes.
+      if (element.getClientRects().length > 0) shown.add(name);
+    }
+  }
+  return shown;
+}
+
+/**
+ * Tells the CSS which pinned glass the change brought in or took away
+ * (`data-vt-enter` / `data-vt-exit` on <html>, space-separated names). Such a
+ * surface is on one side of the transition only, and its blur has to fade
+ * with it rather than sit over the other page at full strength. Called once
+ * the new page is in, before it is pictured.
+ */
+function markPinnedGlassChanges(before: Set<string>): void {
+  const after = pinnedGlassShown();
+  const entered = [...after].filter((name) => !before.has(name));
+  const exited = [...before].filter((name) => !after.has(name));
+  const root = document.documentElement;
+  if (entered.length > 0) root.dataset.vtEnter = entered.join(' ');
+  if (exited.length > 0) root.dataset.vtExit = exited.join(' ');
+}
+
 /** Marks <html> with the kind for as long as the transition plays. */
 function track(kind: RouteTransitionKind, transition: ViewTransition): void {
   const root = document.documentElement;
@@ -96,7 +135,11 @@ function track(kind: RouteTransitionKind, transition: ViewTransition): void {
     })
     .finally(() => {
       running -= 1;
-      if (running === 0) delete root.dataset.vtNav;
+      if (running === 0) {
+        delete root.dataset.vtNav;
+        delete root.dataset.vtEnter;
+        delete root.dataset.vtExit;
+      }
     });
 }
 
@@ -104,10 +147,12 @@ function run(kind: RouteTransitionKind, navigate: () => void): void {
   let committed = false;
   // The kind goes on <html> before the old page is captured.
   document.documentElement.dataset.vtNav = kind;
+  const glassBefore = pinnedGlassShown();
   const transition = document.startViewTransition(async () => {
     const commit = waitForRouteCommit();
     navigate();
     committed = await commit;
+    markPinnedGlassChanges(glassBefore);
   });
   track(kind, transition);
 
@@ -162,7 +207,14 @@ export function dissolveInPlace(
 
   // The kind goes on <html> before the old page is captured.
   document.documentElement.dataset.vtNav = kind;
-  track(kind, document.startViewTransition(update));
+  const glassBefore = pinnedGlassShown();
+  track(
+    kind,
+    document.startViewTransition(() => {
+      update();
+      markPinnedGlassChanges(glassBefore);
+    })
+  );
   return true;
 }
 

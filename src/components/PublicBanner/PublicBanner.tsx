@@ -36,7 +36,7 @@ export function PublicBanner(): React.JSX.Element | null {
 
   if (user) {
     return (
-      <div className={`${styles.banner} glass-regular`}>
+      <div className={`${styles.banner} glass-regular vt-public-banner`}>
         <div className={styles.content}>
           <span className={styles.text}>Viewing a shared collection</span>
           <Link href="/home" className={`btn-default ${styles.action} ${styles.secondaryAction}`}>
@@ -61,7 +61,7 @@ export function PublicBanner(): React.JSX.Element | null {
   }
 
   return (
-    <div className={`${styles.banner} glass-regular`}>
+    <div className={`${styles.banner} glass-regular vt-public-banner`}>
       <div className={styles.content}>
         <span className={styles.text}>Start tracking your own Lego collection</span>
         <Link href="/" className={`btn-default btn-primary ${styles.action} ${styles.primaryAction}`}>

@@ -313,7 +313,7 @@ export function SetList({
   return (
     <div className={styles.container}>
       {/* Mobile filter bar */}
-      <div className={`${styles.filterBar} ${styles.mobileFilters} glass-host`}>
+      <div className={`${styles.filterBar} ${styles.mobileFilters} glass-host vt-filter-bar`}>
         <div className={styles.search}>
           <input
             type="search"
@@ -355,7 +355,7 @@ export function SetList({
       </div>
 
       {/* Desktop filter bar */}
-      <div className={`${styles.filterBar} ${styles.desktopFilters} glass-host`}>
+      <div className={`${styles.filterBar} ${styles.desktopFilters} glass-host vt-filter-bar`}>
         <div className={styles.search}>
           <input
             type="search"

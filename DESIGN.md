@@ -491,7 +491,10 @@ response to hover and focus. They feel clickable without resorting to decoration
 ### Page Transitions
 
 - Moving between pages is a quick fade-through: the old page fades out as the new one
-  fades in, with no slide. Pinned chrome is part of the page, so it appears to stay put.
+  fades in, with no slide. Pinned glass (the header, the filter bar, a form's action bar)
+  does not fade with the page: it holds steady, blur and all, while its contents
+  cross-fade, and a bar the next page doesn't have fades away as one piece. Glass must
+  never go clear or lose its blur mid-transition.
 - Nothing travels between pages. Opening a set does not fly its photo or name from the
   card to the set page: several things moving on different paths over a cross-fade reads
   as noise. The set page simply fades in with the photo already showing (the one the

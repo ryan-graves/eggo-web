@@ -90,7 +90,7 @@ export function AllSetsSkeleton({ hideStatus, scrollTop }: AllSetsSkeletonProps)
       role="status"
       aria-label="Loading…"
     >
-      <div className={`${styles.filterBar} glass-host`}>
+      <div className={`${styles.filterBar} glass-host vt-filter-bar`}>
         <div className={`${styles.control} ${styles.search}`} />
         {!hideStatus && <div className={`${styles.control} ${styles.picker}`} />}
         <div className={`${styles.control} ${styles.picker}`} />

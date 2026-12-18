@@ -1,7 +1,6 @@
 'use client';
 
 import { SegmentedControl, type SegmentedOption } from '@/components/SegmentedControl';
-import styles from './ViewToggle.module.css';
 
 export type BrowseView = 'home' | 'all';
 
@@ -43,7 +42,7 @@ export function ViewToggle({ value, onChange }: ViewToggleProps): React.JSX.Elem
       value={value}
       options={OPTIONS}
       onChange={onChange}
-      className={styles.toggle}
+      className="vt-view-toggle"
     />
   );
 }
