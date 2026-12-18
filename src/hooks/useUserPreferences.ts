@@ -1,8 +1,10 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useAuth } from './useAuth';
 import { subscribeToUserPreferences, setUserPreferences } from '@/lib/supabase';
+import { dissolveInPlace } from '@/lib/viewTransitions';
 import type { ThemePreference } from '@/types';
 
 const THEME_STORAGE_KEY = 'eggo-theme';
@@ -16,19 +18,64 @@ function getStoredTheme(): ThemePreference {
   return 'system';
 }
 
+/**
+ * Puts `theme` on the page. Element transitions are held off for the two
+ * frames around the change (`data-theme-switching`, globals.css): left on,
+ * every control would slide between the two themes' colors at its own pace,
+ * and anything that reads a color meanwhile (the segmented control's lens)
+ * gets one that belongs to neither.
+ */
 function applyTheme(theme: ThemePreference): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
+  root.dataset.themeSwitching = '';
   if (theme === 'system') {
     root.removeAttribute('data-theme');
   } else {
     root.setAttribute('data-theme', theme);
   }
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      delete root.dataset.themeSwitching;
+    });
+  });
+}
+
+/** Light or dark, as the page would show `theme` right now. */
+function lookOf(theme: ThemePreference): 'light' | 'dark' {
+  if (theme !== 'system') return theme;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function appliedTheme(): ThemePreference {
+  const forced = document.documentElement.dataset.theme;
+  return forced === 'light' || forced === 'dark' ? forced : 'system';
+}
+
+/**
+ * Changes the theme on a page that is already showing. When the page's look
+ * changes with it, the new theme opens out over the old one from `origin`
+ * (the control that was used; the top of the page when there is none) inside
+ * a view transition (kind `theme`, globals.css) instead of cutting.
+ *
+ * @param commit  Applies the change (state and `applyTheme`).
+ */
+function changeTheme(theme: ThemePreference, commit: () => void, origin?: Element | null): void {
+  if (lookOf(appliedTheme()) === lookOf(theme)) {
+    commit();
+    return;
+  }
+  const box = origin?.getBoundingClientRect();
+  const root = document.documentElement;
+  root.style.setProperty('--vt-origin-x', box ? `${box.left + box.width / 2}px` : '50%');
+  root.style.setProperty('--vt-origin-y', box ? `${box.top + box.height / 2}px` : '0px');
+  if (!dissolveInPlace(() => flushSync(commit), 'theme')) commit();
 }
 
 interface UserPreferencesContextValue {
   theme: ThemePreference;
-  setTheme: (theme: ThemePreference) => void;
+  /** `origin` is the control that was used: the new theme opens out from it. */
+  setTheme: (theme: ThemePreference, origin?: Element | null) => void;
   resolvedTheme: 'light' | 'dark';
 }
 
@@ -53,9 +100,12 @@ export function useUserPreferencesProvider(): UserPreferencesContextValue {
     const unsubscribe = subscribeToUserPreferences(user.id, (prefs) => {
       if (prefs) {
         if (prefs.theme) {
-          setThemeState(prefs.theme);
-          localStorage.setItem(THEME_STORAGE_KEY, prefs.theme);
-          applyTheme(prefs.theme);
+          const stored = prefs.theme;
+          localStorage.setItem(THEME_STORAGE_KEY, stored);
+          changeTheme(stored, () => {
+            setThemeState(stored);
+            applyTheme(stored);
+          });
         }
       }
     });
@@ -84,10 +134,16 @@ export function useUserPreferencesProvider(): UserPreferencesContextValue {
   }, [theme]);
 
   const setTheme = useCallback(
-    (newTheme: ThemePreference) => {
-      setThemeState(newTheme);
+    (newTheme: ThemePreference, origin?: Element | null) => {
       localStorage.setItem(THEME_STORAGE_KEY, newTheme);
-      applyTheme(newTheme);
+      changeTheme(
+        newTheme,
+        () => {
+          setThemeState(newTheme);
+          applyTheme(newTheme);
+        },
+        origin
+      );
 
       if (user?.id) {
         setUserPreferences(user.id, { theme: newTheme }).catch(console.error);

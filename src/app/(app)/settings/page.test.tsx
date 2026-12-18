@@ -40,7 +40,12 @@ describe('SettingsPage color mode', () => {
 
     await userEvent.click(screen.getByRole('radio', { name: 'Dark' }));
 
-    expect(mockSetTheme).toHaveBeenCalledWith('dark');
+    // The control shows the choice at once; the theme follows when it has landed.
+    expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
+    expect(screen.getByText('Always dark.')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(mockSetTheme).toHaveBeenCalledWith('dark', screen.getByRole('radio', { name: 'Dark' }))
+    );
   });
 });
 

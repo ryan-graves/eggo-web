@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
+import { useAppliedTheme } from '@/hooks/useAppliedTheme';
 import { usePrefersPlainGlass } from '@/hooks/usePrefersPlainGlass';
 import styles from './SegmentedControl.module.css';
 
@@ -17,6 +19,13 @@ interface SegmentedControlProps<T extends string> {
   value: T;
   options: readonly SegmentedOption<T>[];
   onChange: (value: T) => void;
+  /**
+   * Called once a new selection has landed: when the travelling lens arrives
+   * on it, or within a few frames where no lens travels. For a change that
+   * should follow the control's own motion instead of talking over it. Gets
+   * the selected option's element too.
+   */
+  onSettle?: (value: T, option: HTMLElement | null) => void;
   /** `small` is the 32px control used inside rows; `default` matches the buttons. */
   size?: 'default' | 'small';
   /** Give every segment the same width and fill the space available. */
@@ -32,6 +41,12 @@ const GlassLens = dynamic(
   { ssr: false }
 );
 
+/** Frames a lens is given to appear after a change before the selection counts as landed. */
+const LENS_START_FRAMES = 4;
+
+/** A lens that hasn't landed by now (ms) is not waited for. */
+const SETTLE_TIMEOUT_MS = 700;
+
 /**
  * A single-choice segmented control (a radio group). While the selection
  * changes, the selected pill travels as a glass lens; at rest it is a flat pill.
@@ -41,11 +56,61 @@ export function SegmentedControl<T extends string>({
   value,
   options,
   onChange,
+  onSettle,
   size = 'default',
   equalWidth = false,
   className,
 }: SegmentedControlProps<T>): React.JSX.Element {
   const prefersPlain = usePrefersPlainGlass();
+  // The lens keeps the colors it read when it last came to rest. A theme
+  // change under it would leave it drawing the old theme's pill and label
+  // until it next stopped, so it starts over with the theme.
+  const appliedTheme = useAppliedTheme();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const onSettleRef = useRef(onSettle);
+  const settledValueRef = useRef(value);
+
+  useEffect(() => {
+    onSettleRef.current = onSettle;
+  }, [onSettle]);
+
+  // The lens marks the track `data-glass-traveling` from its first frame until
+  // it is on the new option. No mark within a few frames means no lens (plain
+  // glass, reduced motion, no WebGL2, or one dragged there and let go).
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || settledValueRef.current === value) return;
+
+    let frame = 0;
+    let frames = 0;
+    let sawLens = false;
+    const finish = (): void => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      settledValueRef.current = value;
+      const option = Array.from(root.querySelectorAll<HTMLElement>('[role="radio"]')).find(
+        (element) => element.dataset.value === value
+      );
+      onSettleRef.current?.(value, option ?? null);
+    };
+    const check = (): void => {
+      if ('glassTraveling' in root.dataset) {
+        sawLens = true;
+      } else if (sawLens || frames >= LENS_START_FRAMES) {
+        finish();
+        return;
+      }
+      frames += 1;
+      frame = requestAnimationFrame(check);
+    };
+    const timer = window.setTimeout(finish, SETTLE_TIMEOUT_MS);
+    frame = requestAnimationFrame(check);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [value]);
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
     const step =
@@ -76,13 +141,19 @@ export function SegmentedControl<T extends string>({
 
   return (
     <div
+      ref={rootRef}
       role="radiogroup"
       aria-label={label}
       data-glass-host=""
       className={classNames}
       onKeyDown={handleKeyDown}
     >
-      <GlassLens value={value} orientation="horizontal" disabled={prefersPlain} />
+      <GlassLens
+        key={appliedTheme}
+        value={value}
+        orientation="horizontal"
+        disabled={prefersPlain}
+      />
       {options.map((option) => {
         const isSelected = option.value === value;
         return (

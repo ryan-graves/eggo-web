@@ -226,20 +226,22 @@ html[data-vt-nav="switch"]::view-transition-new(root) {
    the element and animates the group's from `none`, and only an important
    declaration outranks an animation. The radius is ours too: a group is a
    rectangle. A side effect worth having: the header holds steady through a
-   route's fade instead of fading with the page. */
-html[data-vt-nav] .vt-site-header {
+   route's fade instead of fading with the page. Not for a change of theme:
+   there the glass belongs in the picture, so the new theme opens over it
+   with the rest of the page. */
+html[data-vt-nav]:not([data-vt-nav='theme']) .vt-site-header {
   view-transition-name: site-header;
 }
 
-html[data-vt-nav] .vt-filter-bar {
+html[data-vt-nav]:not([data-vt-nav='theme']) .vt-filter-bar {
   view-transition-name: filter-bar;
 }
 
-html[data-vt-nav] .vt-public-banner {
+html[data-vt-nav]:not([data-vt-nav='theme']) .vt-public-banner {
   view-transition-name: public-banner;
 }
 
-html[data-vt-nav] .action-bar {
+html[data-vt-nav]:not([data-vt-nav='theme']) .action-bar {
   view-transition-name: action-bar;
 }
 
@@ -304,6 +306,56 @@ html[data-vt-nav='switch'] .vt-view-toggle {
 
 ::view-transition-new(view-toggle) {
   animation: none;
+}
+
+/* A change of color mode (hooks/useUserPreferences): the old theme stays put
+   and the new one opens out over it from the control that was used, a circle
+   with a soft edge wide enough to read as a fade that spreads rather than a
+   wipe. `--vt-origin-*` are set on <html> by the hook. The radius is a
+   registered property so that it can animate (every browser with view
+   transitions has `@property`). */
+@property --vt-theme-radius {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0;
+}
+
+html[data-vt-nav='theme'] {
+  --vt-theme-edge: 45vmax;
+}
+
+html[data-vt-nav='theme']::view-transition-old(root) {
+  animation: none;
+}
+
+html[data-vt-nav='theme']::view-transition-new(root) {
+  animation: vt-theme-open var(--duration-slower) var(--ease-in-out) both;
+  /* stylelint-disable color-named -- a mask's alpha, not a color on the page */
+  mask-image: radial-gradient(
+    circle at var(--vt-origin-x, 50%) var(--vt-origin-y, 0),
+    black calc(var(--vt-theme-radius) - var(--vt-theme-edge)),
+    transparent var(--vt-theme-radius)
+  );
+  /* stylelint-enable color-named */
+}
+
+@keyframes vt-theme-open {
+  from {
+    --vt-theme-radius: 0;
+  }
+
+  to {
+    --vt-theme-radius: calc(150vmax + var(--vt-theme-edge));
+  }
+}
+
+/* While the theme changes nothing animates between the two sets of colors on
+   its own (useUserPreferences › applyTheme). */
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  /* stylelint-disable-next-line declaration-no-important -- has to beat every component's own transition */
+  transition: none !important;
 }
 
 /* ======================================

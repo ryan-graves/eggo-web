@@ -503,6 +503,9 @@ response to hover and focus. They feel clickable without resorting to decoration
   one view turns into the other in place while the header and toolbar stay solid, and the
   toggle's lens travels as usual. No skeleton flashes in between; one appears only if the
   other view is slow to arrive.
+- Changing the color mode is never a cut. The control answers first (its lens travels to
+  the new choice), then the new theme opens out from it across the page, soft-edged, in
+  about half a second. Nothing on the page animates its own colors meanwhile.
 - A transition never makes a navigation wait: if the next page isn't ready in a moment,
   it swaps without one. `prefers-reduced-motion` swaps without one always.
 

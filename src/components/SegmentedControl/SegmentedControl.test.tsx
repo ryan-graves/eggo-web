@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { SegmentedControl, type SegmentedOption } from './SegmentedControl';
 
 // The lens is a lazily loaded WebGL2 enhancement drawn on a canvas; jsdom has
@@ -17,7 +17,9 @@ const OPTIONS: readonly SegmentedOption<Size>[] = [
 ];
 
 function renderControl(value: Size, onChange: (value: Size) => void = jest.fn()): void {
-  render(<SegmentedControl label="Card size" value={value} options={OPTIONS} onChange={onChange} />);
+  render(
+    <SegmentedControl label="Card size" value={value} options={OPTIONS} onChange={onChange} />
+  );
 }
 
 describe('SegmentedControl', () => {
@@ -79,6 +81,40 @@ describe('SegmentedControl', () => {
     fireEvent.keyDown(screen.getByRole('radiogroup', { name: 'Card size' }), { key: 'a' });
 
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('reports a new selection once it has landed, with its option', async () => {
+    const onSettle = jest.fn();
+    const props = { label: 'Card size', options: OPTIONS, onChange: jest.fn(), onSettle };
+    const { rerender } = render(<SegmentedControl {...props} value="standard" />);
+
+    rerender(<SegmentedControl {...props} value="featured" />);
+
+    // Not on the same tick: a lens is given a few frames to appear.
+    expect(onSettle).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(onSettle).toHaveBeenCalledWith(
+        'featured',
+        screen.getByRole('radio', { name: 'Featured' })
+      )
+    );
+    expect(onSettle).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for a travelling lens to arrive before reporting', async () => {
+    const onSettle = jest.fn();
+    const props = { label: 'Card size', options: OPTIONS, onChange: jest.fn(), onSettle };
+    const { rerender } = render(<SegmentedControl {...props} value="standard" />);
+    const group = screen.getByRole('radiogroup', { name: 'Card size' });
+
+    rerender(<SegmentedControl {...props} value="featured" />);
+    // What the lens does to the track while it is on its way.
+    group.dataset.glassTraveling = '';
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(onSettle).not.toHaveBeenCalled();
+
+    delete group.dataset.glassTraveling;
+    await waitFor(() => expect(onSettle).toHaveBeenCalledTimes(1));
   });
 
   it('marks the selected pill for the lens to pick up', () => {

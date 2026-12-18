@@ -52,6 +52,17 @@ function SettingsContent(): React.JSX.Element {
 
   const [isSigningOut, setIsSigningOut] = useState(false);
 
+  // A choice shows on the control at once, and the theme follows when the
+  // control's lens has landed on it: changing the page under a lens in flight
+  // talks over it. Cleared once the theme has caught up.
+  const [chosenTheme, setChosenTheme] = useState<ThemePreference | null>(null);
+  if (chosenTheme !== null && chosenTheme === theme) setChosenTheme(null);
+  const shownTheme = chosenTheme ?? theme;
+
+  const handleThemeSettled = (value: ThemePreference, option: HTMLElement | null): void => {
+    if (value === chosenTheme) setTheme(value, option);
+  };
+
   const handleSignOut = async (): Promise<void> => {
     setIsSigningOut(true);
     try {
@@ -97,12 +108,13 @@ function SettingsContent(): React.JSX.Element {
           <div className={`${styles.card} ${styles.themeCard}`}>
             <SegmentedControl
               label="Color Mode"
-              value={theme}
+              value={shownTheme}
               options={THEME_OPTIONS}
-              onChange={setTheme}
+              onChange={setChosenTheme}
+              onSettle={handleThemeSettled}
               equalWidth
             />
-            <p className={styles.themeDescription}>{THEME_DESCRIPTIONS[theme]}</p>
+            <p className={styles.themeDescription}>{THEME_DESCRIPTIONS[shownTheme]}</p>
           </div>
         </section>
 

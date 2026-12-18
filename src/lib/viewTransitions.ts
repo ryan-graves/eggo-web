@@ -26,8 +26,10 @@
  * `dissolve` is a change in place (a skeleton handing over to its content).
  * `switch` is the same dissolve for the Home/All Sets toggle, which stays
  * live through it instead of being pictured with the page (ViewToggle).
+ * `theme` is a change of color mode: the new one opens out over the old from
+ * a point on the page (useUserPreferences).
  */
-export type RouteTransitionKind = 'forward' | 'back' | 'dissolve' | 'switch';
+export type RouteTransitionKind = 'forward' | 'back' | 'dissolve' | 'switch' | 'theme';
 
 /**
  * How long the old page is held (frozen) waiting for the new route. A
@@ -193,7 +195,8 @@ export function navigateWithTransition(
  *
  * @param update  Applies the change, synchronously (`flushSync` a state
  *                update): the new page is pictured as soon as it returns.
- * @param kind    `switch` when the view toggle made the change.
+ * @param kind    `switch` when the view toggle made the change, `theme` when
+ *                it is the color mode.
  * @returns false when no transition was started and `update` was not called
  *          (no API, reduced motion, or another transition already playing, in
  *          which case the change shows inside that one). The caller then
@@ -201,7 +204,7 @@ export function navigateWithTransition(
  */
 export function dissolveInPlace(
   update: () => void,
-  kind: 'dissolve' | 'switch' = 'dissolve'
+  kind: 'dissolve' | 'switch' | 'theme' = 'dissolve'
 ): boolean {
   if (!canTransition() || running > 0) return false;
 
