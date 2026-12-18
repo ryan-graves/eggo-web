@@ -11,7 +11,7 @@ const CARD_COUNT = 12;
 /** Mirrors SetList: the glass filter bar, the stats line, and the card grid. */
 export function AllSetsSkeleton({ hideStatus }: AllSetsSkeletonProps): React.JSX.Element {
   return (
-    <div className={styles.allSets} role="status" aria-label="Loading…">
+    <div className={`${styles.allSets} skeleton-sheen`} role="status" aria-label="Loading…">
       <div className={`${styles.filterBar} glass-host`}>
         <div className={`${styles.control} ${styles.search}`} />
         {!hideStatus && <div className={`${styles.control} ${styles.picker}`} />}
@@ -23,8 +23,8 @@ export function AllSetsSkeleton({ hideStatus }: AllSetsSkeletonProps): React.JSX
       </div>
 
       <div className={styles.stats}>
-        <div className={`skeleton-shimmer ${styles.line} ${styles.statShort}`} />
-        <div className={`skeleton-shimmer ${styles.line} ${styles.statLong}`} />
+        <div className={`skeleton-block ${styles.line} ${styles.statShort}`} />
+        <div className={`skeleton-block ${styles.line} ${styles.statLong}`} />
       </div>
 
       <div className={styles.grid}>

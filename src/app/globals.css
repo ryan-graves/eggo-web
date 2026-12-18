@@ -151,30 +151,6 @@ img {
   }
 }
 
-/* Shared skeleton shimmer animation */
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-.skeleton-shimmer {
-  background-color: var(--surface-secondary);
-  border-radius: var(--radius-sm);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .skeleton-shimmer {
-    background: linear-gradient(
-      90deg,
-      var(--surface-secondary) 25%,
-      var(--surface-tertiary) 50%,
-      var(--surface-secondary) 75%
-    );
-    background-size: 200% 100%;
-    animation: shimmer 1.5s ease-in-out infinite;
-  }
-}
-
 /* ======================================
    Route transitions (lib/viewTransitions.ts)
    ====================================== */

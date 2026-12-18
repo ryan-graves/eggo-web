@@ -1,5 +1,6 @@
-/* Mirrors SetCard.module.css box for box. Shimmer comes from the global
-   `.skeleton-shimmer` (globals.css), which respects reduced motion. */
+/* Mirrors SetCard.module.css box for box. Blocks are the global
+   `.skeleton-block` (loading.css): still fills. The light that crosses them
+   belongs to the `.skeleton-sheen` region the cards are laid out in. */
 
 .card {
   display: flex;

@@ -1,8 +1,9 @@
 /*
  * Loading placeholders for the browse views. Each block mirrors a rule in the
  * loaded layout (named in the comments) so the page doesn't jump when the
- * content arrives: keep the two in step. Shimmer comes from the global
- * `.skeleton-shimmer` (globals.css), which respects reduced motion.
+ * content arrives: keep the two in step. Blocks are the global
+ * `.skeleton-block`; the band of light that crosses them comes from
+ * `.skeleton-sheen` on the regions (loading.css), still under reduced motion.
  */
 
 /* A text line: the bar is the size of the glyphs, and its block margin makes
@@ -18,6 +19,20 @@
 /* ==========================================================================
  * Toolbar controls (ViewToggle, the Add Set button)
  * ========================================================================== */
+
+/* The page's `.toolbar` row: its controls at either end. It reaches down over
+   the toolbar's bottom margin (padding out, margin back in) so its light meets
+   the skeleton below with no unlit strip of page between the two. */
+.toolbarRow {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-width: 0;
+  padding-bottom: var(--space-6);
+  margin-bottom: calc(-1 * var(--space-6));
+}
 
 .toggle,
 .addButton {

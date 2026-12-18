@@ -19,7 +19,7 @@ export function SetCardSkeleton({
   hideStatus = false,
 }: SetCardSkeletonProps): React.JSX.Element {
   const block = (className: string): React.JSX.Element => (
-    <div className={`skeleton-shimmer ${className}`} />
+    <div className={`skeleton-block ${className}`} />
   );
 
   return (

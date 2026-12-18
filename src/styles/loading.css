@@ -4,7 +4,8 @@
  * .page-loading — a centered block for a page that has nothing to show yet.
  * .page-message — a whole page that is only a message: not found, or an error.
  * .spinner      — the one indeterminate spinner.
- * Skeleton blocks use `.skeleton-shimmer` (globals.css).
+ * .skeleton-block — a placeholder for a line of text, a picture, a control.
+ * .skeleton-sheen — a region of skeleton blocks that one band of light crosses.
  */
 
 .page-loading {
@@ -92,5 +93,78 @@
 @keyframes spinner-turn {
   to {
     rotate: 360deg;
+  }
+}
+
+/* ======================================
+   Skeletons
+   ====================================== */
+
+/* A block is a still, quiet fill. It never animates on its own: a page of
+   blocks each running its own shimmer reads as noise, and animating a
+   gradient's position repaints every block on every frame. */
+.skeleton-block {
+  background-color: var(--surface-secondary);
+  border-radius: var(--radius-sm);
+}
+
+/* The motion belongs to the region the blocks sit in. One soft, slanted band
+   of light (the region's `::after`) crosses it from left to right, moved with
+   a transform so it runs on the compositor. Put the class on the container of
+   a group of blocks, or on a single block that stands alone.
+
+   The band is blended with `overlay`, which needs an opaque backdrop inside
+   the region's own stacking context: on a transparent one it would paint as a
+   plain white veil. So the region paints the surface it sits on, the page
+   background by default; set `--skeleton-surface` for a region on anything
+   else. That surface catches a little of the light too, so a region is either
+   a run that spans the content column and touches its neighbours, or a single
+   block: one floating in bare page would show as a faint lit rectangle.
+   Regions that share a left edge sweep in step: the band starts from the
+   region's left edge and travels a distance set by the viewport alone. */
+.skeleton-sheen {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--skeleton-surface, var(--surface-background));
+}
+
+.skeleton-block.skeleton-sheen {
+  background-color: var(--surface-secondary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (mix-blend-mode: overlay) {
+    .skeleton-sheen::after {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      left: 0;
+      width: max(45vw, var(--size-image-xl));
+      background: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in srgb, var(--skeleton-sheen) 45%, transparent) 30%,
+        var(--skeleton-sheen) 50%,
+        color-mix(in srgb, var(--skeleton-sheen) 45%, transparent) 70%,
+        transparent
+      );
+      mix-blend-mode: overlay;
+      pointer-events: none;
+      transform-origin: 0 0;
+      animation: skeleton-sheen var(--duration-sheen) linear infinite;
+    }
+  }
+}
+
+/* The slant leans the band's foot to the left, so the far end of the run adds
+   room for the foot to clear a viewport's height of skeleton. */
+@keyframes skeleton-sheen {
+  from {
+    transform: translateX(-100%) skewX(-14deg);
+  }
+
+  to {
+    transform: translateX(calc(100vw + 30vh)) skewX(-14deg);
   }
 }

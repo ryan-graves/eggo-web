@@ -465,8 +465,10 @@ response to hover and focus. They feel clickable without resorting to decoration
   (`.page-loading`, `.spinner`), never bare "Loading…" text.
 - Where the layout is known ahead of the data (browse views, the public collection page),
   use skeletons that match the loaded layout box for box, so nothing shifts when content
-  arrives. Skeleton blocks use `.skeleton-shimmer`, which holds still under
-  `prefers-reduced-motion`.
+  arrives. Blocks (`.skeleton-block`) are still fills. The motion is one soft, slanted band
+  of light that crosses the whole loading region in a single sweep (`.skeleton-sheen` on
+  the region), then rests before the next: light passing over the page, not each block
+  flickering on its own. It holds still under `prefers-reduced-motion`.
 
 ### Page States
 

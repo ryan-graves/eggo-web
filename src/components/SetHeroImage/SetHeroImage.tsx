@@ -17,7 +17,7 @@ interface SetHeroImageProps {
  * parent. Arriving from the set's card, the card's own picture (already in
  * memory) stands in at once and the full-size one fades in over it, so the
  * page fades in with the set already showing rather than a loading block.
- * Arriving any other way, a shimmer holds the space until the picture loads.
+ * Arriving any other way, a skeleton block holds the space until the picture loads.
  */
 export function SetHeroImage({ setId, src, alt }: SetHeroImageProps): React.JSX.Element {
   const [loaded, setLoaded] = useState(false);
@@ -38,7 +38,7 @@ export function SetHeroImage({ setId, src, alt }: SetHeroImageProps): React.JSX.
           className={`${styles.preview} ${loaded ? styles.previewDone : ''}`}
         />
       ) : (
-        !loaded && <div className={`${styles.skeleton} skeleton-shimmer`} />
+        !loaded && <div className={`${styles.skeleton} skeleton-block skeleton-sheen`} />
       )}
       <Image
         src={src}

@@ -492,11 +492,11 @@ function AddSetContent(): React.JSX.Element {
                   aria-busy="true"
                   aria-label="Looking up set"
                 >
-                  <div className={`${styles.skeletonImage} skeleton-shimmer`} />
+                  <div className={`${styles.skeletonImage} skeleton-block skeleton-sheen`} />
                   <div className={styles.skeletonInfo}>
-                    <div className={`${styles.skeletonLine} ${styles.skeletonLineName} skeleton-shimmer`} />
-                    <div className={`${styles.skeletonLine} ${styles.skeletonLineMeta} skeleton-shimmer`} />
-                    <div className={`${styles.skeletonLine} ${styles.skeletonLineTheme} skeleton-shimmer`} />
+                    <div className={`${styles.skeletonLine} ${styles.skeletonLineName} skeleton-block skeleton-sheen`} />
+                    <div className={`${styles.skeletonLine} ${styles.skeletonLineMeta} skeleton-block skeleton-sheen`} />
+                    <div className={`${styles.skeletonLine} ${styles.skeletonLineTheme} skeleton-block skeleton-sheen`} />
                   </div>
                 </div>
               )}

@@ -29,15 +29,15 @@ describe('SetHeroImage', () => {
     mockCardPictureFor.mockReturnValue(null);
   });
 
-  it('holds the space with a shimmer until the picture loads', () => {
+  it('holds the space with a skeleton until the picture loads', () => {
     const { container } = render(
       <SetHeroImage setId="set-1" src="https://example.com/bonsai.png" alt="Bonsai Tree" />
     );
-    expect(container.querySelector('.skeleton-shimmer')).toBeInTheDocument();
+    expect(container.querySelector('.skeleton-block')).toBeInTheDocument();
 
     fireEvent.load(screen.getByRole('img', { name: 'Bonsai Tree' }));
 
-    expect(container.querySelector('.skeleton-shimmer')).not.toBeInTheDocument();
+    expect(container.querySelector('.skeleton-block')).not.toBeInTheDocument();
   });
 
   it("shows the card's picture at once when arriving from that card", () => {
@@ -52,7 +52,7 @@ describe('SetHeroImage', () => {
       'src',
       'https://example.com/bonsai-256.png'
     );
-    expect(container.querySelector('.skeleton-shimmer')).not.toBeInTheDocument();
+    expect(container.querySelector('.skeleton-block')).not.toBeInTheDocument();
   });
 
   it('shows a placeholder for a set with no picture', () => {

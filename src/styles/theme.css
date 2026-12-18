@@ -86,6 +86,11 @@
   --glass-backdrop-edge: blur(8px);
   --shadow-glass: inset 0 1px 0 rgb(255 255 255 / 6%), 0 8px 24px -12px rgb(0 0 0 / 60%);
 
+  /* The light that crosses a loading skeleton (`.skeleton-sheen`, loading.css).
+     It is blended with `overlay`, which brightens in proportion to what it
+     crosses: the blocks catch it, the page behind them barely does. */
+  --skeleton-sheen: rgb(255 255 255 / 50%);
+
   /* Controls — buttons, fields, and pickers in the content layer. They share
      glass's shape and its translucent fill with a lit top edge, but not the
      blur: nothing scrolls behind them. See DESIGN.md › Materials. */
@@ -172,6 +177,9 @@
   --glass-backdrop-edge: blur(8px);
   --shadow-glass: inset 0 1px 0 rgb(255 255 255 / 70%), 0 8px 24px -12px rgb(0 0 0 / 18%);
 
+  /* Skeleton light */
+  --skeleton-sheen: rgb(255 255 255 / 60%);
+
   /* Controls */
   --control-fill: rgb(0 0 0 / 4%);
   --control-fill-hover: rgb(0 0 0 / 8%);
@@ -228,6 +236,7 @@
     --glass-fill-hover: rgb(0 0 0 / 9%);
     --glass-backdrop: blur(20px) saturate(180%);
     --shadow-glass: inset 0 1px 0 rgb(255 255 255 / 70%), 0 8px 24px -12px rgb(0 0 0 / 18%);
+    --skeleton-sheen: rgb(255 255 255 / 60%);
     --control-fill: rgb(0 0 0 / 4%);
     --control-fill-hover: rgb(0 0 0 / 8%);
     --control-rim: rgb(0 0 0 / 9%);

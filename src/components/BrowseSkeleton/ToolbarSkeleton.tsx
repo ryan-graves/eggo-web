@@ -5,12 +5,16 @@ interface ToolbarSkeletonProps {
   showAddButton?: boolean;
 }
 
-/** Placeholders for the browse toolbar's controls; render inside the page's toolbar row. */
+/**
+ * Placeholders for the browse toolbar's controls; render inside the page's
+ * toolbar row. They come in a row of their own, spanning the toolbar, so the
+ * skeleton's band of light crosses them in step with the content below.
+ */
 export function ToolbarSkeleton({ showAddButton = false }: ToolbarSkeletonProps): React.JSX.Element {
   return (
-    <>
-      <div className={`skeleton-shimmer ${styles.toggle}`} />
-      {showAddButton && <div className={`skeleton-shimmer ${styles.addButton}`} />}
-    </>
+    <div className={`${styles.toolbarRow} skeleton-sheen`}>
+      <div className={`skeleton-block ${styles.toggle}`} />
+      {showAddButton && <div className={`skeleton-block ${styles.addButton}`} />}
+    </div>
   );
 }

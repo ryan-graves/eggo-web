@@ -1,5 +1,6 @@
-/* Fill and shimmer come from the global `.skeleton-shimmer`; the doubled
-   class holds the larger radius against that class's own. */
+/* Fill and light come from the global `.skeleton-block` and `.skeleton-sheen`
+   (loading.css); the doubled class holds the position and larger radius
+   against those classes' own. */
 .skeleton.skeleton {
   position: absolute;
   inset: 0;
