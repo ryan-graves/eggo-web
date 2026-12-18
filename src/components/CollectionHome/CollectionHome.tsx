@@ -1,10 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { SetCarousel } from '@/components/SetCarousel';
 import { HomeSectionsSheet } from '@/components/HomeSectionsSheet';
 import { FILTER_PARAMS } from '@/components/SetList/setListFilters';
+import { storeHomeSkeleton } from '@/lib/homeSkeletonMemory';
 import type { LegoSet, HomeSectionConfig } from '@/types';
 import { resolveSection, DEFAULT_HOME_SECTIONS, getSessionShuffleSeed } from './sectionRegistry';
 import styles from './CollectionHome.module.css';
@@ -86,6 +87,15 @@ export function CollectionHome({
           section !== null && section.sets.length > 0
       );
   }, [sectionConfigs, sets, readOnly, shuffleSeed, hideStatus, onViewAll]);
+
+  // The member's own Home, as drawn: the next visit's skeleton mirrors it
+  // before the collection has loaded. (A share page knows its layout sooner.)
+  useEffect(() => {
+    if (readOnly || sets.length === 0) return;
+    storeHomeSkeleton(
+      resolvedSections.map((section) => ({ display: section.display, count: section.sets.length }))
+    );
+  }, [readOnly, sets.length, resolvedSections]);
 
   const handleSaveSections = (newSections: HomeSectionConfig[]): void => {
     onSaveSections?.(newSections);

@@ -100,23 +100,6 @@
   flex-shrink: 0;
 }
 
-/* Content transitions */
-@media (prefers-reduced-motion: no-preference) {
-  .content {
-    animation: fadeIn var(--duration-normal);
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
 @media (max-width: 768px) {
   .page {
     padding: calc(var(--space-2) + env(safe-area-inset-top))

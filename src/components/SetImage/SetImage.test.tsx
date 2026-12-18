@@ -30,8 +30,15 @@ describe('SetImage', () => {
   });
 
   it('hides a picture that is still loading and reveals it when it arrives', () => {
-    render(<SetImage src="https://example.com/falcon.png" alt="Millennium Falcon" sizes="200px" />);
+    const { container } = render(
+      <SetImage src="https://example.com/falcon.png" alt="Millennium Falcon" sizes="200px" />
+    );
     const image = screen.getByRole('img', { name: 'Millennium Falcon' });
+
+    // The placeholder block that holds its place follows it in the markup,
+    // which is what lets the pending mark drive it from CSS.
+    expect(image.nextElementSibling).toBe(container.querySelector('.skeleton-block'));
+    expect(image.nextElementSibling).toHaveAttribute('aria-hidden', 'true');
 
     // jsdom never loads images, so the picture is still on its way.
     expect(image).toHaveAttribute('data-pending');

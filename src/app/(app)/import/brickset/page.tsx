@@ -31,6 +31,7 @@ import type { BricksetLinkStatus } from '@/types';
 import styles from './page.module.css';
 import { ButtonGlass } from '@/components/ButtonGlass';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useSkeletonHandoff } from '@/hooks/useSkeletonHandoff';
 
 type Step = 'connect' | 'review' | 'importing' | 'done';
 
@@ -384,7 +385,9 @@ function ImportBricksetContent(): React.JSX.Element {
     navigateBack(SETTINGS_PATH);
   };
 
-  if (isInitializing) {
+  // The loading state dissolves into the page rather than being cut to it.
+  const showLoading = useSkeletonHandoff(isInitializing);
+  if (showLoading) {
     return (
       <div className={styles.page}>
         <Header variant="detail" title="Import from Brickset" backHref={SETTINGS_PATH} />

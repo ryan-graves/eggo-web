@@ -15,6 +15,7 @@ import type { LegoSet, SetStatus } from '@/types';
 import styles from './page.module.css';
 import { ButtonGlass } from '@/components/ButtonGlass';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useSkeletonHandoff } from '@/hooks/useSkeletonHandoff';
 
 /** "Ryan", "Ryan and Alyssa", "Ryan, Alyssa, and Sam" */
 const OWNER_LIST_FORMAT = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
@@ -217,7 +218,9 @@ function EditSetContent(): React.JSX.Element {
 
   // A deleted set drops out of `sets` before the navigation away lands; keep
   // the neutral loading state up instead of flashing "not found".
-  if (isInitializing || isSwitchingCollection || (isDeleting && !set)) {
+  // The loading state dissolves into the page rather than being cut to it.
+  const showLoading = useSkeletonHandoff(isInitializing || isSwitchingCollection || (isDeleting && !set));
+  if (showLoading) {
     return (
       <div className={styles.page}>
         <Header variant="detail" title="Edit Set" backHref={`/set/${setId}`} />

@@ -11,6 +11,7 @@ import { formatDateForDisplay } from '@/lib/date';
 import { navigateWithTransition } from '@/lib/viewTransitions';
 import styles from './page.module.css';
 import { ButtonGlass } from '@/components/ButtonGlass';
+import { useSkeletonHandoff } from '@/hooks/useSkeletonHandoff';
 
 function PublicSetDetailContent(): React.JSX.Element {
   const params = useParams();
@@ -21,7 +22,9 @@ function PublicSetDetailContent(): React.JSX.Element {
   const setId = params.setId as string;
   const set = sets.find((s) => s.id === setId);
 
-  if (isLoading) {
+  // The loading state dissolves into the page rather than being cut to it.
+  const showLoading = useSkeletonHandoff(isLoading);
+  if (showLoading) {
     return (
       <div className={styles.page}>
         <Header variant="detail" onBack={goBack} />

@@ -1,6 +1,7 @@
 'use client';
 
 import { SegmentedControl, type SegmentedOption } from '@/components/SegmentedControl';
+import styles from './ViewToggle.module.css';
 
 export type BrowseView = 'home' | 'all';
 
@@ -36,5 +37,13 @@ const OPTIONS: readonly SegmentedOption<BrowseView>[] = [
 
 /** The Home / All Sets switch in the browse toolbar. */
 export function ViewToggle({ value, onChange }: ViewToggleProps): React.JSX.Element {
-  return <SegmentedControl label="View" value={value} options={OPTIONS} onChange={onChange} />;
+  return (
+    <SegmentedControl
+      label="View"
+      value={value}
+      options={OPTIONS}
+      onChange={onChange}
+      className={styles.toggle}
+    />
+  );
 }

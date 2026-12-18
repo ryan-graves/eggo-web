@@ -1,13 +1,16 @@
 import type { BrowseView } from '@/components/ViewToggle';
-import type { HomeSectionConfig } from '@/types';
+import type { HomeSkeletonSection } from '@/lib/homeSkeletonMemory';
 import { AllSetsSkeleton } from './AllSetsSkeleton';
 import { HomeSkeleton } from './HomeSkeleton';
 
 interface BrowseSkeletonProps {
   /** Which browse view is loading. */
   view: BrowseView;
-  /** Home view: the collection's saved layout, once known; the default layout otherwise. */
-  sections?: HomeSectionConfig[];
+  /**
+   * Home view: the collection's saved layout once known, or the layout
+   * remembered from the last visit; the default layout otherwise.
+   */
+  sections?: HomeSkeletonSection[];
   /** Home view: reserve the Customize row, which only members see. */
   showCustomize?: boolean;
   /** Leave status badges out, as public pages that hide status do. */

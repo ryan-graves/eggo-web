@@ -3,7 +3,10 @@
  *
  * A navigation that goes through here fades through: the old page fades out
  * as the new one fades in (`data-vt-nav` on <html> picks the timing in
- * globals.css). That is the whole animation, on purpose: nothing travels
+ * globals.css). A change that stays on the same page (a skeleton handing over
+ * to the content it stood in for, the Home/All Sets switch) dissolves instead:
+ * the two are mixed so whatever they share, the header above all, never
+ * dims. Either way that is the whole animation, on purpose: nothing travels
  * between the two pages. A set's picture and name used to fly from the card
  * to the set page, and with the page cross-fading under them it read as
  * several unrelated movements at once.
@@ -19,7 +22,12 @@
  * through here (iOS Safari animates its swipe-back itself).
  */
 
-export type RouteTransitionKind = 'forward' | 'back';
+/**
+ * `dissolve` is a change in place (a skeleton handing over to its content).
+ * `switch` is the same dissolve for the Home/All Sets toggle, which stays
+ * live through it instead of being pictured with the page (ViewToggle).
+ */
+export type RouteTransitionKind = 'forward' | 'back' | 'dissolve' | 'switch';
 
 /**
  * How long the old page is held (frozen) waiting for the new route. A
@@ -34,6 +42,9 @@ const ROUTE_COMMIT_TIMEOUT_MS = 300;
 const SET_DETAIL_PATH = /\/set\/([^/]+)$/;
 
 let settleRouteCommit: (() => void) | null = null;
+
+/** Transitions started here that are still playing. */
+let running = 0;
 
 /** The picture of the card last opened, as the browser has it loaded. */
 let cardPicture: { setId: string; src: string } | null = null;
@@ -74,24 +85,35 @@ function canTransition(): boolean {
   );
 }
 
-function run(kind: RouteTransitionKind, navigate: () => void): void {
+/** Marks <html> with the kind for as long as the transition plays. */
+function track(kind: RouteTransitionKind, transition: ViewTransition): void {
   const root = document.documentElement;
   root.dataset.vtNav = kind;
+  running += 1;
+  transition.finished
+    .catch(() => {
+      // Rejects only when the update itself threw, which its caller sees.
+    })
+    .finally(() => {
+      running -= 1;
+      if (running === 0) delete root.dataset.vtNav;
+    });
+}
 
+function run(kind: RouteTransitionKind, navigate: () => void): void {
   let committed = false;
+  // The kind goes on <html> before the old page is captured.
+  document.documentElement.dataset.vtNav = kind;
   const transition = document.startViewTransition(async () => {
     const commit = waitForRouteCommit();
     navigate();
     committed = await commit;
   });
+  track(kind, transition);
 
   // Not in time: both snapshots would be the old page, fading out and back in.
   transition.updateCallbackDone.then(() => {
     if (!committed) transition.skipTransition();
-  });
-
-  transition.finished.finally(() => {
-    if (root.dataset.vtNav === kind) delete root.dataset.vtNav;
   });
 }
 
@@ -117,6 +139,31 @@ export function navigateWithTransition(
   }
 
   run(kind, navigate);
+}
+
+/**
+ * Dissolves the page from what it shows now into what `update` makes of it,
+ * for a change that isn't a navigation: a skeleton handing over to its
+ * content, or a view switched in place.
+ *
+ * @param update  Applies the change, synchronously (`flushSync` a state
+ *                update): the new page is pictured as soon as it returns.
+ * @param kind    `switch` when the view toggle made the change.
+ * @returns false when no transition was started and `update` was not called
+ *          (no API, reduced motion, or another transition already playing, in
+ *          which case the change shows inside that one). The caller then
+ *          applies the change itself.
+ */
+export function dissolveInPlace(
+  update: () => void,
+  kind: 'dissolve' | 'switch' = 'dissolve'
+): boolean {
+  if (!canTransition() || running > 0) return false;
+
+  // The kind goes on <html> before the old page is captured.
+  document.documentElement.dataset.vtNav = kind;
+  track(kind, document.startViewTransition(update));
+  return true;
 }
 
 /**

@@ -15,6 +15,7 @@ import { LAST_BROWSE_PATH_KEY, useNavigation } from '@/hooks/useNavigation';
 import styles from './page.module.css';
 import { ButtonGlass } from '@/components/ButtonGlass';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useSkeletonHandoff } from '@/hooks/useSkeletonHandoff';
 
 function SetDetailLoading(): React.JSX.Element {
   return (
@@ -53,7 +54,9 @@ function SetDetailContent(): React.JSX.Element {
   // A collection switch (e.g. right after moving this set) keeps the previous
   // list on screen until the new one arrives, so wait rather than judging
   // "not found" against the wrong collection.
-  if (isInitializing || isSwitchingCollection) {
+  // The loading state dissolves into the page rather than being cut to it.
+  const showLoading = useSkeletonHandoff(isInitializing || isSwitchingCollection);
+  if (showLoading) {
     return <SetDetailLoading />;
   }
 

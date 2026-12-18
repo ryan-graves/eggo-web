@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { CollectionHome } from './CollectionHome';
+import { parseHomeSkeleton, readStoredHomeSkeleton } from '@/lib/homeSkeletonMemory';
 import type { HomeSectionConfig, LegoSet, SetStatus } from '@/types';
 
 jest.mock('next/link', () => ({
@@ -177,5 +178,52 @@ describe('CollectionHome view all', () => {
     expect(buttonIn('On Display')).toBeNull();
     expect(buttonIn('Biggest Builds')).not.toBeNull();
     expect(buttonIn('Star Wars')).not.toBeNull();
+  });
+});
+
+describe('CollectionHome skeleton memory', () => {
+  const set = (id: string, status: SetStatus): LegoSet => ({
+    id,
+    collectionId: 'collection-1',
+    setNumber: id,
+    name: `Set ${id}`,
+    pieceCount: 100,
+    year: 2020,
+    theme: 'Star Wars',
+    subtheme: null,
+    imageUrl: null,
+    status,
+    hasBeenAssembled: false,
+    dateReceived: '2024-01-01',
+    owners: [],
+    dataSource: 'brickset',
+    createdAt: '2020-01-01T00:00:00.000Z',
+    updatedAt: '2020-01-01T00:00:00.000Z',
+  });
+  const sets = [set('1', 'assembled'), set('2', 'assembled'), set('3', 'unopened')];
+  const sections: HomeSectionConfig[] = [
+    { type: 'in_progress' },
+    { type: 'assembled', display: 'featured' },
+    { type: 'recently_added' },
+  ];
+
+  afterEach(() => {
+    window.localStorage.clear();
+  });
+
+  it('remembers the sections it drew, with their counts, for the next skeleton', () => {
+    render(<CollectionHome sets={sets} sections={sections} onSaveSections={jest.fn()} />);
+
+    // In Progress has no sets, so it isn't drawn and isn't remembered.
+    expect(parseHomeSkeleton(readStoredHomeSkeleton())).toEqual([
+      { display: 'featured', count: 2 },
+      { display: 'standard', count: 3 },
+    ]);
+  });
+
+  it('leaves the memory alone on a public page', () => {
+    render(<CollectionHome sets={sets} sections={sections} readOnly />);
+
+    expect(readStoredHomeSkeleton()).toBeNull();
   });
 });

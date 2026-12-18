@@ -6,8 +6,24 @@
   opacity: 0;
 }
 
+/* The picture's place while it loads: the block SetCardSkeleton draws there,
+   so it carries over from a skeleton untouched. It follows the picture in the
+   markup, which is what lets the picture's pending mark drive it. */
+.pending {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.image[data-pending] + .pending {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .image {
+  .image,
+  .pending {
     transition: opacity var(--transition-slow);
   }
 }

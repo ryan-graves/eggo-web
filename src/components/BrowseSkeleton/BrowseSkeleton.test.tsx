@@ -30,4 +30,15 @@ describe('BrowseSkeleton', () => {
     expect(status(saved).children).toHaveLength(2);
     expect(status(single).children).toHaveLength(1);
   });
+
+  it('draws as many cards as a remembered section held, up to two rows', () => {
+    const cards = (count: number | undefined): number =>
+      render(
+        <BrowseSkeleton view="home" sections={[{ display: 'standard', count }]} />
+      ).container.querySelectorAll('[role="status"] > div > div:last-child > div').length;
+
+    expect(cards(3)).toBe(3);
+    expect(cards(200)).toBe(cards(undefined));
+    expect(cards(undefined)).toBeGreaterThan(3);
+  });
 });

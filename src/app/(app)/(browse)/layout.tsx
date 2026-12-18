@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, Suspense, useTransition } from 'react';
+import { useState, useEffect, useMemo, Suspense, useSyncExternalStore, useTransition } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -13,9 +13,19 @@ import { BrowseSkeleton, ToolbarSkeleton } from '@/components/BrowseSkeleton';
 import { ViewToggle, type BrowseView } from '@/components/ViewToggle';
 import { LAST_BROWSE_PATH_KEY, useNavigation } from '@/hooks/useNavigation';
 import { resetScrollPosition, useScrollMemory } from '@/hooks/useScrollMemory';
+import { useSkeletonHandoff } from '@/hooks/useSkeletonHandoff';
+import { navigateWithTransition } from '@/lib/viewTransitions';
+import { parseHomeSkeleton, readStoredHomeSkeleton } from '@/lib/homeSkeletonMemory';
 import styles from './page.module.css';
 import { ButtonGlass } from '@/components/ButtonGlass';
 import { usePageTitle } from '@/hooks/usePageTitle';
+
+/**
+ * How long the view toggle keeps the current view up before falling back to
+ * the other view's skeleton. Past the route transition's own patience
+ * (lib/viewTransitions), so the two never overlap.
+ */
+const SLOW_SWITCH_MS = 400;
 
 interface CollectionLayoutProps {
   children: React.ReactNode;
@@ -35,7 +45,17 @@ function SkeletonHeader(): React.JSX.Element {
   );
 }
 
+function subscribeToNothing(): () => void {
+  return () => {};
+}
+
 function CollectionSkeleton({ view }: { view: BrowseView }): React.JSX.Element {
+  // Home as it looked last time, so the skeleton has the page's real shape
+  // before the collection is known. Read as an external store so the server
+  // render and hydration agree (the default layout) before it applies.
+  const storedHome = useSyncExternalStore(subscribeToNothing, readStoredHomeSkeleton, () => null);
+  const rememberedHome = useMemo(() => parseHomeSkeleton(storedHome), [storedHome]);
+
   return (
     <div className={styles.page}>
       <SkeletonHeader />
@@ -43,7 +63,7 @@ function CollectionSkeleton({ view }: { view: BrowseView }): React.JSX.Element {
         <div className={styles.toolbar}>
           <ToolbarSkeleton showAddButton />
         </div>
-        <BrowseSkeleton view={view} showCustomize />
+        <BrowseSkeleton view={view} sections={rememberedHome} showCustomize />
       </main>
     </div>
   );
@@ -99,10 +119,25 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
     );
   }, [pathname, searchParams]);
 
+  // The skeleton dissolves into the page rather than being cut to it.
+  const showSkeleton = useSkeletonHandoff(isInitializing);
+
+  // The view toggle dissolves one view into the other. A view that isn't
+  // ready by the time that transition gives up gets its skeleton instead.
+  const [slowView, setSlowView] = useState<BrowseView | null>(null);
+  useEffect(() => {
+    if (!isPending || pendingView === null) return;
+    const timer = window.setTimeout(() => setSlowView(pendingView), SLOW_SWITCH_MS);
+    return () => window.clearTimeout(timer);
+  }, [isPending, pendingView]);
+  const showSwitchSkeleton = useSkeletonHandoff(
+    isPending && pendingView !== null && slowView === pendingView
+  );
+
   // Restore scroll when returning to a browse view (e.g. back from a set
   // detail page). Saving pauses during the view toggle's transition, whose
   // skeleton shrinks the page and would record a clamped position.
-  useScrollMemory(pathname, { paused: isPending, ready: !isInitializing });
+  useScrollMemory(pathname, { paused: isPending, ready: !showSkeleton });
 
   // Prefetch the routes reachable from here, for instant navigation: a route
   // transition only plays for a route that is ready within a few frames.
@@ -148,13 +183,21 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
 
     // Track pending view for immediate visual feedback
     setPendingView(view);
+    setSlowView(null);
     // The toggle lands at the top by design; a later return should too.
     resetScrollPosition(targetPath);
 
-    // Navigate in a transition so it doesn't block the UI
-    startTransition(() => {
-      router.push(targetPath);
-    });
+    // A React transition keeps the current view up until the other is ready,
+    // and the view transition dissolves between the two.
+    navigateWithTransition(
+      'switch',
+      () => {
+        startTransition(() => {
+          router.push(targetPath);
+        });
+      },
+      targetPath
+    );
   };
 
   const openAddForm = () => {
@@ -184,7 +227,7 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
     </Link>
   ) : null;
 
-  if (isInitializing) {
+  if (showSkeleton) {
     return <CollectionSkeleton view={pathname === '/all' ? 'all' : 'home'} />;
   }
 
@@ -211,7 +254,7 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
   }
 
   return (
-    <div className={`${styles.page} ${styles.content}`}>
+    <div className={styles.page}>
       <Header
         variant="main"
         leftContent={
@@ -254,7 +297,7 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
 
         {setsError ? (
           <CollectionError />
-        ) : isPending ? (
+        ) : showSwitchSkeleton ? (
           <BrowseSkeleton
             view={isAllSetsView ? 'all' : 'home'}
             sections={activeCollection?.homeSections}

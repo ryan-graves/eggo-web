@@ -1,0 +1,9 @@
+/* While a switch between the two views dissolves (lib/viewTransitions, kind
+   `switch`), the toggle is taken out of the page's snapshot and shown live
+   (globals.css › Route transitions): its lens is mid-travel, and frozen into
+   the old page's picture it would leave a ghost of the pill fading where it
+   started. The name exists only for that transition, so every other route
+   change still pictures the page as one piece. */
+:global(html[data-vt-nav='switch']) .toggle {
+  view-transition-name: view-toggle;
+}

@@ -462,13 +462,20 @@ response to hover and focus. They feel clickable without resorting to decoration
 ### Loading
 
 - A page with nothing to show yet uses the shared spinner in a centered block
-  (`.page-loading`, `.spinner`), never bare "Loading…" text.
+  (`.page-loading`, `.spinner`), never bare "Loading…" text. The spinner is a comet: an
+  arc that fades out behind a rounded head, on a faint track, turning with a little give.
+  Under `prefers-reduced-motion` it breathes instead of turning.
 - Where the layout is known ahead of the data (browse views, the public collection page),
   use skeletons that match the loaded layout box for box, so nothing shifts when content
   arrives. Blocks (`.skeleton-block`) are still fills. The motion is one soft, slanted band
   of light that crosses the whole loading region in a single sweep (`.skeleton-sheen` on
   the region), then rests before the next: light passing over the page, not each block
   flickering on its own. It holds still under `prefers-reduced-motion`.
+- Loading hands over to content with a dissolve, never a cut and never a blink through an
+  empty page: the two are mixed in place, so the header and anything else they share stays
+  solid while each placeholder turns into the thing it stood for. A piece that still isn't
+  there keeps its placeholder: a card's picture block stays until that picture has loaded,
+  then the two trade places with a fade. Nothing moves, and nothing arrives in a stagger.
 
 ### Page States
 
@@ -486,6 +493,10 @@ response to hover and focus. They feel clickable without resorting to decoration
   card to the set page: several things moving on different paths over a cross-fade reads
   as noise. The set page simply fades in with the photo already showing (the one the
   card had loaded), which is what makes the two feel connected.
+- Switching between Home and All Sets is a change of view, not of page, so it dissolves:
+  one view turns into the other in place while the header and toolbar stay solid, and the
+  toggle's lens travels as usual. No skeleton flashes in between; one appears only if the
+  other view is slow to arrive.
 - A transition never makes a navigation wait: if the next page isn't ready in a moment,
   it swaps without one. `prefers-reduced-motion` swaps without one always.
 

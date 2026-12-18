@@ -1,10 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { usePublicCollection } from '@/hooks/usePublicCollection';
 import { resetScrollPosition, useScrollMemory } from '@/hooks/useScrollMemory';
+import { useSkeletonHandoff } from '@/hooks/useSkeletonHandoff';
+import { dissolveInPlace } from '@/lib/viewTransitions';
 import { SetList } from '@/components/SetList';
 import { CollectionHome } from '@/components/CollectionHome';
 import { BrowseSkeleton, ToolbarSkeleton } from '@/components/BrowseSkeleton';
@@ -64,20 +67,33 @@ function PublicCollectionContent(): React.JSX.Element {
   // unfiltered, as it always has.
   const [allSetsQuery, setAllSetsQuery] = useState<string | undefined>(undefined);
   const mainRef = useRef<HTMLElement>(null);
+  // Both views live at this URL, so a switch is a state change. It dissolves
+  // one view into the other, as the app's toggle does between its two routes:
+  // the change is applied synchronously so the transition can picture it.
   const handleViewChange = (view: BrowseView): void => {
-    setAllSetsQuery(undefined);
-    setActiveView(view);
+    const change = (): void => {
+      flushSync(() => {
+        setAllSetsQuery(undefined);
+        setActiveView(view);
+      });
+    };
+    if (!dissolveInPlace(change, 'switch')) change();
   };
   const handleViewAll = useCallback(
     (query: string): void => {
-      setAllSetsQuery(query);
-      setActiveView('all');
       // The list starts at its top, now and on a later return from a set.
       resetScrollPosition(`${pathname}:all`);
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      // The button that was pressed leaves with the Home view; keep keyboard
-      // and screen-reader focus on the content that replaced it.
-      mainRef.current?.focus({ preventScroll: true });
+      const change = (): void => {
+        flushSync(() => {
+          setAllSetsQuery(query);
+          setActiveView('all');
+        });
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        // The button that was pressed leaves with the Home view; keep keyboard
+        // and screen-reader focus on the content that replaced it.
+        mainRef.current?.focus({ preventScroll: true });
+      };
+      if (!dissolveInPlace(change, 'switch')) change();
     },
     [pathname]
   );
@@ -103,10 +119,12 @@ function PublicCollectionContent(): React.JSX.Element {
   }, [shareToken, collection, showHomeView]);
 
   const currentView: BrowseView = showHomeView && activeView === 'home' ? 'home' : 'all';
+  // The skeleton dissolves into the sets rather than being cut to them.
+  const showSkeleton = useSkeletonHandoff(isLoading);
   // Saving pauses while the skeleton is up: it is shorter than the page.
   useScrollMemory(pathname, {
-    paused: isLoading,
-    ready: !isLoading && !!collection,
+    paused: showSkeleton,
+    ready: !showSkeleton && !!collection,
     key: `${pathname}:${currentView}`,
   });
 
@@ -164,7 +182,7 @@ function PublicCollectionContent(): React.JSX.Element {
           </div>
         )}
 
-        {isLoading || !collection ? (
+        {showSkeleton || !collection ? (
           <BrowseSkeleton
             view={currentView}
             sections={collection?.homeSections}

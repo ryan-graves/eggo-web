@@ -19,6 +19,7 @@ import styles from './page.module.css';
 import { ButtonGlass } from '@/components/ButtonGlass';
 import { Switch } from '@/components/Switch';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useSkeletonHandoff } from '@/hooks/useSkeletonHandoff';
 
 const DEFAULT_VIEW_SETTINGS: PublicViewSettings = {
   showOwner: true,
@@ -342,7 +343,9 @@ function CollectionSettingsContent(): React.JSX.Element {
     }
   };
 
-  if (isInitializing) {
+  // The loading state dissolves into the page rather than being cut to it.
+  const showLoading = useSkeletonHandoff(isInitializing);
+  if (showLoading) {
     return (
       <div className={styles.page}>
         <Header variant="detail" title="Collection Settings" backHref="/home" />

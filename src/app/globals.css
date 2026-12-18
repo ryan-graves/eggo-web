@@ -175,6 +175,39 @@ html[data-vt-nav="back"]::view-transition-new(root) {
   animation-delay: 40ms;
 }
 
+/* A change in place (a skeleton handing over to its content, the Home/All
+   Sets switch) dissolves: both run the same curve at once and the two
+   snapshots are added together, so what they share (the header, the page, a
+   card that sits where its placeholder did) holds steady and only the
+   difference changes. `plus-lighter` has to be set here: the browser applies
+   it to a pair through its own default animation, which these replace, and
+   with normal blending two half-faded snapshots only cover three quarters,
+   so everything would dip towards the page behind mid-fade. */
+html[data-vt-nav="dissolve"]::view-transition-old(root),
+html[data-vt-nav="switch"]::view-transition-old(root) {
+  mix-blend-mode: plus-lighter;
+  animation: vt-fade-out 260ms ease-in-out both;
+}
+
+html[data-vt-nav="dissolve"]::view-transition-new(root),
+html[data-vt-nav="switch"]::view-transition-new(root) {
+  mix-blend-mode: plus-lighter;
+  animation: vt-fade-in 260ms ease-in-out both;
+}
+
+/* The Home/All Sets toggle during its own switch (ViewToggle names it for
+   that transition only): the live control, not a picture of it, so its lens
+   travels as usual while the page dissolves around it. Its group still
+   follows it if the switch moved it (a page scrolled a little lands at the
+   top). */
+::view-transition-old(view-toggle) {
+  display: none;
+}
+
+::view-transition-new(view-toggle) {
+  animation: none;
+}
+
 /* ======================================
    Add Set form: step view transitions
    ====================================== */

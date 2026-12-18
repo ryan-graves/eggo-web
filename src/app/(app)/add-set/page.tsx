@@ -16,6 +16,7 @@ import type { SetStatus, SetLookupResult, LegoSet } from '@/types';
 import styles from './page.module.css';
 import { ButtonGlass } from '@/components/ButtonGlass';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useSkeletonHandoff } from '@/hooks/useSkeletonHandoff';
 
 type Step = 'lookup' | 'details';
 
@@ -352,7 +353,9 @@ function AddSetContent(): React.JSX.Element {
             ? 100
             : 0;
 
-  if (isInitializing) {
+  // The loading state dissolves into the page rather than being cut to it.
+  const showLoading = useSkeletonHandoff(isInitializing);
+  if (showLoading) {
     return (
       <div className={styles.page}>
         <Header variant="detail" title="Add Set" backHref="/home" />

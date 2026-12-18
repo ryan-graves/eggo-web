@@ -17,10 +17,13 @@ const settle = (event: React.SyntheticEvent<HTMLImageElement>): void => {
 };
 
 /**
- * A set's picture as cards show it: contained in its parent, fading in when it
- * arrives over the network, with a brick mark standing in when there is none.
- * A picture that is already there (cached, or loaded before hydration) is shown
- * at once, so returning to a list doesn't replay the fade on every card.
+ * A set's picture as cards show it: contained in its parent, with a brick mark
+ * standing in when there is none. While it is on its way over the network a
+ * placeholder block holds its place (the same block the card's skeleton drew
+ * there, so a skeleton handing over to its cards keeps each picture's block
+ * until that picture exists), and the two trade places with a fade. A picture
+ * that is already there (cached, or loaded before hydration) is shown at once,
+ * so returning to a list doesn't replay the fade on every card.
  */
 export function SetImage({ src, alt, sizes }: SetImageProps): React.JSX.Element {
   // Marked on the element rather than in state: the ref runs before the first
@@ -34,15 +37,18 @@ export function SetImage({ src, alt, sizes }: SetImageProps): React.JSX.Element 
   }
 
   return (
-    <Image
-      ref={watch}
-      src={src}
-      alt={alt}
-      fill
-      sizes={sizes}
-      className={styles.image}
-      onLoad={settle}
-      onError={settle}
-    />
+    <>
+      <Image
+        ref={watch}
+        src={src}
+        alt={alt}
+        fill
+        sizes={sizes}
+        className={styles.image}
+        onLoad={settle}
+        onError={settle}
+      />
+      <span className={`skeleton-block ${styles.pending}`} aria-hidden="true" />
+    </>
   );
 }
