@@ -56,11 +56,10 @@ are off for users who ask for reduced transparency or more contrast
   "saving" state are Eggo's.
 
 - `sweepPage`, through `src/lib/pageSweep.ts`: the turn of the page when the
-  color mode changes in Settings and when the Home / All Sets toggle is used,
-  opening as a ring from the control with the kit's own palette. The kit's
-  guidance is that a sweep is for a step that changes everything on the
-  screen, not for every link and tab; Eggo keeps it to those two controls and
-  skips it on software-drawn WebGL.
+  color mode changes in Settings, opening as a ring from the Color Mode
+  control with the kit's own palette. The kit's guidance is that a sweep is
+  for the one step that changes everything on the screen, not for every link
+  and tab.
 
 Everything else glass-like in Eggo (header, menus, banner, toasts) is plain CSS
 `backdrop-filter` from `src/styles/glass.css`. See DESIGN.md › Materials for why.
@@ -95,9 +94,8 @@ Everything else glass-like in Eggo (header, menus, banner, toasts) is plain CSS
   `https://liquidglass.onemorethink.dev/r/switch.json` and
   `https://liquidglass.onemorethink.dev/r/sweep.json` (or the GitHub repo;
   the engine in all three must be the same version), then change the color
-  mode in Settings each way, switch between Home and All Sets, and check a
-  primary button (hover, press, hold and drag, a disabled one) and the switch
-  in Collection
+  mode in Settings each way, and check a primary button
+  (hover, press, hold and drag, a disabled one) and the switch in Collection
   Settings (click, drag, flick, Space, a click on its label) in both color
   modes. Then check the view toggle and the Customize Home sheet in both
   color modes: click, press and hold, drag, arrow keys, and with reduced

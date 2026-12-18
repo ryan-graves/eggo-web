@@ -499,18 +499,17 @@ response to hover and focus. They feel clickable without resorting to decoration
   card to the set page: several things moving on different paths over a cross-fade reads
   as noise. The set page simply fades in with the photo already showing (the one the
   card had loaded), which is what makes the two feel connected.
-- Two changes get a flourish, because each changes everything on the screen and each is
-  made on a control: switching between Home and All Sets, and changing the color mode.
-  The control answers first (its lens travels to the new choice), then a ring of color
-  opens from under it and crosses the screen, bending the page as it passes, with the
-  old page ahead of it and the new one behind. It lasts about a second and a half and
-  gives way to any press, scroll or key. Opening a set and going back are not such
-  changes and stay quiet fades: a flourish on every link would be noise.
-- Where that can't play (reduced motion, reduced transparency, more contrast, no GPU) the
-  two views dissolve into each other in place, with the header and toolbar solid and the
-  toggle's lens travelling as usual, and the two themes cross-fade. No skeleton flashes
-  in between views; one appears only if the other view is slow to arrive. Nothing on the
-  page animates its own colors while the theme changes.
+- Switching between Home and All Sets is a change of view, not of page, so it dissolves:
+  one view turns into the other in place while the header and toolbar stay solid, and the
+  toggle's lens travels as usual. No skeleton flashes in between; one appears only if the
+  other view is slow to arrive.
+- Changing the color mode is never a cut, and it is the one change in Eggo that gets a
+  flourish, because it is the one that changes everything on the screen. The control
+  answers first (its lens travels to the new choice), then the page leans in towards it
+  and a ring of color opens from under it across the screen, bending the page as it
+  passes, with the other theme behind it. It lasts about a second and a half and gives way
+  to any press, scroll or key. Where that can't play, the two themes cross-fade. Nothing
+  on the page animates its own colors meanwhile.
 - A transition never makes a navigation wait: if the next page isn't ready in a moment,
   it swaps without one. `prefers-reduced-motion` swaps without one always.
 

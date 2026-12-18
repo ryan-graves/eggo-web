@@ -11,10 +11,6 @@
  * to the set page, and with the page cross-fading under them it read as
  * several unrelated movements at once.
  *
- * The one flourish is the Home/All Sets switch, which turns the page behind a
- * sweep that opens from the view toggle (lib/pageSweep) wherever one can
- * play, and dissolves where it can't.
- *
  * A view transition captures the new page when the update callback settles, so
  * the callback has to wait for the route to actually render. `router.push`
  * returns at once and React commits the new route later;
@@ -26,13 +22,12 @@
  * through here (iOS Safari animates its swipe-back itself).
  */
 
-import { isSweeping, sweepPageFrom } from './pageSweep';
+import { isSweeping } from './pageSweep';
 
 /**
  * `dissolve` is a change in place (a skeleton handing over to its content).
- * `switch` is the Home/All Sets toggle: a sweep from the toggle, or the same
- * dissolve with the toggle live through it instead of pictured with the page
- * (ViewToggle).
+ * `switch` is the same dissolve for the Home/All Sets toggle, which stays
+ * live through it instead of being pictured with the page (ViewToggle).
  * `theme` is a change of color mode: the new one opens out over the old from
  * a point on the page (useUserPreferences).
  */
@@ -65,9 +60,6 @@ const PINNED_GLASS: Record<string, string> = {
   'vt-public-banner': 'public-banner',
   'action-bar': 'action-bar',
 };
-
-/** The global class on the Home/All Sets toggle (ViewToggle), named in globals.css. */
-export const VIEW_TOGGLE_CLASS = 'vt-view-toggle';
 
 /** The picture of the card last opened, as the browser has it loaded. */
 let cardPicture: { setId: string; src: string } | null = null;
@@ -155,20 +147,6 @@ function track(kind: RouteTransitionKind, transition: ViewTransition): void {
     });
 }
 
-/**
- * Makes a view switch behind a sweep that opens from the view toggle.
- *
- * @param change  Switches the view; see `sweepPageFrom`.
- * @returns false when no sweep plays (no toggle on the page, or `sweepPageFrom`
- *          declined) and `change` was not called.
- */
-function sweepSwitch(change: () => unknown): boolean {
-  for (const toggle of document.getElementsByClassName(VIEW_TOGGLE_CLASS)) {
-    if (toggle.getClientRects().length > 0) return sweepPageFrom(toggle, change);
-  }
-  return false;
-}
-
 function run(kind: RouteTransitionKind, navigate: () => void): void {
   let committed = false;
   // The kind goes on <html> before the old page is captured.
@@ -209,17 +187,6 @@ export function navigateWithTransition(
     return;
   }
 
-  if (kind === 'switch') {
-    // The sweep pictures the page once the route is in, as `run` does; it
-    // waits a little less long, and then runs over the page as it arrives.
-    const viaSweep = sweepSwitch(() => {
-      const commit = waitForRouteCommit();
-      navigate();
-      return commit;
-    });
-    if (viaSweep) return;
-  }
-
   run(kind, navigate);
 }
 
@@ -233,16 +200,15 @@ export function navigateWithTransition(
  * @param kind    `switch` when the view toggle made the change, `theme` when
  *                it is the color mode.
  * @returns false when no transition was started and `update` was not called
- *          (no API, reduced motion, or another transition or a sweep already
- *          playing, in which case the change shows inside that one). The
- *          caller then applies the change itself.
+ *          (no API, reduced motion, or another transition or the color
+ *          mode's sweep already playing, in which case the change shows
+ *          inside that one). The caller then applies the change itself.
  */
 export function dissolveInPlace(
   update: () => void,
   kind: 'dissolve' | 'switch' | 'theme' = 'dissolve'
 ): boolean {
   if (!canTransition() || running > 0 || isSweeping()) return false;
-  if (kind === 'switch' && sweepSwitch(update)) return true;
 
   // The kind goes on <html> before the old page is captured.
   document.documentElement.dataset.vtNav = kind;
