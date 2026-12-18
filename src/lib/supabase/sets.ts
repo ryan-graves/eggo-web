@@ -133,15 +133,47 @@ async function isCurrentUserCollectionMember(collectionId: string): Promise<bool
   return data != null;
 }
 
+/**
+ * A change this browser just wrote. Every write below reports one, so a live
+ * `subscribeToSetsForCollection` list shows the user's own change at once
+ * instead of waiting for realtime to echo it: the echo for an insert or
+ * update lands a round trip after the page has gone back to the list, and
+ * there is none for a delete (see the subscription).
+ */
+type LocalSetChange = { type: 'saved'; set: LegoSet } | { type: 'deleted'; setId: string };
+
+const localChangeListeners = new Set<(change: LocalSetChange) => void>();
+
+function reportLocalChange(change: LocalSetChange): void {
+  for (const listener of localChangeListeners) listener(change);
+}
+
+/**
+ * `sets` (one collection's list, newest first) with a local change applied.
+ * Returns the same array when the change doesn't touch this list.
+ */
+function withLocalChange(sets: LegoSet[], change: LocalSetChange, collectionId: string): LegoSet[] {
+  const id = change.type === 'deleted' ? change.setId : change.set.id;
+  const isListed = sets.some((s) => s.id === id);
+  // Deleted, or saved into another collection (a move).
+  if (change.type === 'deleted' || change.set.collectionId !== collectionId) {
+    return isListed ? sets.filter((s) => s.id !== id) : sets;
+  }
+  const saved = change.set;
+  return isListed ? sets.map((s) => (s.id === id ? saved : s)) : [saved, ...sets];
+}
+
 export async function createSet(data: CreateLegoSetInput): Promise<string> {
   const supabase = getSupabaseClient();
   const { data: row, error } = await supabase
     .from(TABLE)
     .insert(toDb(data as Partial<LegoSet>))
-    .select('id')
+    .select('*')
     .single();
   if (error) throw new Error(error.message);
-  return row.id;
+  const set = fromDb(row as SetRow);
+  reportLocalChange({ type: 'saved', set });
+  return set.id;
 }
 
 export async function getSet(setId: string): Promise<LegoSet | null> {
@@ -184,9 +216,13 @@ export async function getSetsForCollection(
 }
 
 /**
- * Realtime subscription on sets within a single collection. Refetches on any
- * row-level change rather than applying deltas — fine at our scale and avoids
- * having to reconcile postgres_changes payloads against an in-memory list.
+ * Live list of the sets in a single collection. Realtime covers changes made
+ * elsewhere (another device, another member): any row-level event refetches
+ * the list rather than applying a delta, which is fine at our scale and avoids
+ * reconciling postgres_changes payloads against an in-memory list. Changes
+ * made in this browser (`createSet`, `updateSet`, `deleteSet`,
+ * `refreshSetMetadata`) don't wait for that: they are applied to the list as
+ * soon as the write succeeds, then confirmed by a refetch.
  *
  * `userId` is the membership gate: refetches go through
  * `getSetsForCollection(collectionId, userId)`, so a non-member who
@@ -199,6 +235,14 @@ export async function getSetsForCollection(
  * (only the destination's channel does). The app compensates by switching
  * the active collection to the destination after a move; coming back to
  * the source re-subscribes, and the initial refetch picks up the removal.
+ * (A move made in this browser is a local change, so it leaves the source
+ * list at once.)
+ *
+ * A DELETE never matches that filter either: Supabase can't filter delete
+ * events, and the old record it reports holds only the primary key. So
+ * deletions are heard through a second listener with no row filter, which
+ * refetches when the deleted id is one of this list's. That listener is sent
+ * the id of every set deleted in any collection, and nothing else about it.
  */
 export function subscribeToSetsForCollection(
   collectionId: string,
@@ -210,18 +254,55 @@ export function subscribeToSetsForCollection(
   // Suppress callbacks from a refetch that's still in flight after unsubscribe,
   // so a stale failure can't surface against a since-switched collection.
   let cancelled = false;
+  // The list as last delivered; null until the first fetch lands.
+  let current: LegoSet[] | null = null;
+  // Counts local changes, so a fetch can tell that one landed while it was in
+  // flight. Its snapshot may predate that change, and delivering it would
+  // bring a just-deleted set back with no realtime event to remove it again.
+  let localChanges = 0;
+  // One fetch at a time, so an older snapshot can't land after a newer one;
+  // requests made meanwhile collapse into a single follow-up.
+  let isFetching = false;
+  let refetchQueued = false;
 
-  const refetch = async () => {
-    try {
-      const sets = await getSetsForCollection(collectionId, userId);
-      if (cancelled) return;
-      callback(sets);
-    } catch (err) {
-      if (cancelled) return;
-      console.error('[subscribeToSetsForCollection] refetch error:', err);
-      onError?.(err as Error);
+  const refetch = async (): Promise<void> => {
+    if (isFetching) {
+      refetchQueued = true;
+      return;
     }
+    isFetching = true;
+    do {
+      refetchQueued = false;
+      const localChangesAtStart = localChanges;
+      try {
+        const sets = await getSetsForCollection(collectionId, userId);
+        if (cancelled) return;
+        // Every local change queues a follow-up, so a skipped snapshot is
+        // always replaced by one taken after the change.
+        if (localChanges === localChangesAtStart) {
+          current = sets;
+          callback(sets);
+        }
+      } catch (err) {
+        if (cancelled) return;
+        console.error('[subscribeToSetsForCollection] refetch error:', err);
+        onError?.(err as Error);
+      }
+    } while (refetchQueued);
+    isFetching = false;
   };
+
+  const onLocalChange = (change: LocalSetChange): void => {
+    if (current) {
+      const next = withLocalChange(current, change, collectionId);
+      if (next === current) return;
+      current = next;
+      callback(next);
+    }
+    localChanges++;
+    void refetch();
+  };
+  localChangeListeners.add(onLocalChange);
 
   void refetch();
 
@@ -239,10 +320,15 @@ export function subscribeToSetsForCollection(
         void refetch();
       }
     )
+    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'sets' }, (payload) => {
+      const deletedId = (payload.old as { id?: string }).id;
+      if (!current || current.some((s) => s.id === deletedId)) void refetch();
+    })
     .subscribe();
 
   return () => {
     cancelled = true;
+    localChangeListeners.delete(onLocalChange);
     void supabase.removeChannel(channel);
   };
 }
@@ -265,16 +351,18 @@ export async function updateSet(setId: string, data: UpdateLegoSetInput): Promis
     .from(TABLE)
     .update(columns)
     .eq('id', setId)
-    .select('id')
+    .select('*')
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!updated) throw new Error('Set not found or you no longer have access to it');
+  reportLocalChange({ type: 'saved', set: fromDb(updated as SetRow) });
 }
 
 export async function deleteSet(setId: string): Promise<void> {
   const supabase = getSupabaseClient();
   const { error } = await supabase.from(TABLE).delete().eq('id', setId);
   if (error) throw new Error(error.message);
+  reportLocalChange({ type: 'deleted', setId });
 }
 
 export async function getSetsByOwner(
@@ -408,5 +496,6 @@ export async function refreshSetMetadata(setId: string): Promise<RefreshSetResul
   if (error) throw new Error(error.message);
 
   const updatedSet = await getSet(setId);
+  if (updatedSet) reportLocalChange({ type: 'saved', set: updatedSet });
   return { set: updatedSet, backgroundRemovalError };
 }
