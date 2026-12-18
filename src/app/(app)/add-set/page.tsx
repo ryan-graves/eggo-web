@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback, useMemo, Suspense } from 'rea
 import { flushSync } from 'react-dom';
 import Image from 'next/image';
 import { useNavigation } from '@/hooks/useNavigation';
+import { warmPageSweep } from '@/lib/pageSweep';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import { useCollection } from '@/hooks/useCollection';
@@ -38,8 +39,11 @@ const STAGE_MIN_DURATION: Record<ImageProcessingStage, number> = {
   error: 0,
 };
 
+/** How long the page is given to leave after a set is added (ms). */
+const LEAVE_TIMEOUT_MS = 4000;
+
 function AddSetContent(): React.JSX.Element {
-  const { historyBack } = useNavigation();
+  const { historyBack, historyBackBehindSweep } = useNavigation();
   const { user } = useAuth();
   const { activeCollection, isInitializing } = useCollection();
   usePageTitle('Add a set');
@@ -70,6 +74,20 @@ function AddSetContent(): React.JSX.Element {
   // Refs for focus management across step transitions
   const lookupInputRef = useRef<HTMLInputElement>(null);
   const firstStatusChipRef = useRef<HTMLButtonElement>(null);
+  const submitButtonRef = useRef<HTMLButtonElement>(null);
+
+  // A set added is the one step here that turns the whole page: it goes back
+  // to the collection behind a sweep that opens from the Add Set button
+  // (lib/pageSweep). Loaded and warmed in idle time while the form is filled.
+  useEffect(() => warmPageSweep(), []);
+
+  const leaveTimerRef = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (leaveTimerRef.current !== null) window.clearTimeout(leaveTimerRef.current);
+    },
+    []
+  );
 
   // Form fields
   const [status, setStatus] = useState<SetStatus>('unopened');
@@ -332,12 +350,15 @@ function AddSetContent(): React.JSX.Element {
         dataSourceId: lookupResult.sourceId,
       });
 
-      historyBack();
+      // The button stays as it is ("Adding…") while the page leaves. With no
+      // page to go back to (the form opened in a tab of its own) it is still
+      // here afterwards, and gets its button back.
+      historyBackBehindSweep(submitButtonRef.current);
+      leaveTimerRef.current = window.setTimeout(() => setIsSubmitting(false), LEAVE_TIMEOUT_MS);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to add set';
       setSubmitError('Could not add the set. Please try again.');
       toast.error('Failed to add set', { description: message });
-    } finally {
       setIsSubmitting(false);
     }
   };
@@ -749,6 +770,7 @@ function AddSetContent(): React.JSX.Element {
               Cancel
             </button>
             <button
+              ref={submitButtonRef}
               type="submit"
               form="add-set-form"
               className="btn-default btn-primary"

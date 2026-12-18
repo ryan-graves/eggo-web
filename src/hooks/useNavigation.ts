@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useCallback } from 'react';
-import { navigateWithTransition } from '@/lib/viewTransitions';
+import { navigateBehindSweep, navigateWithTransition } from '@/lib/viewTransitions';
 
 /** SessionStorage key for tracking the last browse path */
 export const LAST_BROWSE_PATH_KEY = 'eggo_last_browse_path';
@@ -57,7 +57,19 @@ export function useNavigation() {
     navigateWithTransition('back', () => router.back());
   }, [router]);
 
-  return { navigateTo, navigateBack, historyBack, router };
+  /**
+   * Step back one history entry behind a sweep that opens from `origin`, the
+   * control that finished the form's job (Add Set). Where no sweep can play
+   * it is `historyBack`.
+   */
+  const historyBackBehindSweep = useCallback(
+    (origin: Element | null) => {
+      navigateBehindSweep(origin, 'back', () => router.back());
+    },
+    [router]
+  );
+
+  return { navigateTo, navigateBack, historyBack, historyBackBehindSweep, router };
 }
 
 /**

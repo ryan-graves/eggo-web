@@ -56,10 +56,11 @@ are off for users who ask for reduced transparency or more contrast
   "saving" state are Eggo's.
 
 - `sweepPage`, through `src/lib/pageSweep.ts`: the turn of the page when the
-  color mode changes in Settings, opening as a ring from the Color Mode
-  control with the kit's own palette. The kit's guidance is that a sweep is
-  for the one step that changes everything on the screen, not for every link
-  and tab.
+  color mode changes in Settings (opening as a ring from the Color Mode
+  control) and when a set has been added (opening from the Add Set button,
+  with the collection behind it), both with the kit's own palette. The kit's
+  guidance is that a sweep is for the one step that changes everything on the
+  screen, not for every link and tab.
 
 Everything else glass-like in Eggo (header, menus, banner, toasts) is plain CSS
 `backdrop-filter` from `src/styles/glass.css`. See DESIGN.md › Materials for why.

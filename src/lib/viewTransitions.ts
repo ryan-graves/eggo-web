@@ -11,6 +11,10 @@
  * to the set page, and with the page cross-fading under them it read as
  * several unrelated movements at once.
  *
+ * The one flourish is the return from adding a set, which turns the page
+ * behind a sweep from the Add Set button where one can play
+ * (`navigateBehindSweep`).
+ *
  * A view transition captures the new page when the update callback settles, so
  * the callback has to wait for the route to actually render. `router.push`
  * returns at once and React commits the new route later;
@@ -22,7 +26,7 @@
  * through here (iOS Safari animates its swipe-back itself).
  */
 
-import { isSweeping } from './pageSweep';
+import { isSweeping, sweepPageFrom } from './pageSweep';
 
 /**
  * `dissolve` is a change in place (a skeleton handing over to its content).
@@ -188,6 +192,38 @@ export function navigateWithTransition(
   }
 
   run(kind, navigate);
+}
+
+/**
+ * Runs a navigation behind a sweep that opens from the control that caused
+ * it (lib/pageSweep), for the rare step that deserves one: a set added. Where
+ * no sweep plays it is an ordinary transition of `kind`.
+ *
+ * The sweep waits 200ms at most for the route, then plays over the old page
+ * and lets the new one come in under it, so keep this to a route that is
+ * prefetched and to a step taken once in a while. The Home/All Sets toggle
+ * used it and gave it up.
+ *
+ * @param origin    The control the sweep opens from; null for none.
+ * @param kind      The transition to fall back to.
+ * @param navigate  Performs the route change.
+ * @param href      Where it goes, when known (see `navigateWithTransition`).
+ */
+export function navigateBehindSweep(
+  origin: Element | null,
+  kind: RouteTransitionKind,
+  navigate: () => void,
+  href?: string
+): void {
+  const viaSweep =
+    origin !== null &&
+    canTransition() &&
+    sweepPageFrom(origin, () => {
+      const commit = waitForRouteCommit();
+      navigate();
+      return commit;
+    });
+  if (!viaSweep) navigateWithTransition(kind, navigate, href);
 }
 
 /**

@@ -2,12 +2,14 @@
  * A page that turns behind a wave: Liquid Glass UI's Sweep (`sweepPage`,
  * vendored in components/liquid-glass). A ring of color opens from under the
  * control that was used and crosses the screen, bending and blurring the page
- * as it passes, and the changed page is there behind it. One change uses it:
+ * as it passes, and the changed page is there behind it. Two changes use it:
  * the color mode (useUserPreferences), which changes the whole screen at once
- * and has its new page there the moment it is asked for. The Home/All Sets
- * switch used it too and gave it up: the sweep waits 200ms at most for a new
- * page, a route change often takes longer, and it then plays over the old
- * view with the new one cutting in under it.
+ * and has its new page there the moment it is asked for, and the return from
+ * adding a set (`navigateBehindSweep` in viewTransitions), which goes back to
+ * a page the router still holds. The Home/All Sets switch used it too and
+ * gave it up: the sweep waits 200ms at most for a new page, a route that has
+ * to render often takes longer, and it then plays over the old view with the
+ * new one cutting in under it.
  *
  * It is WebGL2 over a view transition and a chunk of its own, so it is loaded
  * in idle time by the page that has the control (`warmPageSweep`) and

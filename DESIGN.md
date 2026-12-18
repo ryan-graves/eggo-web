@@ -503,13 +503,17 @@ response to hover and focus. They feel clickable without resorting to decoration
   one view turns into the other in place while the header and toolbar stay solid, and the
   toggle's lens travels as usual. No skeleton flashes in between; one appears only if the
   other view is slow to arrive.
-- Changing the color mode is never a cut, and it is the one change in Eggo that gets a
-  flourish, because it is the one that changes everything on the screen. The control
+- Changing the color mode is never a cut, and it is one of the two changes in Eggo that
+  get a flourish, because it changes everything on the screen. The control
   answers first (its lens travels to the new choice), then the page leans in towards it
   and a ring of color opens from under it across the screen, bending the page as it
   passes, with the other theme behind it. It lasts about a second and a half and gives way
   to any press, scroll or key. Where that can't play, the two themes cross-fade. Nothing
   on the page animates its own colors meanwhile.
+- Adding a set is the other. When the set is saved, the same ring opens from the Add Set
+  button and the collection is behind it with the new set in place: the one moment in
+  Eggo that is worth a small celebration. Where it can't play, the page goes back with
+  the ordinary fade. No other navigation gets it; ordinary navigation just navigates.
 - A transition never makes a navigation wait: if the next page isn't ready in a moment,
   it swaps without one. `prefers-reduced-motion` swaps without one always.
 
