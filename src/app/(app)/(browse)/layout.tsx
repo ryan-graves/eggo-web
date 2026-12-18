@@ -12,7 +12,11 @@ import { CollectionSelector } from '@/components/CollectionSelector';
 import { BrowseSkeleton, ToolbarSkeleton } from '@/components/BrowseSkeleton';
 import { ViewToggle, type BrowseView } from '@/components/ViewToggle';
 import { LAST_BROWSE_PATH_KEY, useNavigation } from '@/hooks/useNavigation';
-import { resetScrollPosition, useScrollMemory } from '@/hooks/useScrollMemory';
+import {
+  resetScrollPosition,
+  useSavedScrollPosition,
+  useScrollMemory,
+} from '@/hooks/useScrollMemory';
 import { useSkeletonHandoff } from '@/hooks/useSkeletonHandoff';
 import { navigateWithTransition } from '@/lib/viewTransitions';
 import { parseHomeSkeleton, readStoredHomeSkeleton } from '@/lib/homeSkeletonMemory';
@@ -55,6 +59,9 @@ function CollectionSkeleton({ view }: { view: BrowseView }): React.JSX.Element {
   // render and hydration agree (the default layout) before it applies.
   const storedHome = useSyncExternalStore(subscribeToNothing, readStoredHomeSkeleton, () => null);
   const rememberedHome = useMemo(() => parseHomeSkeleton(storedHome), [storedHome]);
+  // Where the view was left (a reload, a restored tab): the skeleton stands
+  // in for the page at that position rather than at the top.
+  const scrollTop = useSavedScrollPosition(view === 'all' ? '/all' : '/home');
 
   return (
     <div className={styles.page}>
@@ -63,7 +70,12 @@ function CollectionSkeleton({ view }: { view: BrowseView }): React.JSX.Element {
         <div className={styles.toolbar}>
           <ToolbarSkeleton showAddButton />
         </div>
-        <BrowseSkeleton view={view} sections={rememberedHome} showCustomize />
+        <BrowseSkeleton
+          view={view}
+          sections={rememberedHome}
+          showCustomize
+          scrollTop={scrollTop}
+        />
       </main>
     </div>
   );

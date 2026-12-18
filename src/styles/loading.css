@@ -166,6 +166,15 @@
   background-color: var(--skeleton-surface, var(--surface-background));
 }
 
+/* `clip` rather than `hidden` where it exists: `hidden` makes the region a
+   scroll container, and a bar pinned inside it (the All Sets skeleton's)
+   would stick to the region instead of the page. */
+@supports (overflow: clip) {
+  .skeleton-sheen {
+    overflow: clip;
+  }
+}
+
 .skeleton-block.skeleton-sheen {
   background-color: var(--surface-secondary);
 }
@@ -175,8 +184,10 @@
     .skeleton-sheen::after {
       content: '';
       position: absolute;
-      inset-block: 0;
+      top: var(--skeleton-sheen-top, 0);
+      bottom: 0;
       left: 0;
+      z-index: var(--z-above);
       width: max(45vw, var(--size-image-xl));
       background: linear-gradient(
         90deg,

@@ -5,7 +5,11 @@ import { flushSync } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { usePublicCollection } from '@/hooks/usePublicCollection';
-import { resetScrollPosition, useScrollMemory } from '@/hooks/useScrollMemory';
+import {
+  resetScrollPosition,
+  useSavedScrollPosition,
+  useScrollMemory,
+} from '@/hooks/useScrollMemory';
 import { useSkeletonHandoff } from '@/hooks/useSkeletonHandoff';
 import { dissolveInPlace } from '@/lib/viewTransitions';
 import { SetList } from '@/components/SetList';
@@ -121,12 +125,15 @@ function PublicCollectionContent(): React.JSX.Element {
   const currentView: BrowseView = showHomeView && activeView === 'home' ? 'home' : 'all';
   // The skeleton dissolves into the sets rather than being cut to them.
   const showSkeleton = useSkeletonHandoff(isLoading);
-  // Saving pauses while the skeleton is up: it is shorter than the page.
+  const scrollKey = `${pathname}:${currentView}`;
+  // Saving pauses while the skeleton is up; the skeleton itself opens where
+  // the view was left, so the sets replace it in place.
   useScrollMemory(pathname, {
     paused: showSkeleton,
     ready: !showSkeleton && !!collection,
-    key: `${pathname}:${currentView}`,
+    key: scrollKey,
   });
+  const savedScrollTop = useSavedScrollPosition(scrollKey);
 
   if (!isLoading && (error || !collection)) {
     return (
@@ -187,6 +194,7 @@ function PublicCollectionContent(): React.JSX.Element {
             view={currentView}
             sections={collection?.homeSections}
             hideStatus={hideStatus}
+            scrollTop={savedScrollTop}
           />
         ) : currentView === 'home' ? (
           <CollectionHome

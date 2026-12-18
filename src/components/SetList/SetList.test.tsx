@@ -451,3 +451,22 @@ describe('SetList initialQuery', () => {
     }
   );
 });
+
+describe('SetList row memory', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    window.history.replaceState(null, '', '/all');
+  });
+
+  it('remembers where its rows sit when the page is left', () => {
+    renderList();
+
+    window.dispatchEvent(new Event('pagehide'));
+
+    const stored = sessionStorage.getItem(`eggo_grid_rows:${window.location.pathname}`);
+    expect(JSON.parse(stored ?? 'null')).toMatchObject({
+      scrollY: window.scrollY,
+      width: window.innerWidth,
+    });
+  });
+});

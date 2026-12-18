@@ -244,24 +244,33 @@
  * All Sets (SetList)
  * ========================================================================== */
 
-/* SetList `.container` */
+/* SetList `.container`. It reaches out to the header's edges (and pads back
+   in) so the filter bar can be as wide as the real one without being clipped
+   by the region. */
 .allSets {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  margin-inline: calc(-1 * var(--content-inset, 0px));
+  padding-inline: var(--content-inset, 0);
 }
 
 /* SetList `.filterBar`: the same glass surface (`.glass-host`, which needs a
    positioned stacking context), holding flat `--glass-fill` capsules where
-   the controls will be. */
+   the controls will be. Pinned under the header like the real bar, so a
+   skeleton standing in for a scrolled page has it where it will be. The
+   z-index is the region's own (`.skeleton-sheen` isolates): above the cards,
+   level with the band of light, which comes later and so still crosses it. */
 .filterBar {
-  position: relative;
-  isolation: isolate;
+  position: sticky;
+  top: calc(var(--layout-filter-bar-top) + env(safe-area-inset-top));
+  z-index: var(--z-above);
   display: flex;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2);
   border-radius: var(--radius-3xl);
+  margin-inline: calc(-1 * var(--content-inset, 0px));
 }
 
 .control {
@@ -340,6 +349,13 @@
   }
 }
 
+/* SetList: the header moves closer to the viewport edge here; follow it. */
+@media (max-width: 768px) {
+  .filterBar {
+    top: calc(var(--layout-filter-bar-top-mobile) + env(safe-area-inset-top));
+  }
+}
+
 @media (max-width: 767px) {
   .stats,
   .grid {
@@ -357,7 +373,7 @@
     grid-template-columns: repeat(auto-fill, minmax(var(--layout-card-min-width-mobile), 1fr));
   }
 
-  .grid > :nth-child(n + 7) {
+  .grid:not(.gridWindow) > :nth-child(n + 7) {
     display: none;
   }
 }

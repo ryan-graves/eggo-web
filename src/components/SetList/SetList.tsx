@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { SetCard } from '@/components/SetCard';
 import { FilterSheet } from '@/components/FilterSheet';
@@ -8,6 +8,7 @@ import { FilterTags } from '@/components/FilterTags';
 import { PickerMenu, type PickerMenuOption } from '@/components/PickerMenu';
 import { ALL_SETS_QUERY_KEY } from '@/hooks/useNavigation';
 import { getDateSortString } from '@/lib/date';
+import { storeGridRows } from '@/lib/gridRowMemory';
 import { formatUsd, getSetValue } from '@/lib/pricing';
 import { ANALYTICS_EXCLUDE_CLASS } from '@/lib/analytics';
 import type { LegoSet, PublicViewSettings } from '@/types';
@@ -136,6 +137,25 @@ export function SetList({
       // Storage unavailable: the URL still carries the view.
     }
   }, [syncFiltersToUrl, filters, pathname]);
+
+  // When the page is left or put away (a reload, a tab sent to the
+  // background and later discarded), remember where the rows on screen sat,
+  // so the skeleton it reopens with stands exactly where the cards will be.
+  const gridRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const remember = (): void => {
+      if (gridRef.current) storeGridRows(gridRef.current);
+    };
+    const rememberWhenHidden = (): void => {
+      if (document.visibilityState === 'hidden') remember();
+    };
+    window.addEventListener('pagehide', remember);
+    document.addEventListener('visibilitychange', rememberWhenHidden);
+    return () => {
+      window.removeEventListener('pagehide', remember);
+      document.removeEventListener('visibilitychange', rememberWhenHidden);
+    };
+  }, []);
 
   const hideOwner = viewSettings ? !viewSettings.showOwner : false;
   const hideStatus = viewSettings ? !(viewSettings.showStatus ?? true) : false;
@@ -430,7 +450,7 @@ export function SetList({
           )}
         </div>
       ) : (
-        <div className={styles.grid}>
+        <div ref={gridRef} className={styles.grid}>
           {filteredSets.map((set) => (
             <SetCard key={set.id} set={set} linkPrefix={linkPrefix} hideOwner={hideOwner} hideStatus={hideStatus} />
           ))}

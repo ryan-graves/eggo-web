@@ -1,16 +1,25 @@
+'use client';
+
+import { useRef } from 'react';
 import { DEFAULT_HOME_SECTIONS } from '@/components/CollectionHome/sectionRegistry';
 import { SetCardSkeleton } from '@/components/SetCardSkeleton';
 import type { HomeSkeletonSection } from '@/lib/homeSkeletonMemory';
 import type { SectionDisplay } from '@/types';
+import { useSkeletonScroll } from './useSkeletonScroll';
 import styles from './BrowseSkeleton.module.css';
 
 interface HomeSkeletonProps {
   sections: HomeSkeletonSection[] | undefined;
   showCustomize: boolean;
   hideStatus: boolean;
+  /** The scroll position to stand in for; 0 draws the top of the page. */
+  scrollTop: number;
 }
 
-/** Sections drawn; together they fill the first screens. */
+/**
+ * Sections drawn; together they fill the first screens. A page that was left
+ * scrolled down gets every section, since it opens somewhere below them.
+ */
 const MAX_SECTIONS = 3;
 
 /**
@@ -38,14 +47,23 @@ export function HomeSkeleton({
   sections = DEFAULT_HOME_SECTIONS,
   showCustomize,
   hideStatus,
+  scrollTop,
 }: HomeSkeletonProps): React.JSX.Element {
-  const drawn = sections.slice(0, MAX_SECTIONS).map((section) => {
+  const regionRef = useRef<HTMLDivElement>(null);
+  useSkeletonScroll(regionRef, scrollTop);
+
+  const drawn = sections.slice(0, scrollTop > 0 ? undefined : MAX_SECTIONS).map((section) => {
     const display = section.display ?? 'standard';
     return { display, cards: cardCount(display, section.count) };
   });
 
   return (
-    <div className={`${styles.home} skeleton-sheen`} role="status" aria-label="Loading…">
+    <div
+      ref={regionRef}
+      className={`${styles.home} skeleton-sheen`}
+      role="status"
+      aria-label="Loading…"
+    >
       {showCustomize && (
         <div className={styles.customizeRow}>
           <div className={`skeleton-block ${styles.customizeButton}`} />

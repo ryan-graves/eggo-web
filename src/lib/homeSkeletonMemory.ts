@@ -18,7 +18,10 @@ const HOME_SKELETON_KEY = 'eggo_home_skeleton';
 
 const DISPLAYS: readonly SectionDisplay[] = ['standard', 'featured', 'gallery'];
 
-/** Sections worth remembering: the skeleton draws no more than the first screens. */
+/**
+ * Sections worth remembering. The skeleton draws the first screens of them,
+ * or all of them when the page reopens scrolled down.
+ */
 const MAX_REMEMBERED_SECTIONS = 6;
 
 export function storeHomeSkeleton(sections: HomeSkeletonSection[]): void {

@@ -15,6 +15,13 @@ interface BrowseSkeletonProps {
   showCustomize?: boolean;
   /** Leave status badges out, as public pages that hide status do. */
   hideStatus?: boolean;
+  /**
+   * The scroll position the view will be restored to (useSavedScrollPosition),
+   * when the skeleton is the first thing on the page. The skeleton scrolls
+   * itself there, so the content replaces it in place instead of the page
+   * loading at the top and landing somewhere else.
+   */
+  scrollTop?: number;
 }
 
 /**
@@ -28,10 +35,16 @@ export function BrowseSkeleton({
   sections,
   showCustomize = false,
   hideStatus = false,
+  scrollTop = 0,
 }: BrowseSkeletonProps): React.JSX.Element {
   return view === 'all' ? (
-    <AllSetsSkeleton hideStatus={hideStatus} />
+    <AllSetsSkeleton hideStatus={hideStatus} scrollTop={scrollTop} />
   ) : (
-    <HomeSkeleton sections={sections} showCustomize={showCustomize} hideStatus={hideStatus} />
+    <HomeSkeleton
+      sections={sections}
+      showCustomize={showCustomize}
+      hideStatus={hideStatus}
+      scrollTop={scrollTop}
+    />
   );
 }

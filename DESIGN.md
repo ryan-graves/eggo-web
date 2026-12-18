@@ -476,6 +476,9 @@ response to hover and focus. They feel clickable without resorting to decoration
   solid while each placeholder turns into the thing it stood for. A piece that still isn't
   there keeps its placeholder: a card's picture block stays until that picture has loaded,
   then the two trade places with a fade. Nothing moves, and nothing arrives in a stagger.
+- A page that reopens scrolled down (a reload, a tab the phone put away) loads as a
+  skeleton of the page where it was left, with the filter bar already pinned, and the
+  content replaces it there. It never loads at the top and jumps down.
 
 ### Page States
 
