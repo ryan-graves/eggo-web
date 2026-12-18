@@ -23,6 +23,16 @@ because `runtime.ts` imports `../../engine`:
 | `controls/glass/draw.ts` | Canvas helpers for the track beneath the lens. |
 | `controls/glass/tokens.ts` | The kit's own colors. Eggo passes its own instead. |
 
+From the `sweep` item (copied 2026-12-18; it imports the same `engine.ts` and
+`dom-snapshot.ts`, which were byte-identical to the copies above):
+
+| File | Role |
+| --- | --- |
+| `glass-sweep.ts` | `sweepPage`, `sweepFrom`, `warmSweep`: a page that turns behind a wave of colour. A function, not a component; a view transition plus WebGL2. |
+| `glass-gather.ts` | The lean: the page drawn a little towards where the wave leaves from. |
+| `glass-wave-model.ts` | The wave's shape and timing. |
+| `glass-wave-renderer.ts` | The WebGL2 renderer the wave is drawn with. |
+
 The kit's `Switch.tsx` and `shared.ts` were not copied: see below.
 
 The library has no npm package; copying files in is how it is installed.
@@ -44,6 +54,12 @@ are off for users who ask for reduced transparency or more contrast
   the knob that swells into a lens. The geometry, springs, drag and flick
   follow the kit's `Switch.tsx`; the button, its ARIA, its colors and its
   "saving" state are Eggo's.
+
+- `sweepPage`, through `src/lib/themeSweep.ts`: the turn of the page when the
+  color mode changes in Settings, opening as a ring from the Color Mode
+  control with the kit's own palette. The kit's guidance is that a sweep is
+  for the one step that changes everything on the screen, not for every link
+  and tab.
 
 Everything else glass-like in Eggo (header, menus, banner, toasts) is plain CSS
 `backdrop-filter` from `src/styles/glass.css`. See DESIGN.md › Materials for why.
@@ -74,9 +90,11 @@ Everything else glass-like in Eggo (header, menus, banner, toasts) is plain CSS
   They are excluded from ESLint and Prettier for that reason (`eslint.config.mjs`,
   `.prettierignore`), and they are why `tsconfig.json` targets ES2018.
 - To update, re-copy the same files from
-  `https://liquidglass.onemorethink.dev/r/liquid-glass.json` and
-  `https://liquidglass.onemorethink.dev/r/switch.json` (or the GitHub repo;
-  the engine in both must be the same version), then check a primary button
+  `https://liquidglass.onemorethink.dev/r/liquid-glass.json`,
+  `https://liquidglass.onemorethink.dev/r/switch.json` and
+  `https://liquidglass.onemorethink.dev/r/sweep.json` (or the GitHub repo;
+  the engine in all three must be the same version), then change the color
+  mode in Settings each way, and check a primary button
   (hover, press, hold and drag, a disabled one) and the switch in Collection
   Settings (click, drag, flick, Space, a click on its label) in both color
   modes. Then check the view toggle and the Customize Home sheet in both

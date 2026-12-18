@@ -117,6 +117,7 @@
   --duration-normal: 200ms;
   --duration-slow: 300ms;
   --duration-slower: 500ms;
+  --duration-theme: 700ms;
   --duration-spin: 900ms;
   --duration-breathe: 1.2s;
   --duration-sheen: 2.4s;

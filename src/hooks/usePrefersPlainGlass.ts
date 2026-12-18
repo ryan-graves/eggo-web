@@ -3,10 +3,10 @@
 import { useSyncExternalStore } from 'react';
 
 /** Users who ask the OS for less transparency or more contrast get plain controls. */
-const PLAIN_QUERY = '(prefers-reduced-transparency: reduce), (prefers-contrast: more)';
+export const PLAIN_GLASS_QUERY = '(prefers-reduced-transparency: reduce), (prefers-contrast: more)';
 
 function subscribe(onChange: () => void): () => void {
-  const query = window.matchMedia(PLAIN_QUERY);
+  const query = window.matchMedia(PLAIN_GLASS_QUERY);
   query.addEventListener('change', onChange);
   return () => query.removeEventListener('change', onChange);
 }
@@ -18,7 +18,7 @@ function subscribe(onChange: () => void): () => void {
 export function usePrefersPlainGlass(): boolean {
   return useSyncExternalStore(
     subscribe,
-    () => window.matchMedia(PLAIN_QUERY).matches,
+    () => window.matchMedia(PLAIN_GLASS_QUERY).matches,
     () => false
   );
 }

@@ -16,6 +16,11 @@ jest.mock('@/hooks/useUserPreferences', () => ({
   useTheme: () => ({ theme: 'system', setTheme: mockSetTheme }),
 }));
 
+// The sweep is WebGL over a view transition; here the page only has to ask for it.
+jest.mock('@/lib/themeSweep', () => ({
+  warmThemeSweep: () => () => undefined,
+}));
+
 jest.mock('@/components/Header', () => ({
   Header: ({ title }: { title: string }) => <h1>{title}</h1>,
 }));

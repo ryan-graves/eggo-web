@@ -308,45 +308,19 @@ html[data-vt-nav='switch'] .vt-view-toggle {
   animation: none;
 }
 
-/* A change of color mode (hooks/useUserPreferences): the old theme stays put
-   and the new one opens out over it from the control that was used, a circle
-   with a soft edge wide enough to read as a fade that spreads rather than a
-   wipe. `--vt-origin-*` are set on <html> by the hook. The radius is a
-   registered property so that it can animate (every browser with view
-   transitions has `@property`). */
-@property --vt-theme-radius {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0;
-}
-
+/* A change of color mode (hooks/useUserPreferences) that can't play the
+   sweep: the two themes cross-fade, slowly enough to read as one turning
+   into the other and not as a flash. */
 html[data-vt-nav='theme'] {
-  --vt-theme-edge: 45vmax;
+  --vt-out-duration: var(--duration-theme);
+  --vt-in-duration: var(--duration-theme);
+  --vt-in-delay: 0ms;
+  --vt-ease: var(--ease-in-out);
 }
 
-html[data-vt-nav='theme']::view-transition-old(root) {
-  animation: none;
-}
-
+html[data-vt-nav='theme']::view-transition-old(root),
 html[data-vt-nav='theme']::view-transition-new(root) {
-  animation: vt-theme-open var(--duration-slower) var(--ease-in-out) both;
-  /* stylelint-disable color-named -- a mask's alpha, not a color on the page */
-  mask-image: radial-gradient(
-    circle at var(--vt-origin-x, 50%) var(--vt-origin-y, 0),
-    black calc(var(--vt-theme-radius) - var(--vt-theme-edge)),
-    transparent var(--vt-theme-radius)
-  );
-  /* stylelint-enable color-named */
-}
-
-@keyframes vt-theme-open {
-  from {
-    --vt-theme-radius: 0;
-  }
-
-  to {
-    --vt-theme-radius: calc(150vmax + var(--vt-theme-edge));
-  }
+  mix-blend-mode: plus-lighter;
 }
 
 /* While the theme changes nothing animates between the two sets of colors on
