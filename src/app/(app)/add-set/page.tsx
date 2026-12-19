@@ -4,37 +4,24 @@ import { useState, useEffect, useRef, useCallback, useMemo, Suspense } from 'rea
 import { flushSync } from 'react-dom';
 import Image from 'next/image';
 import { useNavigation } from '@/hooks/useNavigation';
+import { warmPageSweep } from '@/lib/pageSweep';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import { useCollection } from '@/hooks/useCollection';
 import { Header } from '@/components/Header';
+import { STATUS_LABELS, STATUS_ORDER } from '@/components/StatusPicker';
 import { createSet, findSetsByNumber } from '@/lib/supabase';
 import { getSetDataProvider } from '@/lib/providers';
 import { removeImageBackground } from '@/lib/image';
 import type { SetStatus, SetLookupResult, LegoSet } from '@/types';
 import styles from './page.module.css';
+import { ButtonGlass } from '@/components/ButtonGlass';
+import { usePageTitle } from '@/hooks/usePageTitle';
+import { useSkeletonHandoff } from '@/hooks/useSkeletonHandoff';
 
 type Step = 'lookup' | 'details';
 
 type ImageProcessingStage = 'idle' | 'fetching' | 'removing' | 'done' | 'error';
-
-const STATUS_LABELS: Record<SetStatus, string> = {
-  unopened: 'Unopened',
-  in_progress: 'In Progress',
-  rebuild_in_progress: 'Rebuilding',
-  assembled: 'Assembled',
-  disassembled: 'Disassembled',
-};
-
-// Status chip order; labels come from STATUS_LABELS so they read the same
-// here as everywhere else in the app.
-const STATUS_ORDER: SetStatus[] = [
-  'unopened',
-  'in_progress',
-  'rebuild_in_progress',
-  'assembled',
-  'disassembled',
-];
 
 const STAGE_LABELS: Record<ImageProcessingStage, string> = {
   idle: '',
@@ -52,10 +39,14 @@ const STAGE_MIN_DURATION: Record<ImageProcessingStage, number> = {
   error: 0,
 };
 
+/** How long the page is given to leave after a set is added (ms). */
+const LEAVE_TIMEOUT_MS = 4000;
+
 function AddSetContent(): React.JSX.Element {
-  const { router } = useNavigation();
+  const { historyBack, historyBackBehindSweep } = useNavigation();
   const { user } = useAuth();
   const { activeCollection, isInitializing } = useCollection();
+  usePageTitle('Add a set');
 
   const collectionId = activeCollection?.id ?? '';
   const availableOwners = useMemo(() => activeCollection?.owners ?? [], [activeCollection?.owners]);
@@ -83,6 +74,20 @@ function AddSetContent(): React.JSX.Element {
   // Refs for focus management across step transitions
   const lookupInputRef = useRef<HTMLInputElement>(null);
   const firstStatusChipRef = useRef<HTMLButtonElement>(null);
+  const submitButtonRef = useRef<HTMLButtonElement>(null);
+
+  // A set added is the one step here that turns the whole page: it goes back
+  // to the collection behind a sweep that opens from the Add Set button
+  // (lib/pageSweep). Loaded and warmed in idle time while the form is filled.
+  useEffect(() => warmPageSweep(), []);
+
+  const leaveTimerRef = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (leaveTimerRef.current !== null) window.clearTimeout(leaveTimerRef.current);
+    },
+    []
+  );
 
   // Form fields
   const [status, setStatus] = useState<SetStatus>('unopened');
@@ -100,6 +105,7 @@ function AddSetContent(): React.JSX.Element {
   // Initialize default owners when collection loads
   useEffect(() => {
     if (availableOwners.length > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Seeding the default owner once the collection arrives is intentional
       setSelectedOwners((prev) => (prev.length === 0 ? [availableOwners[0]] : prev));
     }
   }, [availableOwners]);
@@ -140,8 +146,8 @@ function AddSetContent(): React.JSX.Element {
 
   // Editing the set-number after a successful lookup must drop the preview
   // and duplicate warning so the user can't advance with mismatched state.
-  // Hiding lookupResult also disables Next (the footer only renders it when
-  // lookupResult is truthy), nudging the user to re-look-up.
+  // Clearing lookupResult also disables Next (enabled only while there is a
+  // result), nudging the user to re-look-up.
   const handleSetNumberChange = (next: string) => {
     setSetNumber(next);
     if (lookupResult) setLookupResult(null);
@@ -150,7 +156,7 @@ function AddSetContent(): React.JSX.Element {
   };
 
   const handleClose = () => {
-    router.back();
+    historyBack();
   };
 
   const transitionStep = (callback: () => void, direction: 'forward' | 'back'): void => {
@@ -344,12 +350,15 @@ function AddSetContent(): React.JSX.Element {
         dataSourceId: lookupResult.sourceId,
       });
 
-      router.back();
+      // The button stays as it is ("Adding…") while the page leaves. With no
+      // page to go back to (the form opened in a tab of its own) it is still
+      // here afterwards, and gets its button back.
+      historyBackBehindSweep(submitButtonRef.current);
+      leaveTimerRef.current = window.setTimeout(() => setIsSubmitting(false), LEAVE_TIMEOUT_MS);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to add set';
       setSubmitError('Could not add the set. Please try again.');
       toast.error('Failed to add set', { description: message });
-    } finally {
       setIsSubmitting(false);
     }
   };
@@ -365,12 +374,17 @@ function AddSetContent(): React.JSX.Element {
             ? 100
             : 0;
 
-  if (isInitializing) {
+  // The loading state dissolves into the page rather than being cut to it.
+  const showLoading = useSkeletonHandoff(isInitializing);
+  if (showLoading) {
     return (
       <div className={styles.page}>
         <Header variant="detail" title="Add Set" backHref="/home" />
         <main className={styles.main}>
-          <div className={styles.loading}>Loading...</div>
+          <div className="page-loading" role="status">
+            <span className="spinner" aria-hidden="true" />
+            Loading collection…
+          </div>
         </main>
       </div>
     );
@@ -381,7 +395,7 @@ function AddSetContent(): React.JSX.Element {
       <div className={styles.page}>
         <Header variant="detail" title="Add Set" backHref="/home" />
         <main className={styles.main}>
-          <div className={styles.loading}>No collection selected</div>
+          <div className="page-loading">No collection selected</div>
         </main>
       </div>
     );
@@ -426,16 +440,27 @@ function AddSetContent(): React.JSX.Element {
                     aria-invalid={lookupError ? true : undefined}
                     aria-describedby={lookupError ? 'lookup-error' : undefined}
                   />
+                  {/* The label stays put while a lookup runs (the spinner is
+                      laid over it), so the button and the field beside it
+                      keep their widths. */}
                   <button
                     type="submit"
-                    className="btn-default btn-primary"
+                    className={`btn-default btn-primary ${styles.lookupButton}`}
                     disabled={isLookingUp || !setNumber.trim()}
+                    aria-busy={isLookingUp}
                   >
-                    {isLookingUp ? 'Looking up\u2026' : 'Lookup'}
+                    <ButtonGlass />
+                    <span className={styles.lookupButtonLabel}>Lookup</span>
+                    {isLookingUp && (
+                      <span
+                        className={`spinner spinner-sm ${styles.lookupButtonSpinner}`}
+                        aria-hidden="true"
+                      />
+                    )}
                   </button>
                 </div>
                 {lookupError && (
-                  <p id="lookup-error" role="alert" className={styles.lookupError}>
+                  <p id="lookup-error" role="alert" className="form-error">
                     {lookupError}
                   </p>
                 )}
@@ -491,11 +516,11 @@ function AddSetContent(): React.JSX.Element {
                   aria-busy="true"
                   aria-label="Looking up set"
                 >
-                  <div className={`${styles.skeletonImage} skeleton-shimmer`} />
+                  <div className={`${styles.skeletonImage} skeleton-block skeleton-sheen`} />
                   <div className={styles.skeletonInfo}>
-                    <div className={`${styles.skeletonLine} ${styles.skeletonLineName} skeleton-shimmer`} />
-                    <div className={`${styles.skeletonLine} ${styles.skeletonLineMeta} skeleton-shimmer`} />
-                    <div className={`${styles.skeletonLine} ${styles.skeletonLineTheme} skeleton-shimmer`} />
+                    <div className={`${styles.skeletonLine} ${styles.skeletonLineName} skeleton-block skeleton-sheen`} />
+                    <div className={`${styles.skeletonLine} ${styles.skeletonLineMeta} skeleton-block skeleton-sheen`} />
+                    <div className={`${styles.skeletonLine} ${styles.skeletonLineTheme} skeleton-block skeleton-sheen`} />
                   </div>
                 </div>
               )}
@@ -514,14 +539,16 @@ function AddSetContent(): React.JSX.Element {
                       />
                     </div>
                   )}
-                  <h2 className={styles.detailName} style={{ viewTransitionName: 'add-set-name' }}>{lookupResult.name}</h2>
-                  <div className={styles.detailStats}>
+                  <div className={styles.detailTitle}>
                     <span
-                      className={styles.detailStat}
+                      className={styles.setNumber}
                       aria-label={`Set number ${lookupResult.setNumber}`}
                     >
                       #{lookupResult.setNumber}
                     </span>
+                    <h2 className={styles.detailName} style={{ viewTransitionName: 'add-set-name' }}>{lookupResult.name}</h2>
+                  </div>
+                  <div className={styles.detailStats}>
                     {lookupResult.pieceCount && (
                       <span className={styles.detailStat}>
                         <strong>{lookupResult.pieceCount.toLocaleString()}</strong> pieces
@@ -567,7 +594,7 @@ function AddSetContent(): React.JSX.Element {
                 </div>
                 <div className={styles.compactInfo}>
                   <span
-                    className={styles.compactSetNumber}
+                    className={styles.setNumber}
                     aria-label={`Set number ${lookupResult.setNumber}`}
                   >
                     #{lookupResult.setNumber}
@@ -590,7 +617,9 @@ function AddSetContent(): React.JSX.Element {
                 </div>
               </div>
 
-              {/* Image processing progress bar */}
+              {/* Image processing progress. The label's line is always there
+                  (empty before the first stage) so the fields below don't
+                  move when it fills in. */}
               {imageProcessingStage && (
                 <div className={styles.progressSection}>
                   <div
@@ -602,23 +631,21 @@ function AddSetContent(): React.JSX.Element {
                     aria-label="Image processing"
                   >
                     <div
-                      className={`${styles.progressBar} ${imageProcessingStage === 'error' ? styles.progressError : ''} ${imageProcessingStage === 'done' ? styles.progressDone : ''}`}
+                      className={`${styles.progressBar} ${imageProcessingStage === 'error' ? styles.progressError : ''}`}
                       style={{ transform: `scaleX(${progressPercent / 100})` }}
                     />
                   </div>
-                  {imageProcessingStage !== 'idle' && (
-                    <span
-                      className={`${styles.progressLabel} ${imageProcessingStage === 'error' ? styles.progressLabelError : ''} ${imageProcessingStage === 'done' ? styles.progressLabelDone : ''}`}
-                      aria-live="polite"
-                    >
-                      {imageProcessingStage === 'done' && (
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                      )}
-                      {STAGE_LABELS[imageProcessingStage]}
-                    </span>
-                  )}
+                  <span
+                    className={`${styles.progressLabel} ${imageProcessingStage === 'error' ? styles.progressLabelError : ''}`}
+                    aria-live="polite"
+                  >
+                    {imageProcessingStage === 'done' && (
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    )}
+                    {STAGE_LABELS[imageProcessingStage]}
+                  </span>
                 </div>
               )}
 
@@ -657,7 +684,7 @@ function AddSetContent(): React.JSX.Element {
                             onClick={() => toggleOwner(ownerName)}
                           >
                             {isSelected && (
-                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                 <polyline points="20 6 9 17 4 12" />
                               </svg>
                             )}
@@ -677,17 +704,19 @@ function AddSetContent(): React.JSX.Element {
                       type="date"
                       value={dateReceived}
                       onChange={(e) => setDateReceived(e.target.value)}
-                      className="form-date-input"
+                      className={`form-date-input ${styles.dateInput}`}
+                      data-empty={dateReceived === ''}
+                      data-placeholder="Select date"
                     />
                   </div>
-                  <div className="form-field">
+                  <div className={`form-field ${styles.occasionField}`}>
                     <label htmlFor="occasion" className="form-label">Occasion</label>
                     <input
                       id="occasion"
                       type="text"
                       value={occasion}
                       onChange={(e) => setOccasion(e.target.value)}
-                      placeholder="Birthday, Christmas..."
+                      placeholder="Birthday, Christmas…"
                       className="form-input"
                     />
                   </div>
@@ -701,7 +730,7 @@ function AddSetContent(): React.JSX.Element {
                     onChange={(e) => setNotes(e.target.value)}
                     className="form-textarea"
                     rows={2}
-                    placeholder="Optional notes..."
+                    placeholder="Optional notes…"
                   />
                 </div>
               </div>
@@ -716,22 +745,22 @@ function AddSetContent(): React.JSX.Element {
         </div>
       </main>
 
-      {/* Footer actions */}
-      <footer className={styles.footer}>
+      {/* Pinned action bar (styles/action-bar.css) */}
+      <footer className="action-bar glass-regular">
         {step === 'lookup' && (
           <>
             <button type="button" onClick={handleClose} className="btn-default btn-secondary">
               Cancel
             </button>
-            {lookupResult && (
-              <button
-                type="button"
-                onClick={handleNext}
-                className="btn-default btn-primary"
-              >
-                Next
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={handleNext}
+              className="btn-default btn-primary"
+              disabled={!lookupResult}
+            >
+              <ButtonGlass />
+              Next
+            </button>
           </>
         )}
 
@@ -741,11 +770,13 @@ function AddSetContent(): React.JSX.Element {
               Cancel
             </button>
             <button
+              ref={submitButtonRef}
               type="submit"
               form="add-set-form"
               className="btn-default btn-primary"
               disabled={isSubmitting}
             >
+              <ButtonGlass />
               {isSubmitting && isProcessingImage
                 ? 'Processing image\u2026'
                 : isSubmitting

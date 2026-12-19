@@ -119,3 +119,51 @@ describe('SetDetailPage prices', () => {
     expect(screen.queryByText('Original retail')).not.toBeInTheDocument();
   });
 });
+
+describe('SetDetailPage chrome and states', () => {
+  it('offers Edit as a header action', () => {
+    renderWithSet(makeSet('75192-1'));
+
+    expect(screen.getByRole('button', { name: 'Edit set' })).toBeInTheDocument();
+  });
+
+  it('keeps the header and shows a spinner while the collection loads', () => {
+    mockUseCollection.mockReturnValue({
+      sets: [],
+      isInitializing: true,
+      isSwitchingCollection: false,
+    } as unknown as ReturnType<typeof useCollection>);
+    render(<SetDetailPage />);
+
+    expect(screen.getByRole('button', { name: 'Go back' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading set…');
+    expect(screen.queryByText('Set Not Found')).not.toBeInTheDocument();
+  });
+
+  it('waits rather than reporting not found during a collection switch', () => {
+    mockUseCollection.mockReturnValue({
+      sets: [],
+      isInitializing: false,
+      isSwitchingCollection: true,
+    } as unknown as ReturnType<typeof useCollection>);
+    render(<SetDetailPage />);
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading set…');
+    expect(screen.queryByText('Set Not Found')).not.toBeInTheDocument();
+  });
+
+  it('shows a way back to the collection when the set is missing', () => {
+    mockUseCollection.mockReturnValue({
+      sets: [],
+      isInitializing: false,
+      isSwitchingCollection: false,
+    } as unknown as ReturnType<typeof useCollection>);
+    render(<SetDetailPage />);
+
+    expect(screen.getByRole('heading', { name: 'Set Not Found' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Go back' })).toBeInTheDocument();
+    const link = screen.getByRole('link', { name: 'Back to Collection' });
+    expect(link).toHaveAttribute('href', '/home');
+    expect(link).toHaveClass('btn-default', 'btn-primary');
+  });
+});

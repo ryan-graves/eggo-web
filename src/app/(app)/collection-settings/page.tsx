@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback, Suspense } from 'react';
+import Link from 'next/link';
 import { toast } from 'sonner';
 import { useNavigation } from '@/hooks/useNavigation';
 import { useCollection } from '@/hooks/useCollection';
@@ -15,6 +16,10 @@ import {
 import { formatBricksetSyncDate, getBricksetLinkStatus, unlinkBrickset } from '@/lib/import';
 import type { BricksetLinkStatus, PublicViewSettings } from '@/types';
 import styles from './page.module.css';
+import { ButtonGlass } from '@/components/ButtonGlass';
+import { Switch } from '@/components/Switch';
+import { usePageTitle } from '@/hooks/usePageTitle';
+import { useSkeletonHandoff } from '@/hooks/useSkeletonHandoff';
 
 const DEFAULT_VIEW_SETTINGS: PublicViewSettings = {
   showOwner: true,
@@ -35,14 +40,18 @@ const VIEW_SETTING_FIELDS: { key: keyof PublicViewSettings; label: string }[] = 
 
 function PencilIcon(): React.JSX.Element {
   return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="M11.5 2.5L13.5 4.5M10 14H14M2 10L10.5 1.5C11.3284 0.671573 12.6716 0.671573 13.5 1.5C14.3284 2.32843 14.3284 3.67157 13.5 4.5L5 13L1 14L2 10Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
     </svg>
   );
 }
@@ -162,6 +171,7 @@ function InlineEditField({
           Cancel
         </button>
         <button type="submit" className="btn-small btn-primary" disabled={isSaving}>
+          <ButtonGlass />
           {isSaving ? 'Saving…' : 'Save'}
         </button>
       </div>
@@ -172,6 +182,7 @@ function InlineEditField({
 function CollectionSettingsContent(): React.JSX.Element {
   const { navigateBack, navigateTo } = useNavigation();
   const { activeCollection, isInitializing } = useCollection();
+  usePageTitle('Collection settings');
 
   // Sharing state, synced from the active collection.
   const [isPublicEnabled, setIsPublicEnabled] = useState(false);
@@ -192,6 +203,7 @@ function CollectionSettingsContent(): React.JSX.Element {
 
   useEffect(() => {
     if (!activeCollection) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Syncing the form from the collection when it loads or changes is intentional
     setIsPublicEnabled(activeCollection.isPublic ?? false);
     setViewSettings(activeCollection.publicViewSettings ?? DEFAULT_VIEW_SETTINGS);
     if (activeCollection.isPublic && activeCollection.publicShareToken) {
@@ -260,7 +272,9 @@ function CollectionSettingsContent(): React.JSX.Element {
   );
 
   const handleTogglePublicSharing = useCallback(async () => {
-    if (!collectionId) return;
+    // The switch stays focusable while a change saves (`aria-busy`, not
+    // `disabled`), so a second press has to be ignored here.
+    if (!collectionId || isSharingLoading) return;
     setIsSharingLoading(true);
     try {
       if (isPublicEnabled) {
@@ -281,7 +295,7 @@ function CollectionSettingsContent(): React.JSX.Element {
     } finally {
       setIsSharingLoading(false);
     }
-  }, [collectionId, isPublicEnabled, viewSettings]);
+  }, [collectionId, isPublicEnabled, isSharingLoading, viewSettings]);
 
   const handleViewSettingChange = useCallback(
     async (key: keyof PublicViewSettings, value: boolean) => {
@@ -329,12 +343,17 @@ function CollectionSettingsContent(): React.JSX.Element {
     }
   };
 
-  if (isInitializing) {
+  // The loading state dissolves into the page rather than being cut to it.
+  const showLoading = useSkeletonHandoff(isInitializing);
+  if (showLoading) {
     return (
       <div className={styles.page}>
         <Header variant="detail" title="Collection Settings" backHref="/home" />
         <main className={styles.main}>
-          <div className={styles.loading}>Loading…</div>
+          <div className="page-loading" role="status">
+            <span className="spinner" aria-hidden="true" />
+            Loading…
+          </div>
         </main>
       </div>
     );
@@ -345,7 +364,12 @@ function CollectionSettingsContent(): React.JSX.Element {
       <div className={styles.page}>
         <Header variant="detail" title="Collection Settings" backHref="/home" />
         <main className={styles.main}>
-          <div className={styles.loading}>No collection selected</div>
+          <div className="page-loading">
+            <p>No collection selected</p>
+            <Link href="/home" className="btn-default btn-secondary">
+              Go to Home
+            </Link>
+          </div>
         </main>
       </div>
     );
@@ -386,20 +410,20 @@ function CollectionSettingsContent(): React.JSX.Element {
 
             <label className={styles.toggleLabel}>
               <span className={styles.toggleText}>
-                <span className={styles.toggleTitle}>Enable public sharing</span>
-                <span className={styles.toggleDescription}>{activeCollection.name}</span>
+                <span id="public-sharing-label" className={styles.toggleTitle}>
+                  Enable public sharing
+                </span>
+                <span id="public-sharing-collection" className={styles.toggleDescription}>
+                  {activeCollection.name}
+                </span>
               </span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={isPublicEnabled}
-                aria-label="Enable public sharing"
-                onClick={handleTogglePublicSharing}
-                disabled={isSharingLoading}
-                className={`${styles.toggle} ${isPublicEnabled ? styles.toggleOn : ''}`}
-              >
-                <span className={styles.toggleKnob} />
-              </button>
+              <Switch
+                checked={isPublicEnabled}
+                onChange={handleTogglePublicSharing}
+                busy={isSharingLoading}
+                aria-labelledby="public-sharing-label"
+                aria-describedby="public-sharing-collection"
+              />
             </label>
 
             {isPublicEnabled && shareUrl && (
@@ -409,14 +433,16 @@ function CollectionSettingsContent(): React.JSX.Element {
                     type="text"
                     value={shareUrl}
                     readOnly
-                    className={styles.shareUrlInput}
+                    aria-label="Share link"
+                    className={`form-input ${styles.shareUrlInput}`}
                     onClick={(e) => e.currentTarget.select()}
                   />
                   <button
                     type="button"
                     onClick={handleCopyShareUrl}
-                    className="btn-default btn-primary"
+                    className={`btn-default btn-primary ${styles.copyButton}`}
                   >
+                    <ButtonGlass />
                     {copyStatus || 'Copy'}
                   </button>
                 </div>
@@ -428,12 +454,12 @@ function CollectionSettingsContent(): React.JSX.Element {
                   </p>
                   <div className={styles.viewSettingsOptions}>
                     {VIEW_SETTING_FIELDS.map((field) => (
-                      <label key={field.key} className={styles.checkboxLabel}>
+                      <label key={field.key} className="form-check-row">
                         <input
                           type="checkbox"
                           checked={viewSettings[field.key]}
                           onChange={(e) => handleViewSettingChange(field.key, e.target.checked)}
-                          className={styles.checkbox}
+                          className="form-check"
                         />
                         <span>{field.label}</span>
                       </label>
@@ -443,12 +469,12 @@ function CollectionSettingsContent(): React.JSX.Element {
 
                 <div className={styles.viewSettingsSection}>
                   <div className={styles.viewSettingsOptions}>
-                    <label className={styles.checkboxLabel}>
+                    <label className="form-check-row">
                       <input
                         type="checkbox"
                         checked={viewSettings.showHomeView}
                         onChange={(e) => handleViewSettingChange('showHomeView', e.target.checked)}
-                        className={styles.checkbox}
+                        className="form-check"
                       />
                       <span>Include the Home view (curated sections)</span>
                     </label>

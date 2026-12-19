@@ -1,15 +1,27 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { SetCard } from '@/components/SetCard';
 import { FilterSheet } from '@/components/FilterSheet';
 import { FilterTags } from '@/components/FilterTags';
+import { PickerMenu, type PickerMenuOption } from '@/components/PickerMenu';
 import { ALL_SETS_QUERY_KEY } from '@/hooks/useNavigation';
 import { getDateSortString } from '@/lib/date';
+import { storeGridRows } from '@/lib/gridRowMemory';
 import { formatUsd, getSetValue } from '@/lib/pricing';
 import { ANALYTICS_EXCLUDE_CLASS } from '@/lib/analytics';
-import type { LegoSet, SetStatus, PublicViewSettings } from '@/types';
+import type { LegoSet, PublicViewSettings } from '@/types';
+import {
+  DEFAULT_FILTERS,
+  FILTER_PARAMS,
+  SORT_OPTIONS,
+  STATUS_OPTIONS,
+  parseFilters,
+  serializeFilters,
+  type SetListFilters,
+  type SortField,
+} from './setListFilters';
 import styles from './SetList.module.css';
 
 interface SetListProps {
@@ -23,99 +35,14 @@ interface SetListProps {
   emptyMessage?: string;
   /** Mirror filters and sort into the URL (the /all route only). */
   syncFiltersToUrl?: boolean;
+  /**
+   * Filters and sort to start from, in the /all query format (e.g. a home
+   * section's "View All" query on the public share page, which has no /all
+   * URL). Read once on mount; with syncFiltersToUrl the URL decides instead.
+   */
+  initialQuery?: string;
   /** Show the value of the listed sets in the stats line. Members only, never on public share pages. */
   showValue?: boolean;
-}
-
-type SortField = 'name' | 'dateReceived' | 'pieceCount' | 'setNumber';
-type SortDirection = 'asc' | 'desc';
-
-interface SetListFilters {
-  status: SetStatus | 'all';
-  owner: string;
-  theme: string;
-  query: string;
-  sortField: SortField;
-  sortDirection: SortDirection;
-}
-
-const DEFAULT_FILTERS: SetListFilters = {
-  status: 'all',
-  owner: 'all',
-  theme: 'all',
-  query: '',
-  sortField: 'dateReceived',
-  sortDirection: 'desc',
-};
-
-/** URL search param for each filter. Defaults are omitted from the URL. */
-const FILTER_PARAMS: Record<keyof SetListFilters, string> = {
-  status: 'status',
-  owner: 'owner',
-  theme: 'theme',
-  query: 'q',
-  sortField: 'sort',
-  sortDirection: 'dir',
-};
-
-const STATUS_OPTIONS: { value: SetStatus | 'all'; label: string }[] = [
-  { value: 'all', label: 'All Status' },
-  { value: 'unopened', label: 'Unopened' },
-  { value: 'in_progress', label: 'In Progress' },
-  { value: 'rebuild_in_progress', label: 'Rebuilding' },
-  { value: 'assembled', label: 'Assembled' },
-  { value: 'disassembled', label: 'Disassembled' },
-];
-
-const SORT_OPTIONS: { value: SortField; label: string }[] = [
-  { value: 'dateReceived', label: 'Date Received' },
-  { value: 'name', label: 'Name' },
-  { value: 'setNumber', label: 'Set Number' },
-  { value: 'pieceCount', label: 'Piece Count' },
-];
-
-/**
- * Owner and theme are checked against the current collection: a remembered or
- * shared query from another collection would otherwise leave an empty list
- * behind a desktop select that still reads "All". Theme matches
- * case-insensitively, like the filter itself.
- */
-function parseFilters(
-  params: URLSearchParams,
-  availableOwners: string[],
-  availableThemes: string[]
-): SetListFilters {
-  const status = params.get(FILTER_PARAMS.status);
-  const owner = params.get(FILTER_PARAMS.owner);
-  const theme = params.get(FILTER_PARAMS.theme);
-  const sortField = params.get(FILTER_PARAMS.sortField);
-  const sortDirection = params.get(FILTER_PARAMS.sortDirection);
-  return {
-    status: STATUS_OPTIONS.some((o) => o.value === status)
-      ? (status as SetStatus | 'all')
-      : DEFAULT_FILTERS.status,
-    owner: owner && availableOwners.includes(owner) ? owner : DEFAULT_FILTERS.owner,
-    theme:
-      theme && availableThemes.some((t) => t.toLowerCase() === theme.toLowerCase())
-        ? theme
-        : DEFAULT_FILTERS.theme,
-    query: params.get(FILTER_PARAMS.query) ?? DEFAULT_FILTERS.query,
-    sortField: SORT_OPTIONS.some((o) => o.value === sortField)
-      ? (sortField as SortField)
-      : DEFAULT_FILTERS.sortField,
-    sortDirection:
-      sortDirection === 'asc' || sortDirection === 'desc'
-        ? sortDirection
-        : DEFAULT_FILTERS.sortDirection,
-  };
-}
-
-function serializeFilters(filters: SetListFilters): string {
-  const params = new URLSearchParams();
-  (Object.keys(FILTER_PARAMS) as (keyof SetListFilters)[]).forEach((key) => {
-    if (filters[key] !== DEFAULT_FILTERS[key]) params.set(FILTER_PARAMS[key], filters[key]);
-  });
-  return params.toString();
 }
 
 /**
@@ -159,6 +86,7 @@ export function SetList({
   viewSettings,
   emptyMessage = 'No sets in your collection yet. Add your first set!',
   syncFiltersToUrl = false,
+  initialQuery,
   showValue = false,
 }: SetListProps): React.JSX.Element {
   // Filters and sort live in the URL — only when syncFiltersToUrl is set (the
@@ -166,11 +94,14 @@ export function SetList({
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const themes = useMemo(() => collectThemes(sets), [sets]);
-  const [filters, setFilters] = useState<SetListFilters>(() =>
-    syncFiltersToUrl
-      ? readInitialFilters(new URLSearchParams(searchParams), availableOwners, themes)
-      : DEFAULT_FILTERS
-  );
+  const [filters, setFilters] = useState<SetListFilters>(() => {
+    if (syncFiltersToUrl) {
+      return readInitialFilters(new URLSearchParams(searchParams), availableOwners, themes);
+    }
+    return initialQuery
+      ? parseFilters(new URLSearchParams(initialQuery), availableOwners, themes)
+      : DEFAULT_FILTERS;
+  });
   const {
     status: statusFilter,
     owner: ownerFilter,
@@ -206,6 +137,25 @@ export function SetList({
       // Storage unavailable: the URL still carries the view.
     }
   }, [syncFiltersToUrl, filters, pathname]);
+
+  // When the page is left or put away (a reload, a tab sent to the
+  // background and later discarded), remember where the rows on screen sat,
+  // so the skeleton it reopens with stands exactly where the cards will be.
+  const gridRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const remember = (): void => {
+      if (gridRef.current) storeGridRows(gridRef.current);
+    };
+    const rememberWhenHidden = (): void => {
+      if (document.visibilityState === 'hidden') remember();
+    };
+    window.addEventListener('pagehide', remember);
+    document.addEventListener('visibilitychange', rememberWhenHidden);
+    return () => {
+      window.removeEventListener('pagehide', remember);
+      document.removeEventListener('visibilitychange', rememberWhenHidden);
+    };
+  }, []);
 
   const hideOwner = viewSettings ? !viewSettings.showOwner : false;
   const hideStatus = viewSettings ? !(viewSettings.showStatus ?? true) : false;
@@ -253,6 +203,9 @@ export function SetList({
           comparison = a.setNumber.localeCompare(b.setNumber, undefined, { numeric: true });
           break;
         case 'pieceCount':
+          // A set with no piece count goes last in either direction, rather
+          // than leading "smallest first" as if it had none.
+          if (!a.pieceCount !== !b.pieceCount) return a.pieceCount ? -1 : 1;
           comparison = (a.pieceCount || 0) - (b.pieceCount || 0);
           break;
         case 'dateReceived':
@@ -265,6 +218,21 @@ export function SetList({
 
     return result;
   }, [sets, searchQuery, statusFilter, ownerFilter, themeFilter, sortField, sortDirection, hideOwner, hideStatus]);
+
+  const ownerOptions = useMemo<PickerMenuOption<string>[]>(
+    () => [
+      { value: 'all', label: 'All Owners' },
+      ...availableOwners.map((owner) => ({ value: owner, label: owner })),
+    ],
+    [availableOwners]
+  );
+  const themeOptions = useMemo<PickerMenuOption<string>[]>(
+    () => [
+      { value: 'all', label: 'All Themes' },
+      ...themes.map((theme) => ({ value: theme, label: theme })),
+    ],
+    [themes]
+  );
 
   const toggleSortDirection = (): void => {
     setFilter('sortDirection', sortDirection === 'asc' ? 'desc' : 'asc');
@@ -344,19 +312,22 @@ export function SetList({
 
   return (
     <div className={styles.container}>
-      {/* Mobile filter UI */}
-      <div className={styles.mobileFilters}>
-        <input
-          type="search"
-          placeholder="Search sets..."
-          value={searchQuery}
-          onChange={(e) => setFilter('query', e.target.value)}
-          className={styles.searchInput}
-        />
+      {/* Mobile filter bar */}
+      <div className={`${styles.filterBar} ${styles.mobileFilters} glass-host vt-filter-bar`}>
+        <div className={styles.search}>
+          <input
+            type="search"
+            placeholder="Search sets..."
+            aria-label="Search sets"
+            value={searchQuery}
+            onChange={(e) => setFilter('query', e.target.value)}
+            className={styles.searchInput}
+          />
+        </div>
         <button
           type="button"
           onClick={() => setIsFilterSheetOpen(true)}
-          className={`btn-default btn-secondary ${styles.filterButton}`}
+          className={`btn-default ${styles.filterButton}`}
         >
           <svg
             width="18"
@@ -367,8 +338,9 @@ export function SetList({
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
+            aria-hidden="true"
           >
-            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+            <path d="M4 7h16M7 12h10M10 17h4" />
           </svg>
           Filters
           {activeFilterCount > 0 && (
@@ -382,79 +354,76 @@ export function SetList({
         <FilterTags tags={filterTags} />
       </div>
 
-      {/* Desktop filter UI */}
-      <div className={styles.desktopFilters}>
-        <input
-          type="search"
-          placeholder="Search sets..."
-          value={searchQuery}
-          onChange={(e) => setFilter('query', e.target.value)}
-          className={styles.searchInput}
-        />
+      {/* Desktop filter bar */}
+      <div className={`${styles.filterBar} ${styles.desktopFilters} glass-host vt-filter-bar`}>
+        <div className={styles.search}>
+          <input
+            type="search"
+            placeholder="Search sets..."
+            aria-label="Search sets"
+            value={searchQuery}
+            onChange={(e) => setFilter('query', e.target.value)}
+            className={styles.searchInput}
+          />
+        </div>
 
         {!hideStatus && (
-          <select
+          <PickerMenu
+            label="Status"
+            options={STATUS_OPTIONS}
             value={statusFilter}
-            onChange={(e) => setFilter('status', e.target.value as SetStatus | 'all')}
-            className={styles.select}
-          >
-            {STATUS_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+            onChange={(status) => setFilter('status', status)}
+            active={statusFilter !== 'all'}
+          />
         )}
 
         {!hideOwner && (
-          <select
+          <PickerMenu
+            label="Owner"
+            options={ownerOptions}
             value={ownerFilter}
-            onChange={(e) => setFilter('owner', e.target.value)}
-            className={styles.select}
-          >
-            <option value="all">All Owners</option>
-            {availableOwners.map((owner) => (
-              <option key={owner} value={owner}>
-                {owner}
-              </option>
-            ))}
-          </select>
+            onChange={(owner) => setFilter('owner', owner)}
+            active={ownerFilter !== 'all'}
+          />
         )}
 
-        <select
+        <PickerMenu
+          label="Theme"
+          options={themeOptions}
           value={themeFilter}
-          onChange={(e) => setFilter('theme', e.target.value)}
-          className={styles.select}
-        >
-          <option value="all">All Themes</option>
-          {themes.map((theme) => (
-            <option key={theme} value={theme}>
-              {theme}
-            </option>
-          ))}
-        </select>
+          onChange={(theme) => setFilter('theme', theme)}
+          active={themeFilter !== 'all'}
+        />
 
         <div className={styles.sortGroup}>
-          <label className={styles.sortLabel} htmlFor="sort-field-select">Sort</label>
-          <select
-            id="sort-field-select"
+          <PickerMenu
+            label="Sort"
+            prefix="Sort"
+            options={SORT_OPTIONS}
             value={sortField}
-            onChange={(e) => handleSortChange(e.target.value as SortField)}
-            className={styles.select}
-          >
-            {SORT_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+            onChange={handleSortChange}
+            align="end"
+          />
           <button
             type="button"
             onClick={toggleSortDirection}
             className={styles.sortButton}
             aria-label={`Sort ${sortDirection === 'asc' ? 'descending' : 'ascending'}`}
           >
-            {sortDirection === 'asc' ? '↑' : '↓'}
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.25"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className={sortDirection === 'asc' ? styles.sortIconAsc : undefined}
+            >
+              <path d="M12 5v14M6 13l6 6 6-6" />
+            </svg>
           </button>
         </div>
       </div>
@@ -481,7 +450,7 @@ export function SetList({
           )}
         </div>
       ) : (
-        <div className={styles.grid}>
+        <div ref={gridRef} className={styles.grid}>
           {filteredSets.map((set) => (
             <SetCard key={set.id} set={set} linkPrefix={linkPrefix} hideOwner={hideOwner} hideStatus={hideStatus} />
           ))}

@@ -75,15 +75,14 @@ describe('SetPlate', () => {
   it('renders set image when available', () => {
     render(<SetPlate set={mockSet} />);
 
-    const image = screen.getByRole('img');
+    const image = screen.getByRole('img', { name: 'Millennium Falcon' });
     expect(image).toHaveAttribute('src', 'https://example.com/falcon.jpg');
-    expect(image).toHaveAttribute('alt', 'Millennium Falcon');
   });
 
   it('renders placeholder when no image', () => {
     render(<SetPlate set={{ ...mockSet, imageUrl: null }} />);
 
-    expect(screen.getByText('No Image')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'No image' })).toBeInTheDocument();
   });
 
   it('prefers custom image over default image', () => {
@@ -97,6 +96,26 @@ describe('SetPlate', () => {
       'src',
       'https://example.com/custom.jpg'
     );
+  });
+
+  it('flags a set whose image has not been processed, for the owner', () => {
+    render(<SetPlate set={mockSet} />);
+
+    expect(screen.getByRole('img', { name: 'Missing processed image' })).toBeInTheDocument();
+  });
+
+  it('does not flag a set that has a processed image', () => {
+    render(
+      <SetPlate set={{ ...mockSet, customImageUrl: 'https://example.com/custom.jpg' }} />
+    );
+
+    expect(screen.queryByRole('img', { name: 'Missing processed image' })).not.toBeInTheDocument();
+  });
+
+  it('never shows the missing-image flag on a public page', () => {
+    render(<SetPlate set={mockSet} linkPrefix="/share/abc123/set" />);
+
+    expect(screen.queryByRole('img', { name: 'Missing processed image' })).not.toBeInTheDocument();
   });
 
   it('renders the status label', () => {

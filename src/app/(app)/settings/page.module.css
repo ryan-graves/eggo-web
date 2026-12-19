@@ -68,97 +68,25 @@
   margin: 0;
 }
 
+/* Signing out isn't destructive, so it is the shared neutral button; red
+   stays for actions that delete something. */
 .signOutButton {
   width: 100%;
-  padding: var(--space-2) var(--space-4);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--status-error);
-  background-color: var(--status-error-bg);
-  border: none;
-  cursor: pointer;
-  transition: background-color var(--transition-fast);
 }
 
-.signOutButton:hover {
-  background-color: var(--status-error-bg-hover);
-}
+/* The choice is a SegmentedControl; the line under it says what the selected
+   mode does. The card is a filled surface, so the pill takes the lighter
+   raised step or it disappears into its track in dark mode. */
+.themeCard {
+  --segmented-pill: var(--control-raised-on-fill);
 
-.themeOptions {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-}
-
-.themeOption {
-  display: flex;
-  align-items: flex-start;
   gap: var(--space-3);
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: background-color var(--transition-fast);
-}
-
-.themeOption:hover {
-  background-color: var(--surface-secondary);
-}
-
-/* Monochrome radio: native accent-color leaks the OS hue (usually blue),
-   which violates the Monochrome Rule. Draw our own from the gray ramp. */
-.themeRadio {
-  appearance: none;
-  -webkit-appearance: none;
-  flex-shrink: 0;
-  width: var(--size-checkbox);
-  height: var(--size-checkbox);
-  margin: 0;
-  margin-top: var(--space-0-5);
-  border: 1px solid var(--border-secondary);
-  border-radius: var(--radius-full);
-  background-color: var(--surface-primary);
-  display: grid;
-  place-content: center;
-  cursor: pointer;
-  transition: border-color var(--transition-fast), background-color var(--transition-fast);
-}
-
-.themeRadio::before {
-  content: '';
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: var(--radius-full);
-  background-color: var(--text-inverse);
-  transform: scale(0);
-  transition: transform var(--transition-fast);
-}
-
-.themeRadio:checked {
-  border-color: var(--interactive-primary);
-  background-color: var(--interactive-primary);
-}
-
-.themeRadio:checked::before {
-  transform: scale(1);
-}
-
-.themeRadio:focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
-}
-
-.themeContent {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.themeLabel {
-  font-weight: var(--font-weight-medium);
-  color: var(--text-primary);
 }
 
 .themeDescription {
+  margin: 0;
   font-size: var(--font-size-sm);
   color: var(--text-secondary);
 }
@@ -185,12 +113,5 @@
 
   .main {
     padding: var(--space-3);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .themeRadio,
-  .themeRadio::before {
-    transition: none;
   }
 }

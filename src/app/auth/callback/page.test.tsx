@@ -66,11 +66,22 @@ describe('AuthCallbackPage', () => {
 
     render(<AuthCallbackPage />);
 
-    expect(
-      await screen.findByText('Sign-in failed: PKCE code verifier not found in storage')
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Sign-in failed: PKCE code verifier not found in storage'
+    );
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Return to Eggo' })).toHaveAttribute('href', '/');
     expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it('shows a pending status while the exchange is in flight', async () => {
+    setUrl('?code=abc');
+    mockGetSession.mockReturnValue(new Promise(() => {}));
+
+    render(<AuthCallbackPage />);
+
+    expect(screen.getByRole('status')).toHaveTextContent('Completing sign-in…');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('explains a callback that carries no code', async () => {

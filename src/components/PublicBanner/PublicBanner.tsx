@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import styles from './PublicBanner.module.css';
+import { ButtonGlass } from '@/components/ButtonGlass';
 
 const BANNER_DISMISSED_KEY = 'eggo-public-banner-dismissed';
 
@@ -35,10 +36,10 @@ export function PublicBanner(): React.JSX.Element | null {
 
   if (user) {
     return (
-      <div className={styles.banner}>
+      <div className={`${styles.banner} glass-regular vt-public-banner`}>
         <div className={styles.content}>
           <span className={styles.text}>Viewing a shared collection</span>
-          <Link href="/home" className={styles.link}>
+          <Link href="/home" className={`btn-default ${styles.action} ${styles.secondaryAction}`}>
             <svg
               width="16"
               height="16"
@@ -60,16 +61,17 @@ export function PublicBanner(): React.JSX.Element | null {
   }
 
   return (
-    <div className={styles.banner}>
+    <div className={`${styles.banner} glass-regular vt-public-banner`}>
       <div className={styles.content}>
         <span className={styles.text}>Start tracking your own Lego collection</span>
-        <Link href="/" className={styles.button}>
+        <Link href="/" className={`btn-default btn-primary ${styles.action} ${styles.primaryAction}`}>
+          <ButtonGlass />
           Sign up free
         </Link>
         <button
           type="button"
           onClick={handleDismiss}
-          className={styles.closeButton}
+          className={`btn-default btn-icon ${styles.closeButton}`}
           aria-label="Dismiss banner"
         >
           <svg

@@ -1,0 +1,218 @@
+/*
+ * Page States
+ *
+ * .page-loading — a centered block for a page that has nothing to show yet.
+ * .page-message — a whole page that is only a message: not found, or an error.
+ * .spinner      — the one indeterminate spinner.
+ * .skeleton-block — a placeholder for a line of text, a picture, a control.
+ * .skeleton-sheen — a region of skeleton blocks that one band of light crosses.
+ */
+
+.page-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: 50vh;
+  padding: var(--space-6);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.page-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--space-6);
+  text-align: center;
+}
+
+.page-message-mark {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-tight);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.page-message-title {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.page-message-text {
+  max-width: var(--max-width-form);
+  margin: 0;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.page-message-detail {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-tertiary);
+}
+
+.page-message-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.spinner {
+  --spinner-color: var(--interactive-primary);
+  --spinner-track: var(--control-fill-hover);
+  --spinner-stroke: var(--border-width-thick);
+
+  flex-shrink: 0;
+  width: var(--size-button-icon-sm);
+  height: var(--size-button-icon-sm);
+  border-radius: var(--radius-full);
+
+  /* A comet on a faint track: an arc that fades out behind a rounded head.
+     The arc is a conic gradient ending at twelve o'clock, the head's round
+     end a dot centered on the stroke there. A spinner on a filled control
+     sets `--spinner-color` and `--spinner-track` for that fill. */
+  background:
+    radial-gradient(
+      circle at 50% calc(var(--spinner-stroke) / 2),
+      var(--spinner-color) calc(var(--spinner-stroke) / 2 - 0.5px),
+      transparent calc(var(--spinner-stroke) / 2)
+    ),
+    conic-gradient(transparent 0.2turn, var(--spinner-color) 1turn) var(--spinner-track);
+
+  /* Cut down to a ring. A mask only reads alpha: any opaque color does. */
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--spinner-stroke) - 0.5px),
+    var(--spinner-color) calc(100% - var(--spinner-stroke))
+  );
+}
+
+.spinner-sm {
+  --spinner-stroke: var(--border-width-medium);
+
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}
+
+/* It turns with a little give (quicker through the middle of each turn than
+   at its ends) so it reads as something moving, not a clock hand. */
+@media (prefers-reduced-motion: no-preference) {
+  .spinner {
+    animation: spinner-turn var(--duration-spin) var(--ease-spin) infinite;
+  }
+}
+
+/* Reduced motion keeps what is not movement: it breathes instead of turning. */
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: spinner-breathe var(--duration-breathe) ease-in-out infinite alternate;
+  }
+}
+
+@keyframes spinner-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes spinner-breathe {
+  to {
+    opacity: var(--opacity-disabled);
+  }
+}
+
+/* ======================================
+   Skeletons
+   ====================================== */
+
+/* A block is a still, quiet fill. It never animates on its own: a page of
+   blocks each running its own shimmer reads as noise, and animating a
+   gradient's position repaints every block on every frame. */
+.skeleton-block {
+  background-color: var(--surface-secondary);
+  border-radius: var(--radius-sm);
+}
+
+/* The motion belongs to the region the blocks sit in. One soft, slanted band
+   of light (the region's `::after`) crosses it from left to right, moved with
+   a transform so it runs on the compositor. Put the class on the container of
+   a group of blocks, or on a single block that stands alone.
+
+   The band is blended with `overlay`, which needs an opaque backdrop inside
+   the region's own stacking context: on a transparent one it would paint as a
+   plain white veil. So the region paints the surface it sits on, the page
+   background by default; set `--skeleton-surface` for a region on anything
+   else. That surface catches a little of the light too, so a region is either
+   a run that spans the content column and touches its neighbours, or a single
+   block: one floating in bare page would show as a faint lit rectangle.
+   Regions that share a left edge sweep in step: the band starts from the
+   region's left edge and travels a distance set by the viewport alone. */
+.skeleton-sheen {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--skeleton-surface, var(--surface-background));
+}
+
+/* `clip` rather than `hidden` where it exists: `hidden` makes the region a
+   scroll container, and a bar pinned inside it (the All Sets skeleton's)
+   would stick to the region instead of the page. */
+@supports (overflow: clip) {
+  .skeleton-sheen {
+    overflow: clip;
+  }
+}
+
+.skeleton-block.skeleton-sheen {
+  background-color: var(--surface-secondary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (mix-blend-mode: overlay) {
+    .skeleton-sheen::after {
+      content: '';
+      position: absolute;
+      top: var(--skeleton-sheen-top, 0);
+      bottom: 0;
+      left: 0;
+      z-index: var(--z-above);
+      width: max(45vw, var(--size-image-xl));
+      background: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in srgb, var(--skeleton-sheen) 45%, transparent) 30%,
+        var(--skeleton-sheen) 50%,
+        color-mix(in srgb, var(--skeleton-sheen) 45%, transparent) 70%,
+        transparent
+      );
+      mix-blend-mode: overlay;
+      pointer-events: none;
+      transform-origin: 0 0;
+      animation: skeleton-sheen var(--duration-sheen) linear infinite;
+    }
+  }
+}
+
+/* The slant leans the band's foot to the left, so the far end of the run adds
+   room for the foot to clear a viewport's height of skeleton. */
+@keyframes skeleton-sheen {
+  from {
+    transform: translateX(-100%) skewX(-14deg);
+  }
+
+  to {
+    transform: translateX(calc(100vw + 30vh)) skewX(-14deg);
+  }
+}

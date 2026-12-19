@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import { Drawer } from 'vaul';
 import type { SetStatus } from '@/types';
 import styles from './FilterSheet.module.css';
+import { ButtonGlass } from '@/components/ButtonGlass';
 
 interface FilterSheetProps {
   isOpen: boolean;
@@ -77,7 +78,7 @@ export function FilterSheet({
               className="modal-icon-button"
               aria-label="Close filters"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M18 6L6 18M6 6l12 12" />
               </svg>
             </Drawer.Close>
@@ -85,91 +86,113 @@ export function FilterSheet({
 
           <div className="modal-scroll-area">
             {!hideStatus && (
-              <div className={styles.section}>
-                <label className={styles.label} htmlFor="filter-status">
+              <div className="form-field">
+                <label className="form-label" htmlFor="filter-status">
                   Status
                 </label>
-                <select
-                  id="filter-status"
-                  value={statusFilter}
-                  onChange={(e) => onStatusChange(e.target.value as SetStatus | 'all')}
-                  className={styles.select}
-                >
-                  {statusOptions.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                <span className="form-select-wrap">
+                  <select
+                    id="filter-status"
+                    value={statusFilter}
+                    onChange={(e) => onStatusChange(e.target.value as SetStatus | 'all')}
+                    className={`form-select ${styles.select}`}
+                  >
+                    {statusOptions.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </span>
               </div>
             )}
 
             {availableOwners.length > 0 && (
-              <div className={styles.section}>
-                <label className={styles.label} htmlFor="filter-owner">
+              <div className="form-field">
+                <label className="form-label" htmlFor="filter-owner">
                   Owner
                 </label>
-                <select
-                  id="filter-owner"
-                  value={ownerFilter}
-                  onChange={(e) => onOwnerChange(e.target.value)}
-                  className={styles.select}
-                >
-                  <option value="all">All Owners</option>
-                  {availableOwners.map((owner) => (
-                    <option key={owner} value={owner}>
-                      {owner}
-                    </option>
-                  ))}
-                </select>
+                <span className="form-select-wrap">
+                  <select
+                    id="filter-owner"
+                    value={ownerFilter}
+                    onChange={(e) => onOwnerChange(e.target.value)}
+                    className={`form-select ${styles.select}`}
+                  >
+                    <option value="all">All Owners</option>
+                    {availableOwners.map((owner) => (
+                      <option key={owner} value={owner}>
+                        {owner}
+                      </option>
+                    ))}
+                  </select>
+                </span>
               </div>
             )}
 
-            <div className={styles.section}>
-              <label className={styles.label} htmlFor="filter-theme">
+            <div className="form-field">
+              <label className="form-label" htmlFor="filter-theme">
                 Theme
               </label>
-              <select
-                id="filter-theme"
-                value={themeFilter}
-                onChange={(e) => onThemeChange(e.target.value)}
-                className={styles.select}
-              >
-                <option value="all">All Themes</option>
-                {availableThemes.map((theme) => (
-                  <option key={theme} value={theme}>
-                    {theme}
-                  </option>
-                ))}
-              </select>
+              <span className="form-select-wrap">
+                <select
+                  id="filter-theme"
+                  value={themeFilter}
+                  onChange={(e) => onThemeChange(e.target.value)}
+                  className={`form-select ${styles.select}`}
+                >
+                  <option value="all">All Themes</option>
+                  {availableThemes.map((theme) => (
+                    <option key={theme} value={theme}>
+                      {theme}
+                    </option>
+                  ))}
+                </select>
+              </span>
             </div>
 
             <div className={styles.divider} />
 
-            <div className={styles.section}>
-              <label className={styles.label} htmlFor="filter-sort">
+            <div className="form-field">
+              <label className="form-label" htmlFor="filter-sort">
                 Sort By
               </label>
               <div className={styles.sortRow}>
-                <select
-                  id="filter-sort"
-                  value={sortField}
-                  onChange={(e) => onSortFieldChange(e.target.value)}
-                  className={styles.select}
-                >
-                  {sortOptions.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                <span className={`form-select-wrap ${styles.sortSelect}`}>
+                  <select
+                    id="filter-sort"
+                    value={sortField}
+                    onChange={(e) => onSortFieldChange(e.target.value)}
+                    className={`form-select ${styles.select}`}
+                  >
+                    {sortOptions.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </span>
                 <button
                   type="button"
                   onClick={() => onSortDirectionChange(sortDirection === 'asc' ? 'desc' : 'asc')}
-                  className={styles.sortButton}
+                  className={`btn-default btn-secondary ${styles.sortButton}`}
                   aria-label={`Sort ${sortDirection === 'asc' ? 'descending' : 'ascending'}`}
                 >
-                  {sortDirection === 'asc' ? '↑ Asc' : '↓ Desc'}
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    className={sortDirection === 'asc' ? styles.sortIconAsc : undefined}
+                  >
+                    <path d="M12 5v14M6 13l6 6 6-6" />
+                  </svg>
+                  {sortDirection === 'asc' ? 'Ascending' : 'Descending'}
                 </button>
               </div>
             </div>
@@ -177,12 +200,18 @@ export function FilterSheet({
 
           <div className="modal-footer">
             {hasActiveFilters && (
-              <button type="button" onClick={handleClearAll} className={styles.clearButton}>
-                Clear All Filters
+              <button
+                type="button"
+                onClick={handleClearAll}
+                className={`btn-default btn-secondary ${styles.footerButton}`}
+              >
+                Clear all
               </button>
             )}
-            <Drawer.Close className={styles.applyButton}>
-              Apply
+            {/* Filters apply as they change, so this only closes the sheet. */}
+            <Drawer.Close className={`btn-default btn-primary ${styles.footerButton}`}>
+              <ButtonGlass />
+              Done
             </Drawer.Close>
           </div>
         </Drawer.Content>

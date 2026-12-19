@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getSupabaseClient } from '@/lib/supabase';
+import styles from './page.module.css';
+import { ButtonGlass } from '@/components/ButtonGlass';
 
 /**
  * OAuth callback for Supabase Auth (PKCE flow). Google sends the user to
@@ -74,15 +76,21 @@ export default function AuthCallbackPage(): React.JSX.Element {
 
   if (error) {
     return (
-      <main style={{ padding: '2rem', textAlign: 'center' }}>
-        <p>Sign-in failed: {error}</p>
-        <Link href="/">Return to Eggo</Link>
+      <main className={`page-loading ${styles.page}`}>
+        <p role="alert" className={`form-error ${styles.error}`}>
+          Sign-in failed: {error}
+        </p>
+        <Link href="/" className="btn-default btn-primary">
+          <ButtonGlass />
+          Return to Eggo
+        </Link>
       </main>
     );
   }
   return (
-    <main style={{ padding: '2rem', textAlign: 'center' }}>
-      <p>Completing sign-in…</p>
+    <main className={`page-loading ${styles.page}`}>
+      <span className="spinner" aria-hidden="true" />
+      <p role="status">Completing sign-in…</p>
     </main>
   );
 }

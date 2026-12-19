@@ -1,0 +1,10 @@
+/* A standalone page with no header: the block centers in the whole viewport. */
+main.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Supabase's messages can run to a paragraph; keep them to a readable measure. */
+.error {
+  max-width: var(--max-width-form);
+}

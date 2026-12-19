@@ -1,0 +1,99 @@
+/*
+ * PickerMenu — a capsule that opens a glass menu. Lives on floating chrome
+ * (the All Sets filter bar): the capsule is a flat `--glass-fill` control and
+ * the menu is thick glass, like the header's collection menu.
+ * See DESIGN.md › Materials.
+ */
+
+.root {
+  position: relative;
+  display: inline-flex;
+}
+
+/* ----- Capsule (trigger) ---------------------------------------------- */
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--form-input-height);
+  padding: 0 var(--space-3) 0 var(--space-4);
+  border: none;
+  background-color: var(--glass-fill);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.trigger:hover,
+.trigger[aria-expanded='true'] {
+  background-color: var(--glass-fill-hover);
+}
+
+/* An applied filter inverts the capsule so it reads at a glance. */
+.trigger[data-active] {
+  background-color: var(--interactive-primary);
+  color: var(--text-inverse);
+}
+
+.trigger[data-active]:hover,
+.trigger[data-active][aria-expanded='true'] {
+  background-color: var(--interactive-primary-hover);
+}
+
+.prefix {
+  font-weight: var(--font-weight-normal);
+  color: var(--text-secondary);
+}
+
+.value {
+  max-width: var(--max-width-dropdown);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chevron {
+  flex-shrink: 0;
+  width: var(--size-icon-xs);
+  height: var(--size-icon-xs);
+  background-color: var(--text-secondary);
+  -webkit-mask-image: var(--icon-chevron-down);
+  mask-image: var(--icon-chevron-down);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  transition: rotate var(--transition-normal);
+}
+
+.trigger[aria-expanded='true'] .chevron {
+  rotate: 180deg;
+}
+
+.trigger[data-active] .chevron {
+  background-color: var(--text-inverse);
+}
+
+/* ----- Menu ------------------------------------------------------------ */
+
+.menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: var(--z-dropdown);
+  margin: var(--space-2) 0 0;
+  min-width: max(100%, var(--min-width-dropdown));
+  max-width: min(var(--max-width-dropdown), calc(100vw - var(--space-8)));
+  max-height: var(--max-height-dropdown);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  /* Shape, rows, and entrance come from `.menu-panel` / `.menu-item`
+     (styles/menu.css); surface, rim, and shadow from `.glass-thick`. */
+}
+
+.menu[data-align='end'] {
+  left: auto;
+  right: 0;
+}

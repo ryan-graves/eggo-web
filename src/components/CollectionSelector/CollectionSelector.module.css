@@ -1,62 +1,52 @@
+/*
+ * CollectionSelector — the header's collection capsule and its menu. The
+ * capsule sits on the glass header, so it is a flat `--glass-fill` control;
+ * the menu is thick glass. See DESIGN.md › Materials.
+ */
+
+/* ----- Capsule (trigger + settings) ----------------------------------- */
+
 .container {
   position: relative;
   display: flex;
   align-items: center;
+  height: var(--form-input-height);
 
   /* Lets the trigger shrink and truncate inside the header's flex row. */
   min-width: 0;
-  background-color: var(--surface-secondary);
-  border-radius: var(--radius-md);
+  background-color: var(--glass-fill);
+  border-radius: var(--radius-full);
+  transition: background-color var(--transition-fast);
 }
 
-.settingsButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-button-icon-xs);
-  height: var(--size-button-icon-xs);
-  margin-right: var(--space-1);
-  background: none;
-  border: none;
-  border-radius: var(--radius-sm);
-  color: var(--text-tertiary);
-  cursor: pointer;
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast);
-}
-
-.settingsButton:hover {
-  background-color: var(--surface-tertiary);
-  color: var(--text-primary);
+/* The trigger lights the whole capsule; the gear answers with its own circle. */
+.container:has(.trigger:hover),
+.container:has(.trigger[aria-expanded='true']) {
+  background-color: var(--glass-fill-hover);
 }
 
 .trigger {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
-  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  height: 100%;
+  padding: 0 var(--space-3) 0 var(--space-4);
   background: none;
   border: none;
   font-size: var(--font-size-sm);
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: color var(--transition-fast);
-}
-
-.trigger:hover {
+  font-weight: var(--font-weight-medium);
   color: var(--text-primary);
+  cursor: pointer;
 }
 
-.trigger:focus-visible {
-  outline: var(--outline-width) solid var(--border-focus);
-  outline-offset: var(--outline-offset);
+/* The gear's inset already pads the capsule's right-hand end. */
+.trigger:has(+ .settingsButton) {
+  padding-right: var(--space-2);
 }
 
 .selectedName {
-  font-weight: var(--font-weight-medium);
-  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -64,98 +54,116 @@
 
 .chevron {
   flex-shrink: 0;
-  transition: transform var(--transition-fast);
-  color: var(--text-tertiary);
+  width: var(--size-icon-xs);
+  height: var(--size-icon-xs);
+  background-color: var(--text-secondary);
+  -webkit-mask-image: var(--icon-chevron-down);
+  mask-image: var(--icon-chevron-down);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  transition: rotate var(--transition-normal);
 }
 
-.chevronOpen {
-  transform: rotate(180deg);
+.trigger[aria-expanded='true'] .chevron {
+  rotate: 180deg;
 }
 
-.dropdown {
+.settingsButton {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--size-button-icon-sm);
+  height: var(--size-button-icon-sm);
+  margin-right: var(--space-1);
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.settingsButton:hover {
+  background-color: var(--glass-fill-hover);
+  color: var(--text-primary);
+}
+
+/* ----- Menu ------------------------------------------------------------ */
+
+.menu {
   position: absolute;
   top: 100%;
   left: 0;
-  display: flex;
-  flex-direction: column;
-  margin-top: var(--space-1);
-  min-width: var(--min-width-dropdown);
+  z-index: var(--z-dropdown);
+  margin-top: var(--space-2);
+  min-width: max(100%, var(--min-width-dropdown));
 
-  /* The menu sits a wordmark's width in from the left edge, so on a phone
-     the viewport (minus a gutter) is the real limit, not the design width. */
-  max-width: min(var(--max-width-dropdown), calc(100vw - var(--space-8)));
+  /* The menu starts a wordmark's width in from the left edge, so on a phone
+     the room to its right (`--menu-left` is measured on open) is the real
+     limit, not the design width. */
+  max-width: min(
+    var(--max-width-dropdown),
+    calc(100vw - var(--menu-left, 0px) - var(--space-4))
+  );
   max-height: var(--max-height-dropdown);
   overflow-y: auto;
-  background-color: var(--surface-primary);
-  border: 1px solid var(--border-primary);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-dropdown);
-  padding: var(--space-1);
-  z-index: var(--z-dropdown);
+  overscroll-behavior: contain;
+
+  /* Shape, rows, and entrance come from `.menu-panel` / `.menu-item`
+     (styles/menu.css); surface, rim, and shadow from `.glass-thick`. */
 }
 
-.option {
+/* Two lines: the collection's name over its owners. */
+.itemText {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-  width: 100%;
+  gap: var(--space-0-5);
   min-width: 0;
-  flex-shrink: 0;
-  padding: var(--space-2) var(--space-3);
-  background: none;
-  border: none;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  text-align: left;
-  transition: background-color var(--transition-fast);
 }
 
-.option:hover {
-  background-color: var(--surface-secondary);
-}
-
-.option:focus-visible {
-  outline: var(--outline-width) solid var(--border-focus);
-  outline-offset: calc(-1 * var(--outline-width));
-}
-
-.optionSelected {
-  background-color: var(--surface-secondary);
-}
-
-.optionName {
-  max-width: 100%;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-primary);
-  white-space: nowrap;
+.itemName,
+.itemOwners {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.optionOwners {
+.itemOwners {
   font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
   color: var(--text-tertiary);
 }
 
-.separator {
-  border-top: 1px solid var(--border-primary);
-  margin: var(--space-1) 0;
-}
-
 /* The "New collection" action: a single row with a leading icon. */
-.createOption {
-  flex-direction: row;
-  align-items: center;
+.createItem {
+  justify-content: flex-start;
   gap: var(--space-2);
-  color: var(--text-secondary);
 }
 
-.createOption .optionName {
-  color: inherit;
+.createIcon {
+  flex-shrink: 0;
 }
 
-.createOption:hover {
-  color: var(--text-primary);
+/* Phones: the capsule keeps its 40px height (the header's height is part of
+   the page layout) and each control's hit area grows to 44px around it. */
+@media (max-width: 640px) {
+  .trigger::after,
+  .settingsButton::after {
+    content: '';
+    position: absolute;
+  }
+
+  .trigger::after {
+    inset: calc((var(--form-input-height) - var(--size-touch-target)) / 2) 0;
+  }
+
+  .settingsButton::after {
+    inset: calc((var(--size-button-icon-sm) - var(--size-touch-target)) / 2);
+  }
 }

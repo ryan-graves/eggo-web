@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
+import { ButtonGlass } from '@/components/ButtonGlass';
 import type { LegoSet, SetStatus } from '@/types';
 import styles from './page.module.css';
 
@@ -203,9 +204,10 @@ export default function HomePage(): React.JSX.Element {
           <button
             type="button"
             onClick={handleSignIn}
-            className={styles.cta}
+            className={`btn-primary ${styles.cta}`}
             disabled={!ctaReady}
           >
+            <ButtonGlass />
             <GoogleIcon />
             {ctaReady ? 'Get started with Google' : user ? 'Redirecting…' : 'Loading…'}
           </button>

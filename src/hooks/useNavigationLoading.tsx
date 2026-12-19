@@ -1,7 +1,16 @@
 'use client';
 
-import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  type ReactNode,
+} from 'react';
 import { usePathname } from 'next/navigation';
+import { notifyRouteCommitted } from '@/lib/viewTransitions';
 
 interface NavigationLoadingContextValue {
   /** The href currently being navigated to, or null if idle */
@@ -28,6 +37,13 @@ export function NavigationLoadingProvider({ children }: { children: ReactNode })
       setPendingHref(null);
     }
   }
+
+  // A route transition (lib/viewTransitions) holds the old page until the new
+  // route is in the DOM. Child layout effects run before this one, so by now
+  // the new page has also had its chance to restore its scroll position.
+  useLayoutEffect(() => {
+    notifyRouteCommitted();
+  }, [pathname]);
 
   const startNavigation = useCallback((href: string) => {
     setPendingHref(href);

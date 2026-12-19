@@ -19,13 +19,15 @@
   color: inherit;
   transition:
     border-color var(--transition-fast),
-    box-shadow var(--transition-fast);
+    box-shadow var(--transition-fast),
+    scale var(--transition-fast);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
+/* A press sinks the plate a little; with reduced motion it dims instead. */
 .plate:active {
-  opacity: var(--opacity-active);
+  scale: var(--scale-press);
 }
 
 .plateLoading {
@@ -37,6 +39,22 @@
   .plate:hover {
     border-color: var(--border-secondary);
     box-shadow: var(--shadow-card);
+  }
+
+  /* The set itself comes forward, not the plate. */
+  .plate:hover .imageInner {
+    scale: var(--scale-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate:active {
+    scale: none;
+    opacity: var(--opacity-active);
+  }
+
+  .plate:hover .imageInner {
+    scale: none;
   }
 }
 
@@ -58,21 +76,7 @@
 .imageInner {
   position: absolute;
   inset: var(--space-3);
-}
-
-.image {
-  object-fit: contain;
-}
-
-.placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  color: var(--text-tertiary);
-  font-size: var(--font-size-xs);
-  text-align: center;
+  transition: scale var(--transition-normal);
 }
 
 .imageDot {

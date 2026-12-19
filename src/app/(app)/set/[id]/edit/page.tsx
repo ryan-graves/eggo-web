@@ -1,30 +1,28 @@
 'use client';
 
 import { useState, useEffect, useRef, Suspense } from 'react';
+import { flushSync } from 'react-dom';
 import { useParams } from 'next/navigation';
 import { useNavigation } from '@/hooks/useNavigation';
 import Image from 'next/image';
+import Link from 'next/link';
 import { toast } from 'sonner';
 import { useCollection } from '@/hooks/useCollection';
 import { Header } from '@/components/Header';
+import { STATUS_LABELS, STATUS_ORDER } from '@/components/StatusPicker';
 import { updateSet, deleteSet, refreshSetMetadata, updateCollection } from '@/lib/supabase';
 import type { LegoSet, SetStatus } from '@/types';
 import styles from './page.module.css';
+import { ButtonGlass } from '@/components/ButtonGlass';
+import { usePageTitle } from '@/hooks/usePageTitle';
+import { useSkeletonHandoff } from '@/hooks/useSkeletonHandoff';
 
 /** "Ryan", "Ryan and Alyssa", "Ryan, Alyssa, and Sam" */
 const OWNER_LIST_FORMAT = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
 
-const STATUS_OPTIONS: { value: SetStatus; label: string }[] = [
-  { value: 'unopened', label: 'Unopened' },
-  { value: 'in_progress', label: 'Building' },
-  { value: 'rebuild_in_progress', label: 'Rebuilding' },
-  { value: 'assembled', label: 'Assembled' },
-  { value: 'disassembled', label: 'Disassembled' },
-];
-
 function EditSetContent(): React.JSX.Element {
   const params = useParams();
-  const { navigateBack, router } = useNavigation();
+  const { navigateBack, historyBack } = useNavigation();
   const {
     sets,
     collections,
@@ -36,6 +34,7 @@ function EditSetContent(): React.JSX.Element {
 
   const setId = params.id as string;
   const set = sets.find((s) => s.id === setId);
+  usePageTitle(set ? `Edit ${set.name}` : undefined);
 
   const [currentSet, setCurrentSet] = useState<LegoSet | null>(set ?? null);
   const [name, setName] = useState(set?.name ?? '');
@@ -73,6 +72,8 @@ function EditSetContent(): React.JSX.Element {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const deleteTriggerRef = useRef<HTMLButtonElement>(null);
+  const cancelDeleteRef = useRef<HTMLButtonElement>(null);
 
   // Sync form state when set data first becomes available (e.g. deep-link
   // before the data has loaded). Only runs once to avoid overwriting edits.
@@ -91,6 +92,18 @@ function EditSetContent(): React.JSX.Element {
       setTargetCollectionId(set.collectionId);
     }
   }, [set]);
+
+  // The delete confirmation swaps the footer's buttons in place, so the
+  // button that had focus unmounts. Land on the safe choice when it opens
+  // and back on Delete when it's dismissed.
+  const openDeleteConfirm = (): void => {
+    flushSync(() => setShowDeleteConfirm(true));
+    cancelDeleteRef.current?.focus();
+  };
+  const closeDeleteConfirm = (): void => {
+    flushSync(() => setShowDeleteConfirm(false));
+    deleteTriggerRef.current?.focus();
+  };
 
   const displaySet = currentSet ?? set;
   const imageUrl = displaySet ? (displaySet.customImageUrl || displaySet.imageUrl) : null;
@@ -176,7 +189,7 @@ function EditSetContent(): React.JSX.Element {
         toast.success(`Set moved to ${destination.name}`);
       }
 
-      router.back();
+      historyBack();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update set');
     } finally {
@@ -199,13 +212,23 @@ function EditSetContent(): React.JSX.Element {
   };
 
   const isBusy = isSubmitting || isDeleting || isRefreshing;
+  // Saving forces "has been assembled" on for these statuses, so the checkbox
+  // shows that instead of a state the save would overrule.
+  const statusImpliesAssembled = status === 'assembled' || status === 'disassembled';
 
-  if (isInitializing || isSwitchingCollection) {
+  // A deleted set drops out of `sets` before the navigation away lands; keep
+  // the neutral loading state up instead of flashing "not found".
+  // The loading state dissolves into the page rather than being cut to it.
+  const showLoading = useSkeletonHandoff(isInitializing || isSwitchingCollection || (isDeleting && !set));
+  if (showLoading) {
     return (
       <div className={styles.page}>
         <Header variant="detail" title="Edit Set" backHref={`/set/${setId}`} />
         <main className={styles.main}>
-          <div className={styles.loading}>Loading...</div>
+          <div className="page-loading" role="status">
+            <span className="spinner" aria-hidden="true" />
+            Loading set…
+          </div>
         </main>
       </div>
     );
@@ -216,7 +239,14 @@ function EditSetContent(): React.JSX.Element {
       <div className={styles.page}>
         <Header variant="detail" title="Edit Set" backHref="/home" />
         <main className={styles.main}>
-          <div className={styles.loading}>Set not found</div>
+          <div className={styles.notFound}>
+            <h2>Set Not Found</h2>
+            <p>The set you&apos;re looking for doesn&apos;t exist or has been removed.</p>
+            <Link href="/home" className="btn-default btn-primary">
+              <ButtonGlass />
+              Back to Collection
+            </Link>
+          </div>
         </main>
       </div>
     );
@@ -263,45 +293,53 @@ function EditSetContent(): React.JSX.Element {
                 </span>
               )}
             </div>
-            {isRefreshing ? (
-              <div className={styles.refreshSpinner}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="10" strokeOpacity="0.25" />
-                  <path d="M12 2a10 10 0 0 1 10 10" />
-                </svg>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={handleRefresh}
-                className={styles.refreshButton}
-                disabled={isBusy}
-                aria-label="Refresh data"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <button
+              type="button"
+              onClick={handleRefresh}
+              className={`btn-small btn-icon btn-secondary ${styles.refreshButton}`}
+              disabled={isBusy}
+              aria-busy={isRefreshing}
+              aria-label={isRefreshing ? 'Refreshing data' : 'Refresh data'}
+            >
+              {isRefreshing ? (
+                <span className="spinner spinner-sm" aria-hidden="true" />
+              ) : (
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
                   <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
                   <path d="M21 3v5h-5" />
                 </svg>
-              </button>
-            )}
+              )}
+            </button>
           </div>
 
           {/* Collection (only when there is somewhere else to move the set) */}
           {canMove && (
             <div className="form-field">
               <label htmlFor="collection" className="form-label">Collection</label>
-              <select
-                id="collection"
-                value={targetCollectionId ?? ''}
-                onChange={(e) => setTargetCollectionId(e.target.value)}
-                className="form-select"
-              >
-                {collections.map((collection) => (
-                  <option key={collection.id} value={collection.id}>
-                    {collection.name}
-                  </option>
-                ))}
-              </select>
+              <span className="form-select-wrap">
+                <select
+                  id="collection"
+                  value={targetCollectionId ?? ''}
+                  onChange={(e) => setTargetCollectionId(e.target.value)}
+                  className="form-select"
+                >
+                  {collections.map((collection) => (
+                    <option key={collection.id} value={collection.id}>
+                      {collection.name}
+                    </option>
+                  ))}
+                </select>
+              </span>
               {ownersToAdd.length > 0 && targetCollection && (
                 <p className={styles.fieldHint}>
                   {OWNER_LIST_FORMAT.format(ownersToAdd)} will be added to {targetCollection.name}
@@ -313,16 +351,17 @@ function EditSetContent(): React.JSX.Element {
 
           {/* Status */}
           <div className="form-field">
-            <label className="form-label">Status</label>
-            <div className="form-chip-row">
-              {STATUS_OPTIONS.map((opt) => (
+            <span id="status-label" className="form-label">Status</span>
+            <div className="form-chip-row" role="group" aria-labelledby="status-label">
+              {STATUS_ORDER.map((value) => (
                 <button
-                  key={opt.value}
+                  key={value}
                   type="button"
-                  className={`form-chip${status === opt.value ? ' form-chip-selected' : ''}`}
-                  onClick={() => setStatus(opt.value)}
+                  aria-pressed={status === value}
+                  className={`form-chip${status === value ? ' form-chip-selected' : ''}`}
+                  onClick={() => setStatus(value)}
                 >
-                  {opt.label}
+                  {STATUS_LABELS[value]}
                 </button>
               ))}
             </div>
@@ -331,23 +370,37 @@ function EditSetContent(): React.JSX.Element {
           {/* Owner */}
           {availableOwners.length > 1 && (
             <div className="form-field">
-              <label className="form-label">Owner</label>
-              <div className="form-chip-row">
-                {availableOwners.map((ownerName) => (
-                  <button
-                    key={ownerName}
-                    type="button"
-                    className={`form-chip${selectedOwners.includes(ownerName) ? ' form-chip-selected' : ''}`}
-                    onClick={() => toggleOwner(ownerName)}
-                  >
-                    {selectedOwners.includes(ownerName) && (
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
-                    )}
-                    {ownerName}
-                  </button>
-                ))}
+              <span id="owner-label" className="form-label">Owner</span>
+              <div className="form-chip-row" role="group" aria-labelledby="owner-label">
+                {availableOwners.map((ownerName) => {
+                  const isSelected = selectedOwners.includes(ownerName);
+                  return (
+                    <button
+                      key={ownerName}
+                      type="button"
+                      aria-pressed={isSelected}
+                      className={`form-chip${isSelected ? ' form-chip-selected' : ''}`}
+                      onClick={() => toggleOwner(ownerName)}
+                    >
+                      {isSelected && (
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                      )}
+                      {ownerName}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -374,29 +427,32 @@ function EditSetContent(): React.JSX.Element {
                 type="date"
                 value={dateReceived}
                 onChange={(e) => setDateReceived(e.target.value)}
-                className="form-date-input"
+                className={`form-date-input ${styles.dateInput}`}
+                data-empty={dateReceived === ''}
+                data-placeholder="Select date"
               />
             </div>
-            <div className="form-field">
+            <div className={`form-field ${styles.occasionField}`}>
               <label htmlFor="occasion" className="form-label">Occasion (optional)</label>
               <input
                 id="occasion"
                 type="text"
                 value={occasion}
                 onChange={(e) => setOccasion(e.target.value)}
-                placeholder="Birthday, Christmas..."
+                placeholder="Birthday, Christmas…"
                 className="form-input"
               />
             </div>
           </div>
 
           {/* Has been assembled */}
-          <label className={styles.checkboxLabel}>
+          <label className="form-check-row">
             <input
               type="checkbox"
-              checked={hasBeenAssembled}
+              checked={hasBeenAssembled || statusImpliesAssembled}
               onChange={(e) => setHasBeenAssembled(e.target.checked)}
-              className={styles.checkbox}
+              disabled={statusImpliesAssembled}
+              className="form-check"
             />
             Has been assembled before
           </label>
@@ -410,55 +466,93 @@ function EditSetContent(): React.JSX.Element {
               onChange={(e) => setNotes(e.target.value)}
               className="form-textarea"
               rows={2}
-              placeholder="Optional notes..."
+              placeholder="Optional notes…"
             />
           </div>
 
-          {error && <p className="form-error">{error}</p>}
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
         </form>
       </main>
 
-      {/* Footer actions */}
-      <footer className={styles.footer}>
-        <div className={styles.footerLeft}>
-          {showDeleteConfirm ? (
-            <div className={styles.deleteConfirm}>
-              <span>Delete?</span>
+      {/* Pinned action bar (styles/action-bar.css). Confirming a delete swaps
+          the row in place: same height, same right-aligned pair of buttons,
+          so the bar doesn't change size. */}
+      <footer className={`action-bar glass-regular ${styles.footer}`}>
+        {showDeleteConfirm ? (
+          <div
+            className={styles.deleteConfirm}
+            role="group"
+            aria-labelledby="delete-confirm-prompt"
+          >
+            <span id="delete-confirm-prompt" className={styles.deletePrompt}>
+              Delete this set?
+            </span>
+            <div className={styles.footerRight}>
+              <button
+                ref={cancelDeleteRef}
+                type="button"
+                onClick={closeDeleteConfirm}
+                className="btn-default btn-secondary"
+                disabled={isDeleting}
+              >
+                Cancel
+              </button>
               <button
                 type="button"
                 onClick={handleDelete}
-                className={styles.confirmDeleteButton}
+                className="btn-default btn-danger"
                 disabled={isDeleting}
+                aria-busy={isDeleting}
               >
-                {isDeleting ? '...' : 'Yes'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowDeleteConfirm(false)}
-                className={styles.cancelDeleteButton}
-              >
-                No
+                {/* Both labels share one grid cell so the button is as wide
+                    as the longer one and doesn't grow when the delete starts. */}
+                <span className={styles.swapLabel}>
+                  <span aria-hidden={isDeleting} data-active={!isDeleting}>
+                    Delete
+                  </span>
+                  <span aria-hidden={!isDeleting} data-active={isDeleting}>
+                    Deleting…
+                  </span>
+                </span>
               </button>
             </div>
-          ) : (
+          </div>
+        ) : (
+          <>
             <button
+              ref={deleteTriggerRef}
               type="button"
-              onClick={() => setShowDeleteConfirm(true)}
-              className={styles.deleteButton}
+              onClick={openDeleteConfirm}
+              className={`btn-default btn-ghost ${styles.deleteTrigger}`}
               disabled={isBusy}
             >
               Delete
             </button>
-          )}
-        </div>
-        <div className={styles.footerRight}>
-          <button type="button" onClick={() => router.back()} className="btn-default btn-secondary" disabled={isBusy}>
-            Cancel
-          </button>
-          <button type="submit" form="edit-set-form" className="btn-default btn-primary" disabled={isSubmitting}>
-            {isSubmitting ? 'Saving...' : 'Save'}
-          </button>
-        </div>
+            <div className={styles.footerRight}>
+              <button
+                type="button"
+                onClick={historyBack}
+                className="btn-default btn-secondary"
+                disabled={isBusy}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                form="edit-set-form"
+                className="btn-default btn-primary"
+                disabled={isSubmitting}
+              >
+                <ButtonGlass />
+                {isSubmitting ? 'Saving…' : 'Save'}
+              </button>
+            </div>
+          </>
+        )}
       </footer>
     </div>
   );

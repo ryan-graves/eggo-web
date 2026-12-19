@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, Suspense, useTransition } from 'react';
+import { useState, useEffect, useMemo, Suspense, useSyncExternalStore, useTransition } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -9,10 +9,27 @@ import { useCollection } from '@/hooks/useCollection';
 import { Header } from '@/components/Header';
 import { CreateCollection } from '@/components/CreateCollection';
 import { CollectionSelector } from '@/components/CollectionSelector';
-import { SetCardSkeleton } from '@/components/SetCardSkeleton';
+import { BrowseSkeleton, ToolbarSkeleton } from '@/components/BrowseSkeleton';
+import { ViewToggle, type BrowseView } from '@/components/ViewToggle';
 import { LAST_BROWSE_PATH_KEY, useNavigation } from '@/hooks/useNavigation';
-import { resetScrollPosition, useScrollMemory } from '@/hooks/useScrollMemory';
+import {
+  resetScrollPosition,
+  useSavedScrollPosition,
+  useScrollMemory,
+} from '@/hooks/useScrollMemory';
+import { useSkeletonHandoff } from '@/hooks/useSkeletonHandoff';
+import { navigateWithTransition } from '@/lib/viewTransitions';
+import { parseHomeSkeleton, readStoredHomeSkeleton } from '@/lib/homeSkeletonMemory';
 import styles from './page.module.css';
+import { ButtonGlass } from '@/components/ButtonGlass';
+import { usePageTitle } from '@/hooks/usePageTitle';
+
+/**
+ * How long the view toggle keeps the current view up before falling back to
+ * the other view's skeleton. Past the route transition's own patience
+ * (lib/viewTransitions), so the two never overlap.
+ */
+const SLOW_SWITCH_MS = 400;
 
 interface CollectionLayoutProps {
   children: React.ReactNode;
@@ -26,104 +43,39 @@ function SkeletonHeader(): React.JSX.Element {
   return (
     <Header
       variant="main"
-      leftContent={<div className={`${styles.skeleton} ${styles.skeletonSelector}`} />}
-      rightContent={<div className={`${styles.skeleton} ${styles.skeletonAvatar}`} />}
+      leftContent={<div className={styles.skeletonSelector} />}
+      rightContent={<div className={styles.skeletonAvatar} />}
     />
   );
 }
 
-function SkeletonToolbar(): React.JSX.Element {
-  return (
-    <div className={styles.toolbar}>
-      <div className={`${styles.skeleton} ${styles.skeletonToggle}`} />
-      <div className={`${styles.skeleton} ${styles.skeletonAddButton}`} />
-    </div>
-  );
+function subscribeToNothing(): () => void {
+  return () => {};
 }
 
-function HomeSkeleton(): React.JSX.Element {
-  return (
-    <>
-      <div className={styles.skeletonCustomizeRow}>
-        <div className={`${styles.skeleton} ${styles.skeletonCustomizeButton}`} />
-      </div>
+function CollectionSkeleton({ view }: { view: BrowseView }): React.JSX.Element {
+  // Home as it looked last time, so the skeleton has the page's real shape
+  // before the collection is known. Read as an external store so the server
+  // render and hydration agree (the default layout) before it applies.
+  const storedHome = useSyncExternalStore(subscribeToNothing, readStoredHomeSkeleton, () => null);
+  const rememberedHome = useMemo(() => parseHomeSkeleton(storedHome), [storedHome]);
+  // Where the view was left (a reload, a restored tab): the skeleton stands
+  // in for the page at that position rather than at the top.
+  const scrollTop = useSavedScrollPosition(view === 'all' ? '/all' : '/home');
 
-      {/* Featured section — title, subtitle, and a pair of catalog plates */}
-      <div className={styles.skeletonSection}>
-        <div className={`${styles.skeleton} ${styles.skeletonFeaturedTitle}`} />
-        <div className={`${styles.skeleton} ${styles.skeletonSubtitle}`} />
-        <div className={styles.skeletonFeaturedGrid}>
-          {Array.from({ length: 2 }).map((_, i) => (
-            <div key={i} className={styles.skeletonPlate}>
-              <div className={`${styles.skeleton} ${styles.skeletonPlateImage}`} />
-              <div className={styles.skeletonPlateInfo}>
-                <div className={`${styles.skeleton} ${styles.skeletonPlateName}`} />
-                <div className={`${styles.skeleton} ${styles.skeletonPlateLine}`} />
-                <div className={`${styles.skeleton} ${styles.skeletonPlateLine}`} />
-                <div className={`${styles.skeleton} ${styles.skeletonPlateStatus}`} />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Standard carousel sections — matches the curated default's count */}
-      {Array.from({ length: 3 }).map((_, section) => (
-        <div key={section} className={styles.skeletonSection}>
-          <div className={`${styles.skeleton} ${styles.skeletonSectionTitle}`} />
-          <div className={styles.skeletonCarousel}>
-            {Array.from({ length: 5 }).map((_, i) => (
-              <SetCardSkeleton key={i} compact />
-            ))}
-          </div>
-        </div>
-      ))}
-    </>
-  );
-}
-
-function AllSetsSkeleton(): React.JSX.Element {
-  return (
-    <div className={styles.skeletonAllSetsContainer}>
-      {/* Desktop filters */}
-      <div className={styles.skeletonFilters}>
-        <div className={`${styles.skeleton} ${styles.skeletonSearchInput}`} />
-        <div className={`${styles.skeleton} ${styles.skeletonSelect}`} />
-        <div className={`${styles.skeleton} ${styles.skeletonSelect}`} />
-        <div className={`${styles.skeleton} ${styles.skeletonSelect}`} />
-        <div className={styles.skeletonSortGroup}>
-          <div className={`${styles.skeleton} ${styles.skeletonSelect}`} />
-          <div className={`${styles.skeleton} ${styles.skeletonSortButton}`} />
-        </div>
-      </div>
-
-      {/* Mobile filters */}
-      <div className={styles.skeletonMobileFilters}>
-        <div className={`${styles.skeleton} ${styles.skeletonSearchInput}`} />
-        <div className={`${styles.skeleton} ${styles.skeletonFilterButton}`} />
-      </div>
-
-      <div className={styles.skeletonStats}>
-        <div className={`${styles.skeleton} ${styles.skeletonStatText}`} />
-        <div className={`${styles.skeleton} ${styles.skeletonStatTextLong}`} />
-      </div>
-
-      <div className={styles.skeletonGrid}>
-        {Array.from({ length: 6 }).map((_, i) => (
-          <SetCardSkeleton key={i} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function CollectionSkeleton({ isAllSets = false }: { isAllSets?: boolean }): React.JSX.Element {
   return (
     <div className={styles.page}>
       <SkeletonHeader />
       <main className={`${styles.main} content-column`}>
-        <SkeletonToolbar />
-        {isAllSets ? <AllSetsSkeleton /> : <HomeSkeleton />}
+        <div className={styles.toolbar}>
+          <ToolbarSkeleton showAddButton />
+        </div>
+        <BrowseSkeleton
+          view={view}
+          sections={rememberedHome}
+          showCustomize
+          scrollTop={scrollTop}
+        />
       </main>
     </div>
   );
@@ -132,7 +84,7 @@ function CollectionSkeleton({ isAllSets = false }: { isAllSets?: boolean }): Rea
 function SuspenseFallback(): React.JSX.Element {
   // Check path directly since we can't use hooks in fallback
   const isAllSets = typeof window !== 'undefined' && window.location.pathname === '/all';
-  return <CollectionSkeleton isAllSets={isAllSets} />;
+  return <CollectionSkeleton view={isAllSets ? 'all' : 'home'} />;
 }
 
 function CollectionError(): React.JSX.Element {
@@ -147,6 +99,7 @@ function CollectionError(): React.JSX.Element {
         onClick={() => window.location.reload()}
         className="btn-default btn-primary"
       >
+        <ButtonGlass />
         Try again
       </button>
     </div>
@@ -160,8 +113,9 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
   const { navigateTo } = useNavigation();
   const { user } = useAuth();
   const { collections, activeCollection, setActiveCollection, sets, isInitializing, collectionsError, collectionsEverLoaded, setsError } = useCollection();
+  usePageTitle(activeCollection?.name);
   const [isPending, startTransition] = useTransition();
-  const [pendingView, setPendingView] = useState<'home' | 'all' | null>(null);
+  const [pendingView, setPendingView] = useState<BrowseView | null>(null);
 
   const actualIsAllSets = pathname === '/all';
   // Use pending view during transition, fall back to actual path
@@ -177,25 +131,45 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
     );
   }, [pathname, searchParams]);
 
+  // The skeleton dissolves into the page rather than being cut to it.
+  const showSkeleton = useSkeletonHandoff(isInitializing);
+
+  // The view toggle dissolves one view into the other. A view that isn't
+  // ready by the time that transition gives up gets its skeleton instead.
+  const [slowView, setSlowView] = useState<BrowseView | null>(null);
+  useEffect(() => {
+    if (!isPending || pendingView === null) return;
+    const timer = window.setTimeout(() => setSlowView(pendingView), SLOW_SWITCH_MS);
+    return () => window.clearTimeout(timer);
+  }, [isPending, pendingView]);
+  const showSwitchSkeleton = useSkeletonHandoff(
+    isPending && pendingView !== null && slowView === pendingView
+  );
+
   // Restore scroll when returning to a browse view (e.g. back from a set
   // detail page). Saving pauses during the view toggle's transition, whose
   // skeleton shrinks the page and would record a clamped position.
-  useScrollMemory(pathname, { paused: isPending, ready: !isInitializing });
+  useScrollMemory(pathname, { paused: isPending, ready: !showSkeleton });
 
-  // Prefetch sibling routes for instant navigation
+  // Prefetch the routes reachable from here, for instant navigation: a route
+  // transition only plays for a route that is ready within a few frames.
   useEffect(() => {
     router.prefetch('/home');
     router.prefetch('/all');
     router.prefetch('/settings');
+    router.prefetch('/add-set');
+    router.prefetch('/collection-settings');
   }, [router]);
 
-  // Prefetch all set detail routes and preload images for instant navigation
+  // Prefetch all set detail routes and preload images for instant navigation.
+  // `kind: 'full'` because the route is rendered per request: the default
+  // prefetch stops at its shell and the click would still wait on the server.
   useEffect(() => {
     if (sets.length === 0) return;
 
     const prefetchSets = () => {
       for (const set of sets) {
-        router.prefetch(`/set/${set.id}`);
+        router.prefetch(`/set/${set.id}`, { kind: 'full' });
 
         // Preload the set image into the browser cache
         const imageUrl = set.customImageUrl || set.imageUrl;
@@ -215,19 +189,27 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
     return () => clearTimeout(id);
   }, [sets, router]);
 
-  const handleViewChange = (view: 'home' | 'all') => {
+  const handleViewChange = (view: BrowseView) => {
     const targetPath = view === 'all' ? '/all' : '/home';
     if (pathname === targetPath) return;
 
     // Track pending view for immediate visual feedback
     setPendingView(view);
+    setSlowView(null);
     // The toggle lands at the top by design; a later return should too.
     resetScrollPosition(targetPath);
 
-    // Navigate in a transition so it doesn't block the UI
-    startTransition(() => {
-      router.push(targetPath);
-    });
+    // A React transition keeps the current view up until the other is ready,
+    // and the view transition dissolves between the two.
+    navigateWithTransition(
+      'switch',
+      () => {
+        startTransition(() => {
+          router.push(targetPath);
+        });
+      },
+      targetPath
+    );
   };
 
   const openAddForm = () => {
@@ -235,7 +217,17 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
   };
 
   const avatarLink = user?.user_metadata?.avatar_url ? (
-    <Link href="/settings" className={styles.avatarLink}>
+    <Link
+      href="/settings"
+      className={styles.avatarLink}
+      onClick={(event) => {
+        // Plain clicks go through navigateTo for the route transition; a
+        // modified click (new tab, new window) is left to the link.
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        navigateTo('/settings');
+      }}
+    >
       <Image
         src={user.user_metadata?.avatar_url}
         alt=""
@@ -247,8 +239,8 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
     </Link>
   ) : null;
 
-  if (isInitializing) {
-    return <CollectionSkeleton isAllSets={pathname === '/all'} />;
+  if (showSkeleton) {
+    return <CollectionSkeleton view={pathname === '/all' ? 'all' : 'home'} />;
   }
 
   // A collections load that has never succeeded leaves nothing to work with —
@@ -274,7 +266,7 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
   }
 
   return (
-    <div className={`${styles.page} ${styles.content}`}>
+    <div className={styles.page}>
       <Header
         variant="main"
         leftContent={
@@ -291,45 +283,38 @@ function CollectionLayoutContent({ children }: CollectionLayoutProps): React.JSX
 
       <main className={`${styles.main} content-column`}>
         <div className={styles.toolbar}>
-          <div className={styles.viewToggle}>
-            <button
-              type="button"
-              onClick={() => handleViewChange('home')}
-              className={`${styles.viewToggleButton} ${!isAllSetsView ? styles.active : ''}`}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                <polyline points="9 22 9 12 15 12 15 22" />
-              </svg>
-              Home
-            </button>
-            <button
-              type="button"
-              onClick={() => handleViewChange('all')}
-              className={`${styles.viewToggleButton} ${isAllSetsView ? styles.active : ''}`}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="3" width="7" height="7" />
-                <rect x="14" y="3" width="7" height="7" />
-                <rect x="14" y="14" width="7" height="7" />
-                <rect x="3" y="14" width="7" height="7" />
-              </svg>
-              All Sets
-            </button>
-          </div>
+          <ViewToggle value={isAllSetsView ? 'all' : 'home'} onChange={handleViewChange} />
           <button
             type="button"
             onClick={openAddForm}
-            className={styles.addButton}
+            className={`btn-default btn-primary ${styles.addButton}`}
           >
-            + Add Set
+            <ButtonGlass />
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Add Set
           </button>
         </div>
 
         {setsError ? (
           <CollectionError />
-        ) : isPending ? (
-          isAllSetsView ? <AllSetsSkeleton /> : <HomeSkeleton />
+        ) : showSwitchSkeleton ? (
+          <BrowseSkeleton
+            view={isAllSetsView ? 'all' : 'home'}
+            sections={activeCollection?.homeSections}
+            showCustomize
+          />
         ) : (
           children
         )}

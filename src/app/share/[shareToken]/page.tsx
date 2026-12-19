@@ -1,22 +1,37 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useParams, usePathname } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { PublicCollectionProvider, usePublicCollection } from '@/hooks/usePublicCollection';
-import { useScrollMemory } from '@/hooks/useScrollMemory';
+import { usePublicCollection } from '@/hooks/usePublicCollection';
+import {
+  resetScrollPosition,
+  useSavedScrollPosition,
+  useScrollMemory,
+} from '@/hooks/useScrollMemory';
+import { useSkeletonHandoff } from '@/hooks/useSkeletonHandoff';
+import { dissolveInPlace } from '@/lib/viewTransitions';
 import { SetList } from '@/components/SetList';
 import { CollectionHome } from '@/components/CollectionHome';
+import { BrowseSkeleton, ToolbarSkeleton } from '@/components/BrowseSkeleton';
 import { PublicBanner } from '@/components/PublicBanner';
 import { Header } from '@/components/Header';
+import { ViewToggle, type BrowseView } from '@/components/ViewToggle';
 import styles from './page.module.css';
-
-type PublicView = 'home' | 'all';
+import { ButtonGlass } from '@/components/ButtonGlass';
 
 /** SessionStorage key prefix for the public page's remembered view, per share token. */
 const PUBLIC_VIEW_PREFIX = 'eggo_share_view:';
 
-function readRememberedView(shareToken: string): PublicView {
+/**
+ * SessionStorage key prefix for whether a share has a Home view, per share
+ * token. Only the loading skeleton reads it: the collection (and with it the
+ * setting) is refetched on every visit, including each return from a set.
+ */
+const PUBLIC_HAS_HOME_PREFIX = 'eggo_share_has_home:';
+
+function readRememberedView(shareToken: string): BrowseView {
   try {
     return sessionStorage.getItem(`${PUBLIC_VIEW_PREFIX}${shareToken}`) === 'all' ? 'all' : 'home';
   } catch {
@@ -24,12 +39,24 @@ function readRememberedView(shareToken: string): PublicView {
   }
 }
 
+function readRememberedHasHome(shareToken: string): boolean {
+  try {
+    return sessionStorage.getItem(`${PUBLIC_HAS_HOME_PREFIX}${shareToken}`) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function subscribeToNothing(): () => void {
+  return () => {};
+}
+
 function PublicCollectionContent(): React.JSX.Element {
   const { collection, sets, isLoading, error, shareToken } = usePublicCollection();
   const pathname = usePathname();
   // The view is remembered per tab so coming back from a set (this page
   // remounts) lands on the same view, with its own scroll position.
-  const [activeView, setActiveView] = useState<PublicView>(() => readRememberedView(shareToken));
+  const [activeView, setActiveView] = useState<BrowseView>(() => readRememberedView(shareToken));
   useEffect(() => {
     try {
       sessionStorage.setItem(`${PUBLIC_VIEW_PREFIX}${shareToken}`, activeView);
@@ -38,29 +65,84 @@ function PublicCollectionContent(): React.JSX.Element {
     }
   }, [shareToken, activeView]);
 
-  const showHomeView = collection?.publicViewSettings?.showHomeView ?? false;
-  const currentView: PublicView = showHomeView && activeView === 'home' ? 'home' : 'all';
+  // A home section's "View All" opens All Sets on that section's query. Both
+  // views share this URL, so the query is handed to SetList rather than put
+  // in a link. The toggle clears it: All Sets opened from there starts
+  // unfiltered, as it always has.
+  const [allSetsQuery, setAllSetsQuery] = useState<string | undefined>(undefined);
+  const mainRef = useRef<HTMLElement>(null);
+  // Both views live at this URL, so a switch is a state change. It dissolves
+  // one view into the other, as the app's toggle does between its two routes:
+  // the change is applied synchronously so the transition can picture it.
+  const handleViewChange = (view: BrowseView): void => {
+    const change = (): void => {
+      flushSync(() => {
+        setAllSetsQuery(undefined);
+        setActiveView(view);
+      });
+    };
+    if (!dissolveInPlace(change, 'switch')) change();
+  };
+  const handleViewAll = useCallback(
+    (query: string): void => {
+      // The list starts at its top, now and on a later return from a set.
+      resetScrollPosition(`${pathname}:all`);
+      const change = (): void => {
+        flushSync(() => {
+          setAllSetsQuery(query);
+          setActiveView('all');
+        });
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        // The button that was pressed leaves with the Home view; keep keyboard
+        // and screen-reader focus on the content that replaced it.
+        mainRef.current?.focus({ preventScroll: true });
+      };
+      if (!dissolveInPlace(change, 'switch')) change();
+    },
+    [pathname]
+  );
+
+  // Until the collection arrives, the skeleton goes by what this tab last saw
+  // for the share. Read as an external store so the server render and
+  // hydration agree (no Home view) before the remembered value applies.
+  const rememberedHasHome = useSyncExternalStore(
+    subscribeToNothing,
+    () => readRememberedHasHome(shareToken),
+    () => false
+  );
+  const showHomeView = collection
+    ? (collection.publicViewSettings?.showHomeView ?? false)
+    : rememberedHasHome;
+  useEffect(() => {
+    if (!collection) return;
+    try {
+      sessionStorage.setItem(`${PUBLIC_HAS_HOME_PREFIX}${shareToken}`, String(showHomeView));
+    } catch {
+      // Storage unavailable: the next skeleton assumes no Home view.
+    }
+  }, [shareToken, collection, showHomeView]);
+
+  const currentView: BrowseView = showHomeView && activeView === 'home' ? 'home' : 'all';
+  // The skeleton dissolves into the sets rather than being cut to them.
+  const showSkeleton = useSkeletonHandoff(isLoading);
+  const scrollKey = `${pathname}:${currentView}`;
+  // Saving pauses while the skeleton is up; the skeleton itself opens where
+  // the view was left, so the sets replace it in place.
   useScrollMemory(pathname, {
-    paused: false,
-    ready: !isLoading && !!collection,
-    key: `${pathname}:${currentView}`,
+    paused: showSkeleton,
+    ready: !showSkeleton && !!collection,
+    key: scrollKey,
   });
+  const savedScrollTop = useSavedScrollPosition(scrollKey);
 
-  if (isLoading) {
-    return (
-      <div className={styles.page}>
-        <div className={styles.loading}>Loading collection...</div>
-      </div>
-    );
-  }
-
-  if (error || !collection) {
+  if (!isLoading && (error || !collection)) {
     return (
       <div className={styles.page}>
         <div className={styles.error}>
           <h1>Collection Not Found</h1>
           <p>{error || 'This collection is not available or is no longer public.'}</p>
           <Link href="/" className="btn-default btn-primary">
+            <ButtonGlass />
             Start Your Own Collection
           </Link>
         </div>
@@ -68,65 +150,60 @@ function PublicCollectionContent(): React.JSX.Element {
     );
   }
 
-  const viewSettings = collection.publicViewSettings;
+  const viewSettings = collection?.publicViewSettings;
   const hideStatus = viewSettings ? !(viewSettings.showStatus ?? true) : false;
   const linkPrefix = `/share/${shareToken}/set`;
 
+  // The same shell while loading and once loaded: the header and toolbar are
+  // real as soon as the collection is known (it arrives before its sets), and
+  // the sets' place is held by the shared browse skeleton.
   return (
     <div className={styles.page}>
       <Header
         variant="main"
         leftContent={
           <div className={styles.collectionPill}>
-            <span className={styles.collectionName}>{collection.name}</span>
+            {collection ? (
+              <span className={styles.collectionName}>{collection.name}</span>
+            ) : (
+              <span className={`${styles.collectionName} ${styles.collectionNamePending}`} />
+            )}
           </div>
         }
         rightContent={
           <Link href="/" className="btn-default btn-primary">
+            <ButtonGlass />
             Sign Up
           </Link>
         }
       />
 
-      <main className={`${styles.main} content-column`}>
+      <main ref={mainRef} tabIndex={-1} className={`${styles.main} content-column`}>
         {showHomeView && (
           <div className={styles.toolbar}>
-            <div className={styles.viewToggle}>
-              <button
-                type="button"
-                onClick={() => setActiveView('home')}
-                className={`${styles.viewToggleButton} ${activeView === 'home' ? styles.active : ''}`}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                  <polyline points="9 22 9 12 15 12 15 22" />
-                </svg>
-                Home
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveView('all')}
-                className={`${styles.viewToggleButton} ${activeView === 'all' ? styles.active : ''}`}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="3" width="7" height="7" />
-                  <rect x="14" y="3" width="7" height="7" />
-                  <rect x="14" y="14" width="7" height="7" />
-                  <rect x="3" y="14" width="7" height="7" />
-                </svg>
-                All Sets
-              </button>
-            </div>
+            {collection ? (
+              <ViewToggle value={activeView} onChange={handleViewChange} />
+            ) : (
+              <ToolbarSkeleton />
+            )}
           </div>
         )}
 
-        {currentView === 'home' ? (
+        {showSkeleton || !collection ? (
+          <BrowseSkeleton
+            view={currentView}
+            sections={collection?.homeSections}
+            hideStatus={hideStatus}
+            scrollTop={savedScrollTop}
+          />
+        ) : currentView === 'home' ? (
           <CollectionHome
             sets={sets}
             sections={collection.homeSections}
             readOnly
             linkPrefix={linkPrefix}
             hideStatus={hideStatus}
+            onViewAll={handleViewAll}
           />
         ) : (
           <SetList
@@ -135,6 +212,7 @@ function PublicCollectionContent(): React.JSX.Element {
             linkPrefix={linkPrefix}
             viewSettings={viewSettings}
             emptyMessage="This collection is empty."
+            initialQuery={allSetsQuery}
           />
         )}
       </main>
@@ -145,12 +223,5 @@ function PublicCollectionContent(): React.JSX.Element {
 }
 
 export default function PublicCollectionPage(): React.JSX.Element {
-  const params = useParams();
-  const shareToken = params.shareToken as string;
-
-  return (
-    <PublicCollectionProvider shareToken={shareToken}>
-      <PublicCollectionContent />
-    </PublicCollectionProvider>
-  );
+  return <PublicCollectionContent />;
 }

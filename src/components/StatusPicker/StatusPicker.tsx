@@ -63,16 +63,19 @@ export function StatusPicker({
   const badgeRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // Focus the active row on open; return focus to the badge on close.
+  // Focus the active row on open; return focus to the badge on close, unless
+  // the menu closed because focus had already moved on (Tab).
   // wasOpenRef means we skip the initial mount so we don't grab focus.
   const wasOpenRef = useRef(false);
+  const keepFocusRef = useRef(false);
   useEffect(() => {
     if (isOpen && !wasOpenRef.current) {
       const active = panelRef.current?.querySelector<HTMLButtonElement>('[data-active="true"]');
       active?.focus();
-    } else if (!isOpen && wasOpenRef.current) {
+    } else if (!isOpen && wasOpenRef.current && !keepFocusRef.current) {
       badgeRef.current?.focus();
     }
+    keepFocusRef.current = false;
     wasOpenRef.current = isOpen;
   }, [isOpen]);
 
@@ -96,6 +99,18 @@ export function StatusPicker({
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [isOpen]);
+
+  // Close when focus leaves the control for another element. A blur with no
+  // destination is ignored: Safari and Firefox on macOS take focus off a
+  // button as it is pressed, which would close the menu under a click on one
+  // of its own rows.
+  const onBlur = (e: React.FocusEvent<HTMLDivElement>): void => {
+    if (!isOpen) return;
+    const next = e.relatedTarget;
+    if (!(next instanceof Node) || rootRef.current?.contains(next)) return;
+    keepFocusRef.current = true;
+    setIsOpen(false);
+  };
 
   const pick = (next: SetStatus) => {
     setIsOpen(false);
@@ -127,15 +142,17 @@ export function StatusPicker({
     rows[nextIdx].focus();
   };
 
-  const badgeSizeClass = size === 'sm' ? 'status-badge-sm' : 'status-badge';
+  const badgeSizeClass =
+    size === 'sm' ? `status-badge-sm ${styles.badgeSm}` : `status-badge ${styles.badgeDefault}`;
   const subjectSuffix = subject ? ` for ${subject}` : '';
 
   return (
-    <div ref={rootRef} className={styles.root}>
+    <div ref={rootRef} className={styles.root} onBlur={onBlur}>
       <button
         ref={badgeRef}
         type="button"
         className={`${styles.badge} ${badgeSizeClass} status-${value}`}
+        data-status={value}
         aria-expanded={isOpen}
         aria-disabled={busy}
         disabled={disabled}
@@ -150,28 +167,13 @@ export function StatusPicker({
         }}
       >
         {STATUS_LABELS[value]}
-        <svg
-          className={styles.badgeCaret}
-          width="10"
-          height="10"
-          viewBox="0 0 10 10"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M2 4l3 3 3-3"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <span className={styles.chevron} aria-hidden="true" />
       </button>
 
       {isOpen && (
         <div
           ref={panelRef}
-          className={styles.panel}
+          className={`${styles.panel} menu-panel glass-thick`}
           role="radiogroup"
           aria-label={`Set status${subjectSuffix}`}
           onKeyDown={onPanelKeyDown}
@@ -184,28 +186,15 @@ export function StatusPicker({
                 type="button"
                 role="radio"
                 aria-checked={isActive}
-                tabIndex={isActive ? 0 : -1}
+                // Rows are reached with the arrow keys; Tab moves on past the
+                // control, which closes the menu.
+                tabIndex={-1}
                 data-active={isActive || undefined}
-                className={`${styles.item} ${isActive ? styles.itemActive : ''}`}
+                className="menu-item"
                 onClick={() => pick(option)}
               >
-                <span className={styles.itemLabel}>{STATUS_LABELS[option]}</span>
-                {isActive && (
-                  <svg
-                    className={styles.itemCheck}
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                )}
+                <span className="menu-item-label">{STATUS_LABELS[option]}</span>
+                {isActive && <span className="menu-check" aria-hidden="true" />}
               </button>
             );
           })}

@@ -13,22 +13,12 @@
 
 .main {
   flex: 1;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
 }
 
 .container {
   max-width: var(--max-width-form);
   margin: 0 auto;
   padding: 0 var(--space-4) var(--space-4);
-}
-
-.loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-8);
-  color: var(--text-secondary);
 }
 
 /* Step Content */
@@ -57,19 +47,6 @@
   }
 }
 
-/* Footer */
-.footer {
-  display: flex;
-  gap: var(--space-3);
-  justify-content: flex-end;
-  max-width: var(--max-width-form);
-  margin: 0 auto;
-  width: 100%;
-  padding: var(--space-3) var(--space-4);
-  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
-  flex-shrink: 0;
-}
-
 /* Lookup */
 .lookupSection {
   display: flex;
@@ -87,9 +64,26 @@
   flex: 1;
 }
 
-.lookupError {
-  font-size: var(--font-size-sm);
-  color: var(--status-error);
+/* The label holds the button's width; while a lookup runs it fades out in
+   place and the spinner is centered over it. Opacity rather than
+   `visibility` so the button keeps its accessible name. */
+.lookupButton {
+  position: relative;
+}
+
+.lookupButton[aria-busy='true'] .lookupButtonLabel {
+  opacity: 0;
+}
+
+/* Inverse tones: the shared spinner is drawn for the page, and this one sits
+   on the primary fill. */
+.lookupButton .lookupButtonSpinner {
+  --spinner-color: var(--text-inverse);
+  --spinner-track: var(--interactive-primary-hover);
+
+  position: absolute;
+  inset: 0;
+  margin: auto;
 }
 
 /* Duplicate warning */
@@ -191,10 +185,26 @@
   aspect-ratio: 1 / 1;
 }
 
+/* Set number over the name, as on the details step and the set page. */
+.detailTitle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* One treatment for the set number on both steps: the quiet eyebrow the set
+   detail page uses. */
+.setNumber {
+  font-size: var(--font-size-xs);
+  color: var(--text-tertiary);
+  letter-spacing: var(--letter-spacing-wider);
+}
+
 /* Parent-scoped so the size holds against the mono theme's h2 rule */
 .detailPreview .detailName {
   font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-semibold);
   color: var(--text-primary);
   line-height: var(--line-height-tight);
   letter-spacing: var(--letter-spacing-tight);
@@ -262,17 +272,10 @@
   gap: var(--space-1);
 }
 
-.compactSetNumber {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  color: var(--interactive-primary);
-  letter-spacing: var(--letter-spacing-wider);
-}
-
 /* Parent-scoped so the size holds against the mono theme's h2 rule */
 .compactInfo .compactName {
   font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-semibold);
   color: var(--text-primary);
   line-height: var(--line-height-tight);
   letter-spacing: var(--letter-spacing-tight);
@@ -317,24 +320,21 @@
   transition: transform var(--transition-progress);
 }
 
-.progressDone {
-  background-color: var(--status-success);
-}
-
 .progressError {
   background-color: var(--status-error);
 }
 
+/* Progress is neutral: the bar is the primary tone from start to finish and
+   the label stays secondary text. Only a failure takes a status color. The
+   label keeps one line of height while it is still empty. */
 .progressLabel {
   display: flex;
   align-items: center;
   gap: var(--space-1);
+  min-height: calc(var(--font-size-xs) * var(--line-height-normal));
   font-size: var(--font-size-xs);
-  color: var(--text-tertiary);
-}
-
-.progressLabelDone {
-  color: var(--status-success);
+  line-height: var(--line-height-normal);
+  color: var(--text-secondary);
 }
 
 .progressLabelError {
@@ -346,6 +346,25 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+
+/* The occasion field takes the rest of the row beside the date. */
+.occasionField {
+  flex: 1;
+  min-width: 0;
+}
+
+/* iOS draws an empty date field as a blank box. Show a hint there instead;
+   other browsers already print their own date pattern. */
+@supports (-webkit-touch-callout: none) {
+  .dateInput {
+    min-width: var(--min-width-select);
+  }
+
+  .dateInput[data-empty='true']::before {
+    content: attr(data-placeholder);
+    color: var(--text-tertiary);
+  }
 }
 
 /* Mobile */
@@ -370,5 +389,11 @@
   .compactImageWrapper {
     width: var(--size-image-xs);
     height: var(--size-image-xs);
+  }
+
+  /* Match the field to the 44px button beside it. */
+  /* stylelint-disable-next-line selector-class-pattern -- shared kebab-case class via :global */
+  .lookupRow :global(.form-input) {
+    height: var(--size-touch-target);
   }
 }

@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useCallback } from 'react';
+import { navigateBehindSweep, navigateWithTransition } from '@/lib/viewTransitions';
 
 /** SessionStorage key for tracking the last browse path */
 export const LAST_BROWSE_PATH_KEY = 'eggo_last_browse_path';
@@ -15,7 +16,8 @@ export const ALL_SETS_QUERY_KEY = 'eggo_all_sets_query';
 /**
  * Hook providing navigation helpers with scroll position tracking.
  * Saves scroll position on forward navigation so browse views can
- * restore it when the user returns.
+ * restore it when the user returns. Every navigation made here runs inside a
+ * route transition (lib/viewTransitions).
  */
 export function useNavigation() {
   const router = useRouter();
@@ -26,7 +28,7 @@ export function useNavigation() {
         `${SCROLL_POSITION_PREFIX}${window.location.pathname}`,
         String(window.scrollY)
       );
-      router.push(href);
+      navigateWithTransition('forward', () => router.push(href), href);
     },
     [router]
   );
@@ -40,21 +42,34 @@ export function useNavigation() {
       const lastBrowsePath =
         typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(LAST_BROWSE_PATH_KEY) : null;
 
-      if (lastBrowsePath) {
-        router.push(lastBrowsePath);
-        return;
-      }
-
-      if (fallbackHref) {
-        router.push(fallbackHref);
+      const target = lastBrowsePath ?? fallbackHref;
+      if (target) {
+        navigateWithTransition('back', () => router.push(target), target);
       } else {
-        router.back();
+        navigateWithTransition('back', () => router.back());
       }
     },
     [router]
   );
 
-  return { navigateTo, navigateBack, router };
+  /** Step back one history entry, e.g. closing a form opened over a page. */
+  const historyBack = useCallback(() => {
+    navigateWithTransition('back', () => router.back());
+  }, [router]);
+
+  /**
+   * Step back one history entry behind a sweep that opens from `origin`, the
+   * control that finished the form's job (Add Set). Where no sweep can play
+   * it is `historyBack`.
+   */
+  const historyBackBehindSweep = useCallback(
+    (origin: Element | null) => {
+      navigateBehindSweep(origin, 'back', () => router.back());
+    },
+    [router]
+  );
+
+  return { navigateTo, navigateBack, historyBack, historyBackBehindSweep, router };
 }
 
 /**

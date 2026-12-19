@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo, useCallback, Suspense } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { toast } from 'sonner';
 import { useNavigation } from '@/hooks/useNavigation';
 import { useAuth } from '@/hooks/useAuth';
@@ -28,6 +29,9 @@ import {
 } from '@/lib/import';
 import type { BricksetLinkStatus } from '@/types';
 import styles from './page.module.css';
+import { ButtonGlass } from '@/components/ButtonGlass';
+import { usePageTitle } from '@/hooks/usePageTitle';
+import { useSkeletonHandoff } from '@/hooks/useSkeletonHandoff';
 
 type Step = 'connect' | 'review' | 'importing' | 'done';
 
@@ -63,15 +67,19 @@ function pluralize(count: number, singular: string, plural = `${singular}s`): st
   return `${count.toLocaleString()} ${count === 1 ? singular : plural}`;
 }
 
-function CheckIcon(): React.JSX.Element {
+interface CheckIconProps {
+  size: number;
+}
+
+function CheckIcon({ size }: CheckIconProps): React.JSX.Element {
   return (
     <svg
-      width="12"
-      height="12"
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="3"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -117,7 +125,7 @@ function OwnerChips({
             className={`form-chip ${isSelected ? `form-chip-selected ${styles.chipSelected}` : ''} ${size === 'sm' ? styles.chipSm : ''}`}
             onClick={() => onToggle(owner)}
           >
-            {isSelected && <CheckIcon />}
+            {isSelected && <CheckIcon size={12} />}
             {owner}
           </button>
         );
@@ -130,6 +138,7 @@ function ImportBricksetContent(): React.JSX.Element {
   const { navigateTo, navigateBack } = useNavigation();
   const { user } = useAuth();
   const { activeCollection, isInitializing } = useCollection();
+  usePageTitle('Import from Brickset');
 
   const collectionId = activeCollection?.id ?? '';
   const collectionName = activeCollection?.name ?? '';
@@ -376,12 +385,17 @@ function ImportBricksetContent(): React.JSX.Element {
     navigateBack(SETTINGS_PATH);
   };
 
-  if (isInitializing) {
+  // The loading state dissolves into the page rather than being cut to it.
+  const showLoading = useSkeletonHandoff(isInitializing);
+  if (showLoading) {
     return (
       <div className={styles.page}>
         <Header variant="detail" title="Import from Brickset" backHref={SETTINGS_PATH} />
         <main className={styles.main}>
-          <div className={styles.loading}>Loading…</div>
+          <div className="page-loading" role="status">
+            <span className="spinner" aria-hidden="true" />
+            Loading…
+          </div>
         </main>
       </div>
     );
@@ -392,7 +406,12 @@ function ImportBricksetContent(): React.JSX.Element {
       <div className={styles.page}>
         <Header variant="detail" title="Import from Brickset" backHref={SETTINGS_PATH} />
         <main className={styles.main}>
-          <div className={styles.loading}>No collection selected</div>
+          <div className="page-loading">
+            <p>No collection selected</p>
+            <Link href="/home" className="btn-default btn-secondary">
+              Go to Home
+            </Link>
+          </div>
         </main>
       </div>
     );
@@ -465,7 +484,7 @@ function ImportBricksetContent(): React.JSX.Element {
                 </section>
               ) : (
                 <form id="brickset-connect-form" className={styles.card} onSubmit={handleFetch}>
-                  <div className={styles.fields}>
+                  <div className="form-fields">
                     <div className="form-field">
                       <label htmlFor="brickset-username" className="form-label">
                         Brickset username
@@ -506,10 +525,10 @@ function ImportBricksetContent(): React.JSX.Element {
                     </div>
                   </div>
                   {linkStatus?.available && (
-                    <label className={styles.rememberRow}>
+                    <label className={`form-check-row ${styles.rememberRow}`}>
                       <input
                         type="checkbox"
-                        className={styles.checkbox}
+                        className="form-check"
                         checked={remember}
                         onChange={(e) => setRemember(e.target.checked)}
                         disabled={isFetching}
@@ -587,14 +606,13 @@ function ImportBricksetContent(): React.JSX.Element {
                       </p>
                     </div>
                     <div className={styles.bulkTable}>
-                      <input
-                        id="bulk-status"
-                        type="checkbox"
-                        className={styles.checkbox}
-                        checked={sameForAll.status}
-                        onChange={() => toggleSameForAll('status')}
-                      />
-                      <label htmlFor="bulk-status" className={styles.bulkLabel}>
+                      <label className={`form-check-row ${styles.bulkLabel}`}>
+                        <input
+                          type="checkbox"
+                          className="form-check"
+                          checked={sameForAll.status}
+                          onChange={() => toggleSameForAll('status')}
+                        />
                         Status
                       </label>
                       <div className={styles.bulkControl}>
@@ -609,14 +627,13 @@ function ImportBricksetContent(): React.JSX.Element {
 
                       {showOwnerControls && (
                         <>
-                          <input
-                            id="bulk-owners"
-                            type="checkbox"
-                            className={styles.checkbox}
-                            checked={sameForAll.owners}
-                            onChange={() => toggleSameForAll('owners')}
-                          />
-                          <label htmlFor="bulk-owners" className={styles.bulkLabel}>
+                          <label className={`form-check-row ${styles.bulkLabel}`}>
+                            <input
+                              type="checkbox"
+                              className="form-check"
+                              checked={sameForAll.owners}
+                              onChange={() => toggleSameForAll('owners')}
+                            />
                             Owner
                           </label>
                           <div className={styles.bulkControl}>
@@ -632,14 +649,13 @@ function ImportBricksetContent(): React.JSX.Element {
                         </>
                       )}
 
-                      <input
-                        id="bulk-date"
-                        type="checkbox"
-                        className={styles.checkbox}
-                        checked={sameForAll.dateReceived}
-                        onChange={() => toggleSameForAll('dateReceived')}
-                      />
-                      <label htmlFor="bulk-date" className={styles.bulkLabel}>
+                      <label className={`form-check-row ${styles.bulkLabel}`}>
+                        <input
+                          type="checkbox"
+                          className="form-check"
+                          checked={sameForAll.dateReceived}
+                          onChange={() => toggleSameForAll('dateReceived')}
+                        />
                         Date received
                       </label>
                       <div className={styles.bulkControl}>
@@ -708,17 +724,17 @@ function ImportBricksetContent(): React.JSX.Element {
                             key={set.sourceId}
                             className={`${styles.row} ${selected ? styles.rowSelected : ''}`}
                           >
-                            <div className={styles.rowMain}>
+                            <label htmlFor={inputId} className={styles.rowMain}>
                               <input
                                 id={inputId}
                                 type="checkbox"
-                                className={styles.checkbox}
+                                className="form-check"
                                 checked={selected}
                                 onChange={() =>
                                   patchCandidate(set.sourceId, { selected: !selected })
                                 }
                               />
-                              <label htmlFor={inputId} className={styles.rowSummary}>
+                              <span className={styles.rowSummary}>
                                 <span className={styles.rowImage}>
                                   {set.imageUrl ? (
                                     <Image
@@ -759,8 +775,8 @@ function ImportBricksetContent(): React.JSX.Element {
                                     </span>
                                   )}
                                 </span>
-                              </label>
-                            </div>
+                              </span>
+                            </label>
 
                             {selected && (
                               <div className={styles.rowDetails}>
@@ -864,7 +880,7 @@ function ImportBricksetContent(): React.JSX.Element {
               <section className={styles.card}>
                 <div className={styles.doneHeader}>
                   <span className={styles.doneIcon} aria-hidden="true">
-                    <CheckIcon />
+                    <CheckIcon size={16} />
                   </span>
                   <h2 ref={doneHeadingRef} tabIndex={-1} className={styles.cardTitle}>
                     {summary.setsCreated === 0
@@ -905,76 +921,90 @@ function ImportBricksetContent(): React.JSX.Element {
         </div>
       </main>
 
-      <footer className={styles.footer}>
-        {step === 'connect' && (
-          <>
-            <button
-              type="button"
-              className="btn-default btn-secondary"
-              onClick={() => navigateBack(SETTINGS_PATH)}
-              disabled={isFetching}
-            >
-              Cancel
-            </button>
-            {showLinkedCard ? (
+      {/* Pinned action bar (styles/action-bar.css). The importing step has no
+          actions, so it has no bar. */}
+      {step !== 'importing' && (
+        <footer className="action-bar glass-regular">
+          {step === 'connect' && (
+            <>
               <button
                 type="button"
-                className="btn-default btn-primary"
-                onClick={handleFetchLinked}
+                className="btn-default btn-secondary"
+                onClick={() => navigateBack(SETTINGS_PATH)}
                 disabled={isFetching}
               >
-                {isFetching ? 'Loading your sets…' : 'Load my sets'}
+                Cancel
               </button>
-            ) : (
-              <button
-                type="submit"
-                form="brickset-connect-form"
-                className="btn-default btn-primary"
-                disabled={isFetching || linkStatus === null || !username.trim() || !password}
-              >
-                {isFetching ? 'Loading your sets…' : 'Load my sets'}
-              </button>
-            )}
-          </>
-        )}
+              {showLinkedCard ? (
+                <button
+                  type="button"
+                  className="btn-default btn-primary"
+                  onClick={handleFetchLinked}
+                  disabled={isFetching}
+                >
+                  <ButtonGlass />
+                  {isFetching ? 'Loading your sets…' : 'Load my sets'}
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  form="brickset-connect-form"
+                  className="btn-default btn-primary"
+                  disabled={isFetching || linkStatus === null || !username.trim() || !password}
+                >
+                  <ButtonGlass />
+                  {isFetching ? 'Loading your sets…' : 'Load my sets'}
+                </button>
+              )}
+            </>
+          )}
 
-        {step === 'review' && (
-          <>
-            <button type="button" className="btn-default btn-secondary" onClick={handleHeaderBack}>
-              Back
-            </button>
-            {candidates.length > 0 && (
+          {step === 'review' && (
+            <>
+              <button
+                type="button"
+                className="btn-default btn-secondary"
+                onClick={handleHeaderBack}
+              >
+                Back
+              </button>
+              {candidates.length > 0 && (
+                <button
+                  type="button"
+                  className="btn-default btn-primary"
+                  onClick={handleImport}
+                  disabled={selectedSetCount === 0}
+                >
+                  <ButtonGlass />
+                  {selectedSetCount === 0
+                    ? 'Import'
+                    : `Import ${pluralize(selectedSetCount, 'set')}`}
+                </button>
+              )}
+            </>
+          )}
+
+          {step === 'done' && (
+            <>
+              <button
+                type="button"
+                className="btn-default btn-secondary"
+                onClick={() => navigateBack(SETTINGS_PATH)}
+              >
+                Back to settings
+              </button>
               <button
                 type="button"
                 className="btn-default btn-primary"
-                onClick={handleImport}
-                disabled={selectedSetCount === 0}
+                onClick={() => navigateTo('/all')}
               >
-                {selectedSetCount === 0 ? 'Import' : `Import ${pluralize(selectedSetCount, 'set')}`}
+                <ButtonGlass />
+                View collection
               </button>
-            )}
-          </>
-        )}
-
-        {step === 'done' && (
-          <>
-            <button
-              type="button"
-              className="btn-default btn-secondary"
-              onClick={() => navigateBack(SETTINGS_PATH)}
-            >
-              Back to settings
-            </button>
-            <button
-              type="button"
-              className="btn-default btn-primary"
-              onClick={() => navigateTo('/all')}
-            >
-              View collection
-            </button>
-          </>
-        )}
-      </footer>
+            </>
+          )}
+        </footer>
+      )}
     </div>
   );
 }

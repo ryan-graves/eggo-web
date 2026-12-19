@@ -8,7 +8,8 @@
   cursor: pointer;
   transition:
     border-color var(--transition-fast),
-    box-shadow var(--transition-fast);
+    box-shadow var(--transition-fast),
+    scale var(--transition-fast);
   text-align: left;
   text-decoration: none;
   color: inherit;
@@ -18,8 +19,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* A press sinks the card a little; with reduced motion it dims instead. */
 .card:active {
-  opacity: var(--opacity-active);
+  scale: var(--scale-press);
 }
 
 /* Persistent loading state while navigation is pending */
@@ -33,6 +35,22 @@
   .card:hover {
     border-color: var(--border-secondary);
     box-shadow: var(--shadow-card);
+  }
+
+  /* The set itself comes forward, not the card. */
+  .card:hover .imageInner {
+    scale: var(--scale-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:active {
+    scale: none;
+    opacity: var(--opacity-active);
+  }
+
+  .card:hover .imageInner {
+    scale: none;
   }
 }
 
@@ -51,10 +69,7 @@
 .imageInner {
   position: absolute;
   inset: var(--space-3);
-}
-
-.image {
-  object-fit: contain;
+  transition: scale var(--transition-normal);
 }
 
 .imageDot {
@@ -66,16 +81,6 @@
   border-radius: var(--radius-full);
   background-color: var(--status-error);
   z-index: var(--z-above);
-}
-
-.placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  color: var(--text-tertiary);
-  font-size: var(--font-size-sm);
 }
 
 .content {
@@ -119,8 +124,7 @@
 .owner {
   font-size: var(--font-size-2xs);
   padding: var(--space-0-5) var(--space-1);
-  background-color: transparent;
-  border: 1px solid var(--border-secondary);
+  background-color: var(--control-fill);
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
 }

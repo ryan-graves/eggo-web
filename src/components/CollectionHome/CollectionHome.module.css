@@ -16,29 +16,18 @@
   }
 }
 
+/* `.btn-small.btn-secondary`, held to the small control height. */
 .customizeButton {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--border-secondary);
-  border-radius: var(--button-radius);
-  background: none;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition:
-    color var(--transition-fast),
-    border-color var(--transition-fast),
-    background-color var(--transition-fast);
+  position: relative;
+  height: var(--button-height-small);
 }
 
-@media (hover: hover) {
-  .customizeButton:hover {
-    color: var(--text-primary);
-    border-color: var(--border-primary);
-    background-color: var(--surface-secondary);
+/* Phones: the button stays small in the row, its hit area reaches the touch target. */
+@media (max-width: 640px) {
+  .customizeButton::after {
+    content: '';
+    position: absolute;
+    inset: calc((100% - var(--size-touch-target)) / 2) 0;
   }
 }
 
@@ -59,6 +48,10 @@
   color: var(--text-primary);
 }
 
+.emptyAction {
+  margin-top: var(--space-2);
+}
+
 .emptySections {
   display: flex;
   flex-direction: column;
@@ -68,17 +61,6 @@
   text-align: center;
   color: var(--text-secondary);
   font-size: var(--font-size-sm);
-}
-
-.customizeLinkButton {
-  background: none;
-  border: none;
-  color: var(--interactive-primary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: var(--space-0-5);
 }
 
 @media (min-width: 768px) {

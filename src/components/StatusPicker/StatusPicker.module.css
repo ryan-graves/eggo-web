@@ -12,17 +12,54 @@
 
 /* ----- Badge (trigger) ------------------------------------------------ */
 
-.badge {
+/* Status color, weight, and nowrap come from the global `.status-*` classes
+   (status.css), so the badge matches the ones on cards. Sizing is set here,
+   under `.root` so it outranks those classes whatever the stylesheet order:
+   a badge that opens a menu is a control and needs a control's height. */
+.root .badge {
+  position: relative;
+
+  /* Own stacking context, so the hover wash can sit under the label. */
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
   border: none;
-  cursor: pointer;
   font-family: inherit;
+  cursor: pointer;
+}
 
-  /* Color, padding, radius, weight come from the global .status-badge
-     classes in status.css so the badge looks consistent with the badges
-     rendered on cards and elsewhere. */
+.root .badgeDefault {
+  height: var(--size-button-icon-sm);
+  padding: 0 var(--space-2) 0 var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+/* Dense rows (Brickset import review): exactly the small icon-button height,
+   so neighbouring controls can line up with it. */
+.root .badgeSm {
+  height: var(--size-button-icon-xs);
+  padding: 0 var(--space-2) 0 var(--space-3);
+  font-size: var(--font-size-xs);
+}
+
+/* Hover and open lay the control's hover fill over the status color, so the
+   color itself (a status signal) never changes. */
+.badge::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--control-fill-hover);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+  pointer-events: none;
+}
+
+.badge:hover::before,
+.badge[aria-expanded='true']::before {
+  opacity: 1;
 }
 
 /* aria-disabled (not native :disabled) so the badge stays focusable while a
@@ -37,76 +74,67 @@
   cursor: default;
 }
 
-.badgeCaret {
+.badge[aria-disabled='true']::before,
+.badge:disabled::before {
+  opacity: 0;
+}
+
+/* The chevron is a mask, so it is tinted per status to match the label. */
+.chevron {
   flex-shrink: 0;
-  opacity: var(--opacity-active);
+  width: var(--size-icon-xs);
+  height: var(--size-icon-xs);
+  background-color: var(--text-secondary);
+  -webkit-mask-image: var(--icon-chevron-down);
+  mask-image: var(--icon-chevron-down);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  transition: rotate var(--transition-normal);
+}
+
+.badge[data-status='unopened'] .chevron {
+  background-color: var(--status-unopened);
+}
+
+.badge[data-status='in_progress'] .chevron,
+.badge[data-status='rebuild_in_progress'] .chevron {
+  background-color: var(--status-info);
+}
+
+.badge[data-status='assembled'] .chevron {
+  background-color: var(--status-success);
+}
+
+.badge[data-status='disassembled'] .chevron {
+  background-color: var(--status-warning);
+}
+
+.badge[aria-expanded='true'] .chevron {
+  rotate: 180deg;
 }
 
 /* ----- Panel (dropdown) ----------------------------------------------- */
 
-/* Anchored below the badge, left-edge-aligned, with a touch of breathing
-   above. Dropdowns are one of the three things in DESIGN.md allowed to
-   actually float — they earn the dropdown shadow. */
+/* Anchored below the badge, left-edge-aligned. Shape, rows, and entrance
+   come from `.menu-panel` / `.menu-item` (styles/menu.css); surface, rim,
+   and shadow from `.glass-thick` (styles/glass.css). */
 .panel {
   position: absolute;
   top: 100%;
   left: 0;
-  margin-top: var(--space-2);
-  min-width: 180px;
-  padding: var(--space-1) 0;
-  background-color: var(--surface-primary);
-  border: 1px solid var(--border-primary);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-dropdown);
   z-index: var(--z-dropdown);
-  display: flex;
-  flex-direction: column;
+  margin-top: var(--space-2);
+  min-width: var(--min-width-dropdown);
 }
 
-.item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  width: 100%;
-  padding: var(--space-2) var(--space-3);
-  background: none;
-  border: none;
-  border-radius: 0;
-  font-family: inherit;
-  font-size: var(--font-size-sm);
-  color: var(--text-secondary);
-  text-align: left;
-  cursor: pointer;
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast);
-}
-
-.item:hover,
-.item:focus-visible {
-  background-color: var(--surface-secondary);
-  color: var(--text-primary);
-  outline: none;
-}
-
-.itemActive {
-  color: var(--text-primary);
-}
-
-.itemLabel {
-  flex: 1;
-  min-width: 0;
-}
-
-.itemCheck {
-  flex-shrink: 0;
-  color: var(--text-primary);
-}
-
-/* Mobile: items reach the recommended 44px hit box. */
+/* Phones: rows and the default badge reach the 44px hit area. The badge
+   keeps its height and grows an invisible margin instead; the small badge
+   stays exact for the dense rows it lives in. */
 @media (max-width: 640px) {
-  .item {
-    min-height: var(--size-touch-target);
+  .badgeDefault::after {
+    content: '';
+    position: absolute;
+    inset: calc((var(--size-button-icon-sm) - var(--size-touch-target)) / 2) 0;
   }
 }

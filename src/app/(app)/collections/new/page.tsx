@@ -6,6 +6,8 @@ import { CreateCollection } from '@/components/CreateCollection';
 import { useCollection } from '@/hooks/useCollection';
 import { useNavigation } from '@/hooks/useNavigation';
 import styles from './page.module.css';
+import { usePageTitle } from '@/hooks/usePageTitle';
+import { useSkeletonHandoff } from '@/hooks/useSkeletonHandoff';
 
 /**
  * Creates an additional collection. The first-run flow renders
@@ -16,6 +18,9 @@ import styles from './page.module.css';
 export default function NewCollectionPage(): React.JSX.Element {
   const { navigateTo } = useNavigation();
   const { collections, isInitializing } = useCollection();
+  // The loading state dissolves into the page rather than being cut to it.
+  const showLoading = useSkeletonHandoff(isInitializing);
+  usePageTitle('New collection');
 
   const handleCreated = () => {
     toast.success('Collection created');
@@ -31,8 +36,11 @@ export default function NewCollectionPage(): React.JSX.Element {
       <Header variant="detail" title="New Collection" backHref="/home" />
 
       <main className={styles.main}>
-        {isInitializing ? (
-          <div className={styles.loading}>Loading…</div>
+        {showLoading ? (
+          <div className="page-loading" role="status">
+            <span className="spinner" aria-hidden="true" />
+            Loading…
+          </div>
         ) : (
           <CreateCollection
             compact
