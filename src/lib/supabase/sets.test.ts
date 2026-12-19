@@ -8,7 +8,20 @@
  */
 
 import { getSupabaseClient } from './client';
-import { findSetsByNumber, getSetsForCollection, updateSet } from './sets';
+import {
+  createSet,
+  deleteSet,
+  findSetsByNumber,
+  getSetsForCollection,
+  subscribeToSetsForCollection,
+  updateSet,
+} from './sets';
+import type { CreateLegoSetInput, LegoSet } from '@/types';
+
+interface ChangeListener {
+  filter: { event: string; filter?: string };
+  listener: (payload: unknown) => void;
+}
 
 function makeChainMock() {
   const calls: { method: string; args: unknown[] }[] = [];
@@ -19,11 +32,15 @@ function makeChainMock() {
   // set-fetch resolution.
   let maybeSingleResolved: unknown = { data: { id: 'membership-row' }, error: null };
   let setsResolved: unknown = { data: [], error: null };
+  // `createSet` terminates with `.single()`.
+  let singleResolved: unknown = { data: { id: 'new-set' }, error: null };
 
   const proxy: Record<string, unknown> = {};
   const handler = (method: string) => (...args: unknown[]) => {
     calls.push({ method, args });
     if (method === 'maybeSingle') return Promise.resolve(maybeSingleResolved);
+    if (method === 'single') return Promise.resolve(singleResolved);
+    // Passing a promise here leaves that fetch pending until the test settles it.
     if (method === 'order') return Promise.resolve(setsResolved);
     return proxy;
   };
@@ -32,13 +49,42 @@ function makeChainMock() {
   // calls) would otherwise fail with a confusing TypeError if rpc
   // were reintroduced. With it in the proxy, the call is recorded
   // and `expect(...).toBeUndefined()` fires with a clear message.
-  for (const m of ['from', 'select', 'eq', 'limit', 'maybeSingle', 'order', 'rpc', 'update']) {
+  for (const m of [
+    'from',
+    'select',
+    'eq',
+    'limit',
+    'maybeSingle',
+    'single',
+    'order',
+    'rpc',
+    'insert',
+    'update',
+    'delete',
+  ]) {
     proxy[m] = handler(m);
   }
+
+  // Realtime: one channel that records the `postgres_changes` listeners so a
+  // test can deliver an event to them.
+  const changeListeners: ChangeListener[] = [];
+  const channel = {
+    on: (_type: string, filter: ChangeListener['filter'], listener: ChangeListener['listener']) => {
+      changeListeners.push({ filter, listener });
+      return channel;
+    },
+    subscribe: () => channel,
+  };
+  proxy.channel = () => channel;
+  proxy.removeChannel = () => Promise.resolve('ok');
 
   return {
     proxy,
     calls,
+    changeListeners,
+    __resolveSingle(value: unknown) {
+      singleResolved = value;
+    },
     __resolveMaybeSingle(value: unknown) {
       maybeSingleResolved = value;
     },
@@ -61,7 +107,9 @@ const mock = makeChainMock();
 
 beforeEach(() => {
   mock.calls.length = 0;
+  mock.changeListeners.length = 0;
   mock.__resolveMaybeSingle({ data: { id: 'membership-row' }, error: null });
+  mock.__resolveSingle({ data: { id: 'new-set' }, error: null });
   mock.__resolveSets({ data: [], error: null });
   (getSupabaseClient as jest.Mock).mockReturnValue(mock.proxy);
 });
@@ -160,5 +208,167 @@ describe('updateSet', () => {
     await updateSet('set-1', {});
 
     expect(mock.calls).toEqual([]);
+  });
+});
+
+describe('subscribeToSetsForCollection', () => {
+  const NEVER = new Promise<never>(() => {});
+  const subscriptions: (() => void)[] = [];
+
+  afterEach(() => {
+    for (const unsubscribe of subscriptions.splice(0)) unsubscribe();
+  });
+
+  function row(id: string, overrides: Record<string, unknown> = {}): Record<string, unknown> {
+    return {
+      id,
+      collection_id: 'coll-1',
+      set_number: '10001-1',
+      name: `Set ${id}`,
+      status: 'unopened',
+      owners: [],
+      ...overrides,
+    };
+  }
+
+  const flushPromises = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
+  /** Subscribes to coll-1 and waits for the first list, which holds `rows`. */
+  async function subscribe(rows: Record<string, unknown>[]): Promise<{
+    onSets: jest.Mock<void, [LegoSet[]]>;
+    unsubscribe: () => void;
+  }> {
+    mock.__resolveSets({ data: rows, error: null });
+    const onSets = jest.fn<void, [LegoSet[]]>();
+    const unsubscribe = subscribeToSetsForCollection('coll-1', 'user-abc', onSets);
+    subscriptions.push(unsubscribe);
+    await flushPromises();
+    expect(lastIds(onSets)).toEqual(rows.map((r) => r.id));
+    return { onSets, unsubscribe };
+  }
+
+  function lastIds(onSets: jest.Mock<void, [LegoSet[]]>): string[] {
+    return (onSets.mock.lastCall?.[0] ?? []).map((set) => set.id);
+  }
+
+  function listFetchCount(): number {
+    return mock.calls.filter((c) => c.method === 'order').length;
+  }
+
+  const newSet = { collectionId: 'coll-1', name: 'Set c' } as CreateLegoSetInput;
+
+  // Realtime can't be what updates the list after the user's own change: a
+  // DELETE never matches the channel's `collection_id` filter, and an INSERT
+  // arrives a round trip after the page has already gone back to the list.
+  // So wherever a test sets `NEVER`, the server doesn't answer again at all.
+  it('drops a deleted set from the list without waiting for the server', async () => {
+    const { onSets } = await subscribe([row('a'), row('b')]);
+    mock.__resolveSets(NEVER);
+
+    await deleteSet('a');
+
+    expect(lastIds(onSets)).toEqual(['b']);
+  });
+
+  it('puts a created set at the front of the list without waiting for the server', async () => {
+    const { onSets } = await subscribe([row('a'), row('b')]);
+    mock.__resolveSets(NEVER);
+    mock.__resolveSingle({ data: row('c'), error: null });
+
+    await expect(createSet(newSet)).resolves.toBe('c');
+
+    expect(lastIds(onSets)).toEqual(['c', 'a', 'b']);
+  });
+
+  it('swaps in an updated set where it was', async () => {
+    const { onSets } = await subscribe([row('a'), row('b')]);
+    mock.__resolveSets(NEVER);
+    mock.__resolveMaybeSingle({ data: row('b', { name: 'Renamed' }), error: null });
+
+    await updateSet('b', { name: 'Renamed' });
+
+    expect(lastIds(onSets)).toEqual(['a', 'b']);
+    expect(onSets.mock.lastCall?.[0][1].name).toBe('Renamed');
+  });
+
+  it('drops a set that was moved to another collection', async () => {
+    const { onSets } = await subscribe([row('a'), row('b')]);
+    mock.__resolveSets(NEVER);
+    mock.__resolveMaybeSingle({ data: row('a', { collection_id: 'coll-2' }), error: null });
+
+    await updateSet('a', { collectionId: 'coll-2' });
+
+    expect(lastIds(onSets)).toEqual(['b']);
+  });
+
+  it("leaves the list alone for a change to another collection's set", async () => {
+    const { onSets } = await subscribe([row('a')]);
+    mock.__resolveSingle({ data: row('z', { collection_id: 'coll-2' }), error: null });
+    const fetchesBefore = listFetchCount();
+
+    await createSet({ ...newSet, collectionId: 'coll-2' });
+    await deleteSet('not-in-this-list');
+    await flushPromises();
+
+    expect(onSets).toHaveBeenCalledTimes(1);
+    expect(listFetchCount()).toBe(fetchesBefore);
+  });
+
+  it('confirms a local change against the server afterwards', async () => {
+    const { onSets } = await subscribe([row('a'), row('b')]);
+    // The server's list after the delete also holds a set added elsewhere.
+    mock.__resolveSets({ data: [row('x'), row('b')], error: null });
+
+    await deleteSet('a');
+    await flushPromises();
+
+    expect(lastIds(onSets)).toEqual(['x', 'b']);
+  });
+
+  it('does not let a fetch that started before a delete bring the set back', async () => {
+    const { onSets } = await subscribe([row('a'), row('b')]);
+
+    // A realtime event starts a fetch, and the server reads the list while
+    // the set is still there.
+    let settleStaleFetch: (value: unknown) => void = () => {};
+    mock.__resolveSets(new Promise((resolve) => (settleStaleFetch = resolve)));
+    mock.changeListeners[0].listener({ eventType: 'UPDATE' });
+    await flushPromises();
+
+    mock.__resolveSets({ data: [row('b')], error: null });
+    await deleteSet('a');
+    expect(lastIds(onSets)).toEqual(['b']);
+
+    settleStaleFetch({ data: [row('a'), row('b')], error: null });
+    await flushPromises();
+
+    expect(lastIds(onSets)).toEqual(['b']);
+    const listsAfterDelete = onSets.mock.calls.slice(1).map(([sets]) => sets.map((s) => s.id));
+    expect(listsAfterDelete.every((ids) => !ids.includes('a'))).toBe(true);
+  });
+
+  it('applies a change made while the first list is still loading once it lands', async () => {
+    let settleFirstFetch: (value: unknown) => void = () => {};
+    mock.__resolveSets(new Promise((resolve) => (settleFirstFetch = resolve)));
+    const onSets = jest.fn<void, [LegoSet[]]>();
+    subscriptions.push(subscribeToSetsForCollection('coll-1', 'user-abc', onSets));
+    await flushPromises();
+
+    mock.__resolveSets({ data: [row('b')], error: null });
+    await deleteSet('a');
+    settleFirstFetch({ data: [row('a'), row('b')], error: null });
+    await flushPromises();
+
+    expect(onSets.mock.calls.map(([sets]) => sets.map((s) => s.id))).toEqual([['b']]);
+  });
+
+  it('stops hearing local changes once unsubscribed', async () => {
+    const { onSets, unsubscribe } = await subscribe([row('a'), row('b')]);
+
+    unsubscribe();
+    await deleteSet('a');
+    await flushPromises();
+
+    expect(onSets).toHaveBeenCalledTimes(1);
   });
 });
