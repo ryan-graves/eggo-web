@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { flushSync } from 'react-dom';
 import { useAuth } from './useAuth';
 import { subscribeToUserPreferences, setUserPreferences } from '@/lib/supabase';
-import { isSweeping, sweepPageFrom } from '@/lib/pageSweep';
+import { endSweepTail, isSweeping, sweepPageFrom } from '@/lib/pageSweep';
 import { dissolveInPlace } from '@/lib/viewTransitions';
 import type { ThemePreference } from '@/types';
 
@@ -70,8 +70,14 @@ function changeTheme(theme: ThemePreference, commit: () => void, origin?: Elemen
     return;
   }
   const commitNow = (): void => flushSync(commit);
-  if (origin && sweepPageFrom(origin, commitNow)) return;
-  if (!dissolveInPlace(commitNow, 'theme')) commit();
+  const turn = (): void => {
+    if (origin && sweepPageFrom(origin, commitNow)) return;
+    if (!dissolveInPlace(commitNow, 'theme')) commit();
+  };
+  // The last sweep has turned the page but its wave is still fading at the
+  // edges: it is cut short so that this change gets a sweep of its own.
+  if (origin && endSweepTail(turn)) return;
+  turn();
 }
 
 interface UserPreferencesContextValue {
