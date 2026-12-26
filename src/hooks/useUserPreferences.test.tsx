@@ -21,9 +21,13 @@ jest.mock('@/lib/supabase', () => ({
   setUserPreferences: (...args: unknown[]) => mockSetUserPreferences(...args),
 }));
 
+const mockEndSweepTail = jest.fn();
+const mockSweepPageFrom = jest.fn();
+
 jest.mock('@/lib/pageSweep', () => ({
   isSweeping: () => false,
-  sweepPageFrom: () => false,
+  endSweepTail: (...args: unknown[]) => mockEndSweepTail(...args),
+  sweepPageFrom: (...args: unknown[]) => mockSweepPageFrom(...args),
 }));
 
 jest.mock('@/lib/viewTransitions', () => ({
@@ -32,6 +36,8 @@ jest.mock('@/lib/viewTransitions', () => ({
 
 describe('useUserPreferencesProvider', () => {
   beforeEach(() => {
+    mockEndSweepTail.mockReset().mockReturnValue(false);
+    mockSweepPageFrom.mockReset().mockReturnValue(false);
     localStorage.clear();
     document.documentElement.removeAttribute('data-theme');
     window.matchMedia = jest.fn().mockReturnValue({
@@ -42,6 +48,51 @@ describe('useUserPreferencesProvider', () => {
     mockSetUserPreferences.mockImplementation(
       () => new Promise<void>((resolve) => (answerWrite = resolve))
     );
+  });
+
+  it('sweeps from the control a theme was chosen on', () => {
+    mockSweepPageFrom.mockImplementation((_origin: Element, change: () => void) => {
+      change();
+      return true;
+    });
+    const control = document.createElement('button');
+    const { result } = renderHook(() => useUserPreferencesProvider());
+
+    act(() => result.current.setTheme('dark', control));
+
+    expect(mockSweepPageFrom).toHaveBeenCalledWith(control, expect.any(Function));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+  });
+
+  it('ends the last sweep before it sweeps again, so a quick second change gets one too', () => {
+    let afterTail: () => void = () => undefined;
+    mockEndSweepTail.mockImplementation((then: () => void) => {
+      afterTail = then;
+      return true;
+    });
+    mockSweepPageFrom.mockImplementation((_origin: Element, change: () => void) => {
+      change();
+      return true;
+    });
+    const control = document.createElement('button');
+    const { result } = renderHook(() => useUserPreferencesProvider());
+
+    act(() => result.current.setTheme('dark', control));
+    // Nothing turns until the wave that was still fading has been let go.
+    expect(mockSweepPageFrom).not.toHaveBeenCalled();
+
+    act(() => afterTail());
+    expect(mockSweepPageFrom).toHaveBeenCalledWith(control, expect.any(Function));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+  });
+
+  it('leaves a sweep alone for a change that has no control behind it', () => {
+    const { result } = renderHook(() => useUserPreferencesProvider());
+
+    act(() => reportFromServer({ theme: 'dark' } as UserPreferences));
+
+    expect(mockEndSweepTail).not.toHaveBeenCalled();
+    expect(result.current.theme).toBe('dark');
   });
 
   it('applies a theme chosen on another device', () => {

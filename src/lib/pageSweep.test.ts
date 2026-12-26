@@ -1,4 +1,10 @@
-import { isSweeping, loadPageSweep, sweepPageFrom, warmPageSweep } from './pageSweep';
+import {
+  endSweepTail,
+  isSweeping,
+  loadPageSweep,
+  sweepPageFrom,
+  warmPageSweep,
+} from './pageSweep';
 
 const mockSweepPage = jest.fn();
 const mockSweepFrom = jest.fn();
@@ -152,6 +158,73 @@ describe('pageSweep', () => {
 
     expect(mockGetContext).toHaveBeenCalledWith('webgl2', { failIfMajorPerformanceCaveat: true });
     expect(mockSweepPage).not.toHaveBeenCalled();
+  });
+
+  describe('a wave still fading after its sweep', () => {
+    const loseContext = jest.fn();
+
+    function waveCanvas(): HTMLCanvasElement {
+      const canvas = document.createElement('canvas');
+      canvas.setAttribute('data-sweep-band', '');
+      document.body.append(canvas);
+      mockGetContext.mockReturnValue({
+        getExtension: (name: string) => (name === 'WEBGL_lose_context' ? { loseContext } : null),
+      });
+      return canvas;
+    }
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      jest
+        .spyOn(window, 'requestAnimationFrame')
+        .mockImplementation((frame) => window.setTimeout(() => frame(0), 16));
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+      jest.restoreAllMocks();
+    });
+
+    it('is ended by giving up its context, and the next sweep waits for the kit to let go', () => {
+      const canvas = waveCanvas();
+      const then = jest.fn();
+
+      expect(endSweepTail(then)).toBe(true);
+      expect(loseContext).toHaveBeenCalledTimes(1);
+      expect(then).not.toHaveBeenCalled();
+
+      canvas.dispatchEvent(new Event('webglcontextlost'));
+      jest.advanceTimersByTime(16);
+      expect(then).not.toHaveBeenCalled();
+      jest.advanceTimersByTime(16);
+      expect(then).toHaveBeenCalledTimes(1);
+    });
+
+    it('goes on without the event if the browser never sends it', () => {
+      waveCanvas();
+      const then = jest.fn();
+
+      endSweepTail(then);
+      jest.advanceTimersByTime(250 + 32);
+
+      expect(then).toHaveBeenCalledTimes(1);
+    });
+
+    it('is not there to end when no wave is on the screen', () => {
+      const then = jest.fn();
+
+      expect(endSweepTail(then)).toBe(false);
+      jest.runAllTimers();
+      expect(then).not.toHaveBeenCalled();
+    });
+
+    it('is left alone while the sweep is still turning the page', () => {
+      waveCanvas();
+      document.documentElement.setAttribute('data-sweep', '');
+
+      expect(endSweepTail(jest.fn())).toBe(false);
+      expect(loseContext).not.toHaveBeenCalled();
+    });
   });
 
   it('knows a sweep is playing from the mark it puts on the page', () => {

@@ -120,6 +120,47 @@ export function isSweeping(): boolean {
   return startedAt > 0 && performance.now() - startedAt < TURN_TIMEOUT_MS;
 }
 
+/** The kit's mark on the canvas a sweep is drawn on; in the page only while one plays. */
+const SWEEP_CANVAS = 'canvas[data-sweep-band]';
+
+/** How long the kit is given to let a wave go once its canvas is lost (ms). */
+const TAIL_TIMEOUT_MS = 250;
+
+/**
+ * Ends what is left of a sweep that has already turned the page, so the next
+ * one can play. The kit plays one sweep at a time and counts one as playing
+ * until its wave has faded from the screen's edges, about four seconds after
+ * the page turned: a change made in that time got no sweep. The kit has no
+ * call that ends a wave, but it lets one go when its WebGL context is lost and
+ * builds another for the next sweep, so the context is given up.
+ *
+ * @param then  Called a couple of frames later, once the kit has let go.
+ * @returns false when no wave is on the screen, or one is still turning the
+ *          page (nothing may cut that short); `then` is not called.
+ */
+export function endSweepTail(then: () => void): boolean {
+  if (isSweeping()) return false;
+  const canvas = document.querySelector<HTMLCanvasElement>(SWEEP_CANVAS);
+  const context = canvas?.getContext('webgl2')?.getExtension('WEBGL_lose_context');
+  if (!canvas || !context) return false;
+
+  let gone = false;
+  const afterLoss = (heard: boolean): void => {
+    if (gone) return;
+    gone = true;
+    window.clearTimeout(timer);
+    // The kit has dropped the wave by now, and writes a new rule sheet for
+    // the next one: the old sheet would otherwise stay, one per sweep ended.
+    if (heard) document.querySelectorAll('style[data-sweep-cut]').forEach((sheet) => sheet.remove());
+    // The wave is let go on the kit's next frame; the one after is ours.
+    requestAnimationFrame(() => requestAnimationFrame(then));
+  };
+  canvas.addEventListener('webglcontextlost', () => afterLoss(true), { once: true });
+  const timer = window.setTimeout(() => afterLoss(false), TAIL_TIMEOUT_MS);
+  context.loseContext();
+  return true;
+}
+
 /**
  * Changes the page behind a sweep that opens from a control.
  *
